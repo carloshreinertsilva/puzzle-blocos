@@ -408,6 +408,20 @@ const Map<String, String> enMenu = {
   'Agora você entra no ranking desde a primeira partida. Escolha o seu nome e suba na lista da semana!': "You now join the ranking from your very first game. Pick your name and climb this week's list!",
   'Convide amigos e ganhe prêmios': 'Invite friends and win prizes',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Whoever joins with your invite gets stars and a gift. And you get stars, the Ambassador Sash and the Friendship Crown!',
+  // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Menu mais limpo': 'A cleaner menu',
+  'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
+      'Each thing shows up on the menu once it becomes useful. And Endless '
+      'now sits next to Play, with your best score!',
+  'Chegaram as Missões Diárias! Todo dia tem missões novas, com um baú de prêmio no fim.':
+      'Daily Missions are here! New missions every day, with a prize chest '
+      'at the end.',
+  'E aqui: no Passe do Capi as suas estrelas viram prêmios, e no Ranking você vê a sua posição na semana!':
+      "And here: in the Capi Pass your stars turn into prizes, and in the "
+      "Ranking you see where you stand this week!",
+  'Chame os amigos! Quem entra pelo seu convite ganha estrelas, e você também.':
+      'Call your friends! Whoever joins with your invite gets stars, and so '
+      'do you.',
 };
 
 const Map<String, String> esMenu = {
@@ -822,4 +836,18 @@ const Map<String, String> esMenu = {
   'Agora você entra no ranking desde a primeira partida. Escolha o seu nome e suba na lista da semana!': '¡Ahora entras al ranking desde la primera partida. Elige tu nombre y sube en la lista de la semana!',
   'Convide amigos e ganhe prêmios': 'Invita amigos y gana premios',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Quien entra con tu invitación gana estrellas y un regalo. ¡Y tú ganas estrellas, la Banda de Embajador y la Corona de la Amistad!',
+  // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Menu mais limpo': 'Un menú más limpio',
+  'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
+      'Cada cosa aparece en el menú cuando se vuelve útil. ¡Y el Infinito '
+      'ahora está al lado de Jugar, con tu récord!',
+  'Chegaram as Missões Diárias! Todo dia tem missões novas, com um baú de prêmio no fim.':
+      '¡Llegaron las Misiones diarias! Cada día hay misiones nuevas, con un '
+      'cofre de premio al final.',
+  'E aqui: no Passe do Capi as suas estrelas viram prêmios, e no Ranking você vê a sua posição na semana!':
+      '¡Y aquí: en el Pase de Capi tus estrellas se convierten en premios, y '
+      'en la Clasificación ves tu posición de la semana!',
+  'Chame os amigos! Quem entra pelo seu convite ganha estrelas, e você também.':
+      '¡Llama a tus amigos! Quien entra con tu invitación gana estrellas, y '
+      'tú también.',
 };

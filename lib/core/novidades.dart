@@ -13,6 +13,7 @@ enum DestinoNovidade {
   convites,
   configuracoes,
   modos,
+  infinito,
 }
 
 /// One thing that is new in the game, in Portuguese (shown through `tr`).
@@ -160,6 +161,14 @@ abstract final class Novidades {
         DestinoNovidade.modos,
       ),
     ],
+    11: [
+      Novidade(
+        'Menu mais limpo',
+        'Cada coisa aparece no menu quando passa a ser útil. E o Infinito '
+            'agora fica ao lado do Jogar, com o seu recorde!',
+        DestinoNovidade.infinito,
+      ),
+    ],
   };
 
   /// How many are shown at once.
@@ -170,9 +179,18 @@ abstract final class Novidades {
 
   /// What a player who saw up to edition [vistas] has not been told yet:
   /// the newest first, at most [porVez].
-  static List<Novidade> pendentes(int vistas) {
+  /// With [visivel], only news whose place is on the player's menu (it
+  /// grows with the player): nothing that leads somewhere still hidden.
+  static List<Novidade> pendentes(
+    int vistas, {
+    bool Function(DestinoNovidade)? visivel,
+  }) {
     final novas = edicoes.keys.where((e) => e > vistas).toList()
       ..sort((a, b) => b.compareTo(a));
-    return [for (final e in novas) ...edicoes[e]!].take(porVez).toList();
+    return [
+      for (final e in novas)
+        for (final n in edicoes[e]!)
+          if (visivel?.call(n.destino) ?? true) n,
+    ].take(porVez).toList();
   }
 }

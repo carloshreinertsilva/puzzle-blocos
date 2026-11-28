@@ -3,7 +3,7 @@ import { openApp, state, waitForState } from './helpers';
 
 test.describe('Convidar amigos', () => {
   test('a janela mostra os prêmios, o código e aceita o convite de um amigo', async ({ page }) => {
-    await openApp(page, { stars: 10 });
+    await openApp(page, { level: 12, stars: 10 });
     await page.getByRole('button', { name: 'Convidar amigos' }).click();
     await expect(page.getByText(/^Seu código: [A-Z2-9]{6}$/).first()).toBeVisible({ timeout: 30_000 });
     // The reward steps.

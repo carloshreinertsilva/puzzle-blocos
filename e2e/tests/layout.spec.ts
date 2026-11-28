@@ -3,26 +3,30 @@ import { inside, openApp, overlap, snap, startLevel, state, waitForState } from 
 
 // Runs on every screen size in playwright.config.ts.
 
-test('menu: todos os botões cabem na tela e não se sobrepõem', async ({ page }, testInfo) => {
-  await openApp(page, { level: 7, bestScore: 12345 });
-  const vp = page.viewportSize()!;
-  const buttons = await page.getByRole('button').all();
-  const boxes = [];
-  for (const b of buttons) {
-    const box = await b.boundingBox();
-    const name = (await b.textContent())?.trim() ?? '?';
-    expect(box, `botão "${name}" tem tamanho`).not.toBeNull();
-    expect(inside(box!, vp.width, vp.height), `botão "${name}" dentro da tela`).toBe(true);
-    expect(Math.min(box!.width, box!.height), `botão "${name}" com área de toque >= 44px`).toBeGreaterThanOrEqual(44);
-    boxes.push({ name, box: box! });
-  }
-  for (let i = 0; i < boxes.length; i++) {
-    for (let j = i + 1; j < boxes.length; j++) {
-      expect(overlap(boxes[i].box, boxes[j].box), `"${boxes[i].name}" x "${boxes[j].name}"`).toBe(false);
+// The menu grows with the player: checked new (level 1), midway (7) and with
+// everything on it (15).
+for (const level of [1, 7, 15]) {
+  test(`menu na fase ${level}: todos os botões cabem na tela e não se sobrepõem`, async ({ page }, testInfo) => {
+    await openApp(page, { level, bestScore: 12345 });
+    const vp = page.viewportSize()!;
+    const buttons = await page.getByRole('button').all();
+    const boxes = [];
+    for (const b of buttons) {
+      const box = await b.boundingBox();
+      const name = (await b.textContent())?.trim() ?? '?';
+      expect(box, `botão "${name}" tem tamanho`).not.toBeNull();
+      expect(inside(box!, vp.width, vp.height), `botão "${name}" dentro da tela`).toBe(true);
+      expect(Math.min(box!.width, box!.height), `botão "${name}" com área de toque >= 44px`).toBeGreaterThanOrEqual(44);
+      boxes.push({ name, box: box! });
     }
-  }
-  await snap(page, testInfo, `menu-${testInfo.project.name}`);
-});
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        expect(overlap(boxes[i].box, boxes[j].box), `"${boxes[i].name}" x "${boxes[j].name}"`).toBe(false);
+      }
+    }
+    await snap(page, testInfo, `menu-fase-${level}-${testInfo.project.name}`);
+  });
+}
 
 test('jogo: tabuleiro e peças inteiros na tela, abaixo do placar', async ({ page }, testInfo) => {
   await openApp(page);

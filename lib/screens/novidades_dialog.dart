@@ -18,6 +18,7 @@ IconData iconeDaNovidade(DestinoNovidade d) => switch (d) {
   DestinoNovidade.convites => Icons.group_add_rounded,
   DestinoNovidade.configuracoes => Icons.settings_rounded,
   DestinoNovidade.modos => Icons.sports_esports_rounded,
+  DestinoNovidade.infinito => Icons.all_inclusive_rounded,
 };
 
 /// "O que há de novo": what changed in this version, each with a button

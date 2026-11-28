@@ -59,7 +59,7 @@ test.describe('Loja do Capi', () => {
   });
 
   test('baú bônus do dia: +5 estrelas com um vídeo, uma vez', async ({ page }) => {
-    await openApp(page, { level: 8, stars: 0 });
+    await openApp(page, { level: 10, stars: 0 });
     await page.getByRole('button', { name: 'Missões Diárias' }).click();
     const bau = page.getByRole('button', { name: /^Abrir baú bônus: \+5 estrelas/ });
     await bau.click();

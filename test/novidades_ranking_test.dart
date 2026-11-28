@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
+        DestinoNovidade.infinito,
         DestinoNovidade.configuracoes,
         DestinoNovidade.configuracoes,
-        DestinoNovidade.modos,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,18 +46,20 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
+        'Menu mais limpo',
         'Efeitos mais suaves',
         'Textos maiores',
-        'O Capi mostra o caminho',
       ]);
     });
 
-    test('quem viu a edição 9 recebe só as da edição 10', () {
-      expect(Novidades.pendentes(9).map((n) => n.destino), [
-        DestinoNovidade.configuracoes,
-        DestinoNovidade.configuracoes,
-        DestinoNovidade.modos,
+    test('quem viu a edição 10 recebe só a da edição 11', () {
+      expect(Novidades.pendentes(10).map((n) => n.destino), [
+        DestinoNovidade.infinito,
       ]);
+      expect(
+        iconeDaNovidade(DestinoNovidade.infinito),
+        Icons.all_inclusive_rounded,
+      );
       expect(
         iconeDaNovidade(DestinoNovidade.modos),
         Icons.sports_esports_rounded,
@@ -72,12 +74,13 @@ void main() {
       );
     });
 
-    test('quem viu a edição 7 recebe as da 10, antes das da 9 e da 8', () {
+    test('quem viu a edição 7 recebe as da 11 e da 10, antes das da 9 e '
+        'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
+        'Menu mais limpo',
         'Efeitos mais suaves',
         'Textos maiores',
-        'O Capi mostra o caminho',
       ]);
     });
 

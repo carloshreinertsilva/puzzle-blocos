@@ -35,6 +35,14 @@ presente, os Óculos de Sol, `lib/core/presente_inicial.dart`) e o botão de
 jogar. Infinito libera na fase 5, Obras na 6, o Desafio diário na 7, Blitz e
 Duelo na 8 e a Torre na 9; quando um modo libera, o Capi aponta o cartão dele.
 
+O menu cresce com o jogador (`lib/game/onboarding.dart`): nada trancado ocupa
+espaço. Na fase 1 só aparecem Jogar, Vila, Guarda-Roupa, estrelas, Loja e
+Configurações; na 5 o Infinito (ao lado do Jogar, com o recorde) e o cartão
+Modos; na 7 o Desafio diário e a sequência; na 10 Missões, Passe do Capi e
+Ranking; na 12 o convite. Cada coisa nova vem com uma fala do Capi apontando
+para ela. Quem já passou da fase ao atualizar o app vê tudo direto, sem falas,
+e o que o jogador já abriu continua no menu.
+
 Estrelas (`lib/core/missions.dart`): cada fase tem 3 desafios (vencer; limpar
 2 linhas de uma vez até a fase 10, depois um combo x3; vencer sem usar o
 "Continuar"), e cada desafio vale uma estrela. Fases já vencidas podem ser

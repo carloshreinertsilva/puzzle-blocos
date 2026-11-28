@@ -530,6 +530,7 @@ class MenuCard extends StatelessWidget {
     required this.onTap,
     this.badge,
     this.compact = false,
+    this.neutro = false,
   });
   final IconData icon;
   final Color color;
@@ -541,6 +542,10 @@ class MenuCard extends StatelessWidget {
   /// Small tile (icon over the title, a short line under it), three to a
   /// row.
   final bool compact;
+
+  /// The menu's calm look: the same dark background as the cards next to
+  /// it, with [color] only on the icon (only "Jogar" is bright).
+  final bool neutro;
 
   @override
   Widget build(BuildContext context) {
@@ -561,13 +566,20 @@ class MenuCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Palette.lighten(color, 0.1), Palette.darken(color, 0.25)],
+          begin: neutro ? Alignment.topCenter : Alignment.topLeft,
+          end: neutro ? Alignment.bottomCenter : Alignment.bottomRight,
+          colors: neutro
+              ? const [Color(0xFF30377D), Color(0xFF252B66)]
+              : [Palette.lighten(color, 0.1), Palette.darken(color, 0.25)],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border(
-          bottom: BorderSide(color: Palette.darken(color, 0.45), width: 5),
+          bottom: BorderSide(
+            color: neutro
+                ? const Color(0xFF161A45)
+                : Palette.darken(color, 0.45),
+            width: 5,
+          ),
         ),
       ),
       child: Stack(
@@ -584,7 +596,13 @@ class MenuCard extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon, color: Colors.white, size: 22),
+                      Icon(
+                        icon,
+                        color: neutro
+                            ? Palette.lighten(color, 0.15)
+                            : Colors.white,
+                        size: 22,
+                      ),
                       const SizedBox(height: 2),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -599,7 +617,12 @@ class MenuCard extends StatelessWidget {
                         child: Text(
                           subtitle,
                           maxLines: 1,
-                          style: bodyText(12, color: const Color(0xEEFFFFFF)),
+                          style: bodyText(
+                            12,
+                            color: neutro
+                                ? Palette.textDim
+                                : const Color(0xEEFFFFFF),
+                          ),
                         ),
                       ),
                     ],

@@ -107,22 +107,30 @@ test('quem estava no meio das fases de introdução vai para o menu', async ({ p
   await expect(page.getByRole('button', { name: /^Jogar · Fase 3/ })).toBeVisible();
 });
 
-test('modo liberado: o Capi aponta o cartão; modos travados avisam a fase', async ({ page }, testInfo) => {
+test('menu que cresce: o Infinito aparece na fase 5 e o Capi aponta para ele', async ({ page }, testInfo) => {
   // The daily gift already opened by itself today.
   const d = new Date();
   const giftShown = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  await openFresh(page, { seen_tutorial: true, seen_menu: true, seen_guia_menu: true, giftShown, level: 4 });
+  const novo = { seen_tutorial: true, seen_menu: true, seen_guia_menu: true, seen_menu_cresce: true, giftShown };
+  // Before it opens, nothing locked takes room on the menu.
+  await openFresh(page, { ...novo, level: 4 });
   await expect(page.getByRole('button', { name: /^Jogar · Fase 4/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Modos' }).click();
-  await page.getByRole('button', { name: 'Infinito' }).click();
-  await expect(page.getByText(/fase 5 que eu libero o Infinito/)).toBeVisible();
-  await page.getByRole('button', { name: 'Beleza!' }).click();
-  expect((await state(page)).screen).toBe('home');
+  for (const nome of ['Infinito', 'Modos', 'Desafio diário', 'Missões Diárias', 'Passe do Capi', 'Convidar amigos']) {
+    await expect(page.getByRole('button', { name: nome })).toHaveCount(0);
+  }
+  await expect(page.getByRole('button', { name: /^Ranking/ })).toHaveCount(0);
 
-  await openFresh(page, { seen_tutorial: true, seen_menu: true, seen_guia_menu: true, giftShown, level: 5 });
+  await openFresh(page, { ...novo, level: 5 });
   await expect(page.getByText(/Liberei o modo Infinito/)).toBeVisible();
   await page.waitForTimeout(400);
   await snap(page, testInfo, `menu-modo-liberado-${testInfo.project.name}`);
   await page.getByRole('button', { name: 'Bora!' }).click();
-  await expect(page.getByRole('button', { name: /^Jogar · Fase 5/ })).toBeVisible();
+  const jogar = (await page.getByRole('button', { name: /^Jogar · Fase 5/ }).boundingBox())!;
+  const infinito = (await page.getByRole('button', { name: /^Infinito/ }).boundingBox())!;
+  // By "Jogar", on the same line, and smaller.
+  expect(infinito.x).toBeGreaterThan(jogar.x + jogar.width);
+  expect(Math.abs(infinito.y + infinito.height / 2 - (jogar.y + jogar.height / 2))).toBeLessThan(8);
+  expect(infinito.width).toBeLessThan(jogar.width);
+  await page.getByRole('button', { name: /^Infinito/ }).click();
+  await waitForState(page, (s) => s.screen === 'game' && s.mode === 'endless', 'Infinito aberto pelo menu');
 });

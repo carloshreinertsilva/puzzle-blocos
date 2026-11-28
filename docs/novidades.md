@@ -29,6 +29,11 @@ Código: `lib/core/novidades.dart` (a lista), `lib/screens/novidades_dialog.dart
 4. Ao fechar a versão, escreva as notas das lojas em `distribution/whatsnew/`
    a partir da edição dela.
 
+O menu cresce com o jogador (`lib/game/onboarding.dart`): uma novidade cujo
+destino ainda não está no menu de quem a recebe (o Ranking antes da fase 10,
+por exemplo) fica de fora, e entra a próxima da lista. Por isso, ao criar um
+destino, diga em `_noMenu` (home) quando ele aparece.
+
 Uma edição por versão publicada. No máximo 3 novidades aparecem de cada vez,
 então escolha as que mais importam para o jogador.
 
