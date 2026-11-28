@@ -2381,12 +2381,19 @@ class _Destaque extends StatelessWidget {
                 ],
               );
               if (estreito) {
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, color: cor, size: 20),
-                    Flexible(child: textos),
-                  ],
+                // Everything shrinks to fit rather than overflow.
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, color: cor, size: 20),
+                        textos,
+                      ],
+                    ),
+                  ),
                 );
               }
               return Row(
