@@ -21,19 +21,51 @@ compras. Ela pede o passo a passo até as compras.
   na barra de cima desde o primeiro acesso, mesmo que a App Store ainda não
   tenha respondido (`LojaPlay.existe`).
 
+## O que mudou na 1.18.1 para a revisão
+
+Tudo conferido pela simulação `e2e/tests/revisao_apple.spec.ts` (instalação
+nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
+
+- **Restore purchases** subiu para o topo da Loja (antes ficava no fim da
+  lista, depois de rolar). Se a App Store não responder, o aviso diz isso.
+- **Cofrinho**: o botão fica cinza enquanto não dá para quebrar e o cartão
+  diz "150 more stars needed to break it (minimum 150)", com o preço.
+- O selo do Pacote Inicial dizia "Welcome offer: ends in 3 days", e Welcome
+  offer é o nome de **outra** compra. Agora: "Limited-time offer: ends in …".
+- O lendário do dia aparece com o **nome da compra** ("Rainbow Fur", não
+  "Rainbow") e continua comprável mesmo se a App Store demorar (antes o botão
+  sumia e aparecia "Loja sem resposta agora").
+- O Passe vende a trilha premium mesmo se a App Store demorar (antes só havia
+  o texto "a loja não respondeu"); o botão pergunta de novo à loja.
+- Se a App Store devolver só **parte** dos produtos (um ainda não aprovado),
+  a compra dos que faltam pergunta de novo à loja (antes desistia de vez).
+- Comprado o Remover anúncios (sozinho ou no Pacote Inicial), a linha mostra
+  "Remove ads: already yours" em vez de sumir.
+- A Oferta de boas-vindas também começa ao abrir a Loja (antes só começava
+  no menu, e só se a App Store já tivesse respondido ali).
+- O botão "Ver na Web" da Política de Privacidade não fazia nada no celular;
+  agora abre o navegador.
+- O lendário do dia não repete nem pula um dia na troca de horário de verão
+  (EUA, março).
+
 ## Reenvio (feito por você no App Store Connect)
 
-1. **Distribuição → iOS App → versão**: trocar o número de **1.15.2** para
-   **1.18.0** e, em "Build", remover o 25 e escolher o **31** (1.18.0, já no
-   TestFlight).
-2. Conferir que as 15 compras continuam como "Pronto para revisão" e marcadas
-   para ir junto com a versão.
-3. **Informações da revisão de apps → Notas**: colar a parte "Steps to find
-   the In-App Purchases" da resposta abaixo. Assim o passo a passo vai junto
-   em todo envio, não só nesta conversa.
-4. **Revisão de apps → envio de 21/11 → Mensagens**: responder com o texto
-   abaixo.
-5. Clicar em **"Reenviar para Revisão do app"**.
+1. Mandar a **1.18.1** ao TestFlight (workflow `iOS: TestFlight`); o número do
+   build é o da execução do workflow. Escreva esse número no lugar de
+   `<BUILD>` na resposta abaixo.
+2. **Distribuição → iOS App → versão**: trocar o número da versão para
+   **1.18.1** e, em "Build", escolher o novo.
+3. Conferir que as 15 compras estão em "Pronto para revisão" e marcadas para
+   ir junto com a versão, e os **tipos**: consumíveis `estrelas_150`,
+   `estrelas_400`, `estrelas_1000`, `kit_ferramentas`, `cofrinho_capi` e
+   `passe_capi`; não consumíveis todas as outras (`remover_anuncios`,
+   `pacote_inicial`, `oferta_boas_vindas` e os 6 `lendario_*`).
+4. **Informações da revisão de apps → Notas**: colar a parte "Steps to find
+   the In-App Purchases" da resposta abaixo, e **anexar as capturas** de
+   `docs/loja/ios/passo-a-passo/` (Anexo).
+5. **Revisão de apps → envio → Mensagens**: responder com o texto abaixo,
+   anexando as mesmas capturas.
+6. Clicar em **"Reenviar para Revisão do app"**.
 
 ## Resposta à Apple
 
@@ -43,57 +75,169 @@ compras. Ela pede o passo a passo até as compras.
 > problem. In build 1.15.2 (25), new players stayed in the tutorial and Levels
 > 1 to 3 before reaching the main menu, and during those levels the pause
 > screen had no "Menu" button, so the steps in our previous reply could not
-> be followed. We apologize. We have submitted **build 1.18.0 (31)**,
-> where the tutorial can be skipped and leads straight to the main menu. The
-> Shop button is always on the main menu, on iPhone and iPad. There are no
-> storefront, device or account restrictions on the In-App Purchases, and the
-> Paid Apps Agreement is active.
+> be followed. We apologize. We have submitted **build 1.18.1 (<BUILD>)**,
+> where the tutorial can be skipped and leads straight to the main menu, and
+> the Shop button is on the main menu from the first launch, on iPhone and
+> iPad. There are no storefront, device or account restrictions on the
+> In-App Purchases, and the Paid Apps Agreement is active. Screenshots of
+> every step are attached (taken from our test build, so prices show in
+> Brazilian reais; on the device they come from the App Store).
 >
-> **Steps to find the In-App Purchases (build 1.18.0 (31)):**
+> **Steps to find the In-App Purchases (build 1.18.1 (<BUILD>)):**
 >
-> 1. The app opens on the tutorial board. Tap **"Skip"** at the top right of
->    the board (or finish the short tutorial). The main menu opens.
-> 2. On the main menu, Capi (the mascot) shows three quick tips in a speech
->    bubble. Tap **"Skip"** inside the bubble (or "Continue" three times).
-> 3. Tap the **Shop** button (storefront icon) in the top bar, to the left of
->    the gear (Settings) button. **"Capi's Shop"** opens and lists:
->    - **Pacote Inicial** (Starter Pack), shown during the first 3 days after
->      installing;
->    - **Remover anúncios** (Remove ads);
->    - **Passe do Capi premium** (Capi Pass premium), which opens the Capi
->      Pass, where it is bought;
->    - **150 / 400 / 1.000 estrelas** (star packs);
->    - **Kit de ferramentas** (Tool kit);
->    - **Cofrinho do Capi** (Capi's Piggy Bank): always listed. It fills with
->      the stars earned while playing and can be bought once it holds 150
->      stars.
-> 4. **Legendary outfits** (Máscara de Herói, Asinhas de Anjo, Pelagem
->    Arco-Íris, Pelagem Galáxia, Mochila a Jato, Colar de Diamante) are sold
->    **one per day, by design**: the same item for every player, in a fixed
->    rotation. Today's item is under **"Today's deals"** in the Shop. To see
->    the other five, turn off Settings → General → Date & Time → "Set
->    Automatically", move the date forward one day at a time and reopen the
->    Shop.
-> 5. **Oferta de boas-vindas** (Welcome Offer) is a one-time offer for players
->    who never bought anything. It appears in the Shop and on the main menu
->    after the player reaches **Level 8** and the Starter Pack's 3 days are
->    over, and lasts 48 hours. To see it: play up to Level 8 (tap "Play" on
->    the main menu), then move the device date forward 3 days.
+> 1. The app opens on the tutorial board. Tap **"Skip"** at the top right,
+>    above the board (screenshot 01). A card with **"Let's go!"** appears:
+>    tap it (02).
+> 2. The main menu opens and Capi (the mascot) shows tips in a speech bubble
+>    ("With the stars from levels you build my village!"). Tap **"Skip"**
+>    inside the bubble (03).
+> 3. In the top bar there are three buttons: your stars on the left, and on
+>    the right the **Shop** (a storefront icon) and Settings (a gear). Tap
+>    the **storefront icon**, to the left of the gear (04). **"Capi's Shop"**
+>    opens.
+> 4. In Capi's Shop, from top to bottom (scroll down to see all; each item
+>    shows its App Store price on its button):
+>    - **Restore purchases**, right under the title (05).
+>    - **Starter Pack** (`pacote_inicial`), with the tag "Limited-time offer:
+>      ends in 3 days". It is offered during the first 3 days after
+>      installing (05).
+>    - **Capi's Piggy Bank** (`cofrinho_capi`), always listed with its price
+>      (06). See note A.
+>    - **Today's deals**: the first item, tagged **"Legendary"**, is one of
+>      the six legendary outfits, bought with money (07). See note B. (The
+>      two items below it are bought with in-game stars, not In-App
+>      Purchases.)
+>    - **Remove ads** (`remover_anuncios`) (08).
+>    - **Capi Pass** ("This season's premium track: price. Tap to see."):
+>      tap it to open the Capi Pass, then tap the yellow **"Unlock premium ·
+>      price"** button (`passe_capi`) (08, 09).
+>    - Under **"Stars"**: **150 stars** (`estrelas_150`), **400 stars**
+>      (`estrelas_400`), **1,000 stars** (`estrelas_1000`) and **Tool kit**
+>      (`kit_ferramentas`) (08).
+> 5. Remove ads and the Starter Pack both remove the ads, so once one of them
+>    is bought the other is no longer offered ("Remove ads: already yours").
+>    To test both, buy **Remove ads first** on one install, or delete and
+>    reinstall the app.
+>
+> **Notes on the four purchases that depend on time or progress (by
+> design, the same for every player):**
+>
+> - **A. Capi's Piggy Bank** (`cofrinho_capi`): for every star the player
+>   earns by playing, Capi saves one in the piggy bank (bought stars do not
+>   count). It can be bought ("Break the piggy bank for price") once it holds
+>   **150 stars**; until then the card says how many stars are missing.
+>   Playing the levels gives up to 3 stars each, plus the daily gift and
+>   daily missions: about 50 to 70 levels, roughly 1.5 to 2.5 hours of play
+>   (about half with the optional "Double" video at the end of each level).
+> - **B. Legendary outfits** (Hero Mask `lendario_mascara_heroi`, Angel
+>   Wings `lendario_asinhas`, Rainbow Fur `lendario_arco_iris`, Galaxy Fur
+>   `lendario_galaxia`, Diamond Necklace `lendario_colar_diamante`, Jetpack
+>   `lendario_jetpack`): one per day, in a fixed rotation that changes at
+>   midnight, the same for every player. To see the others, turn off
+>   Settings → General → Date & Time → "Set Automatically", move the date
+>   forward one day and reopen the app (if a "Daily gift" window opens, tap
+>   "Claim…" and then "Close"), then open the Shop again. In December 2026:
+>   Dec 1 Hero Mask, Dec 2 Angel Wings, Dec 3 Rainbow Fur, Dec 4 Galaxy Fur,
+>   Dec 5 Diamond Necklace, Dec 6 Jetpack, Dec 7 Hero Mask again, and so on.
+>   Changing the date is safe: nothing in the app blocks it.
+> - **C. Starter Pack** (`pacote_inicial`): shown during the first 3 days
+>   after installing, as said above. Setting the date back within those 3
+>   days shows it again.
+> - **D. Welcome offer** (`oferta_boas_vindas`): a one-time offer for players
+>   who **never bought anything**, shown once the player reaches **Level 8**
+>   and the Starter Pack's 3 days are over; it lasts 48 hours. To see it on a
+>   new install, **before any other purchase**: tap "Play" on the main menu
+>   and play up to Level 8 (7 short levels, about 10 to 15 minutes), then move the device date forward
+>   3 days and reopen the app. Capi announces "A welcome gift!" ("See
+>   offer"), and the Shop shows **Welcome offer** at the top, tagged
+>   "Limited-time offer: ends in 2 days" (10). After buying it, setting the
+>   date back to automatic shows the Starter Pack again.
 >
 > Thank you, and please let us know if anything else is needed.
 >
 > Best regards,
 > Carlos Reinert – CHS TECH
 
-Tradução, só para conferência: o build 25 começava no tutorial e nas
-primeiras fases, sem passar pelo menu. No build 1.18.0
-(31) o tutorial tem "Skip" e leva direto ao menu; a Loja fica sempre na barra
-de cima, no iPhone e no iPad. Não há restrição de país, aparelho ou conta, e
-o contrato de apps pagos está ativo. Pedimos desculpas: na pausa das
-fases 1 a 3 não havia o botão Menu, então o caminho da resposta anterior
-não funcionava. O passo a passo é: pular o tutorial,
-pular as três dicas do Capi e tocar em Loja (à esquerda da engrenagem). Lá
-estão o Pacote Inicial, Remover anúncios, o Passe premium, os pacotes de
-estrelas, o Kit e o Cofrinho. Os lendários são um por dia, em ordem fixa, e
-para ver os outros basta adiantar a data. A oferta de boas-vindas aparece na
-fase 8, depois dos 3 dias do Pacote Inicial, e dura 48 horas.
+Tradução, só para conferência: no build 25 o jogador novo ficava no tutorial
+e nas fases 1 a 3 antes do menu, e a pausa dessas fases não tinha Menu;
+pedimos desculpas. No build 1.18.1 o tutorial tem "Skip" e leva direto ao
+menu, com a Loja na barra de cima desde a primeira vez. O passo a passo:
+"Skip" no tutorial, "Let's go!", "Skip" no balão do Capi e o ícone de vitrine
+à esquerda da engrenagem (sem "!" nem brilho para quem acabou de instalar).
+Na Loja, de cima para baixo: Restaurar compras, Pacote Inicial, Cofrinho,
+Ofertas do dia (o lendário), Remover anúncios, Passe (abre o Passe, onde
+fica o botão do premium), os pacotes de estrelas e o Kit. Remover anúncios e
+o Pacote Inicial se excluem (os dois tiram os anúncios). Cofrinho: 150
+estrelas ganhas jogando. Lendários: um por dia, ordem fixa, com a tabela de
+dezembro. Pacote Inicial: 3 primeiros dias. Oferta de boas-vindas: fase 8,
+data 3 dias à frente, nenhuma compra antes.
+
+## Capturas (em inglês, tamanho de iPhone)
+
+Os preços nas capturas são os de referência em reais da versão de teste; no
+iPhone do revisor aparecem os da App Store, na moeda dele. Geradas pela simulação (`CAPTURAS=1 npx playwright test revisao_apple
+--project=iphone-pro-max`, com o build de teste) em
+`docs/loja/ios/passo-a-passo/`:
+
+| Arquivo | Passo |
+|---|---|
+| `01-tutorial-skip.png` | Tutorial, "Skip" em cima, à direita |
+| `02-tutorial-lets-go.png` | Cartão "Let's go!" |
+| `03-guia-skip.png` | Menu com o balão do Capi, "Skip" |
+| `04-menu-shop.png` | Menu: ícone da Loja à esquerda da engrenagem |
+| `05-loja-topo.png` | Capi's Shop: Restore purchases e Starter Pack |
+| `06-loja-pacote-inicial-cofrinho.png` | Starter Pack e Capi's Piggy Bank |
+| `07-loja-ofertas-do-dia.png` | Today's deals: o lendário do dia |
+| `08-loja-estrelas-kit.png` | Remove ads, Capi Pass, 150 / 400 / 1,000 stars e Tool kit |
+| `09-passe-premium.png` | Capi Pass, botão do premium |
+| `10-oferta-boas-vindas.png` | Welcome offer na Loja (fase 8, +3 dias) |
+| `11-lendario-outro-dia.png` | Outro lendário no dia seguinte |
+
+## Tempos medidos (para o revisor)
+
+Medição com `e2e/tests/revisao_apple_medir.spec.ts` (`MEDIR=1`), o robô
+guloso dos testes jogando de verdade da fase 1 até abrir a fase 8, numa
+instalação nova (tutorial e guia pulados):
+
+| Fase vencida | Jogadas acumuladas | Estrelas da fase | No Cofrinho |
+|---|---|---|---|
+| 1 | 21 | 2 | 2 |
+| 2 | 38 | 2 | 4 |
+| 3 | 67 | 3 | 7 |
+| 4 | 83 | 2 | 9 |
+| 5 | 109 | 2 | 11 |
+| 6 | 117 | 2 | 13 |
+| 7 | 134 | 2 | 15 |
+
+- **Até a fase 8**: 7 fases, 134 jogadas, nenhuma derrota. Uma pessoa leva
+  uns 3 a 4 segundos por jogada, mais as telas de fim de fase: **10 a 15
+  minutos**.
+- **150 estrelas no Cofrinho**: o caminho até a fase 8 dá só ~15 (umas 2 por
+  fase; no máximo 3). Somando o presente do dia (5 no 1º dia) e, da fase 10
+  em diante, as missões diárias, são **50 a 70 fases, 1h30 a 2h30** de jogo
+  (as fases ficam mais difíceis depois). Com o vídeo "Dobrar" no fim de cada
+  fase, mais ou menos a metade.
+
+## Pontos que dependem de você (coordenador)
+
+- **Cofrinho**: 150 estrelas ganhas jogando levam umas 50 a 70 fases (1h30 a 2h30; metade com o vídeo de dobrar). É possível
+  que o revisor não chegue lá; a nota explica. Se a Apple insistir, as
+  opções (mudam a economia, não foram feitas): começar o cofrinho com
+  estrelas de presente, ou deixar quebrar a partir de um mínimo menor na
+  primeira vez.
+- **Oferta de boas-vindas**: exige fase 8, +3 dias e **nenhuma compra
+  antes**. Se o revisor comprar outra coisa primeiro, ela não aparece mais
+  naquela instalação (só reinstalando). Opção, se a Apple insistir: deixar a
+  oferta valer também para quem só comprou estrelas.
+- **Remover anúncios × Pacote Inicial**: um some quando o outro é comprado.
+  Opção: manter o Pacote Inicial à venda nos 3 primeiros dias mesmo para quem
+  comprou o Remover anúncios.
+- **Passe premium** é consumível que vale 30 dias. A Apple pode entender
+  acesso por tempo como "assinatura não renovável" (3.1.2). Não mudou nada;
+  só fique atento se ela citar 3.1.2.
+- **ATT**: o `Info.plist` tem `NSUserTrackingUsageDescription` (em
+  português), mas o app não chama o pedido de rastreamento; ele só aparece se
+  a mensagem de IDFA estiver ligada no AdMob (Privacidade e mensagens). Se a
+  "Privacidade do app" no App Store Connect declarar rastreamento, a mensagem
+  de IDFA precisa estar ligada (ou a declaração precisa dizer que não há
+  rastreamento).

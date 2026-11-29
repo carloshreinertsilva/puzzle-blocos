@@ -424,20 +424,23 @@ void main() {
       });
     }
 
-    test('a pending one waits (StoreKit sends it again when approved)', () async {
-      await preparar(_Resposta.parte);
-      await services.loja.iniciar();
-      appStore.fluxo.add([
-        _transacao(
-          Produto.removerAnuncios,
-          'p1',
-          status: PurchaseStatus.pending,
-        ),
-      ]);
-      await pumpEventQueue();
-      expect(appStore.finalizadas, isEmpty);
-      expect(store.adsRemoved, isFalse);
-    });
+    test(
+      'a pending one waits (StoreKit sends it again when approved)',
+      () async {
+        await preparar(_Resposta.parte);
+        await services.loja.iniciar();
+        appStore.fluxo.add([
+          _transacao(
+            Produto.removerAnuncios,
+            'p1',
+            status: PurchaseStatus.pending,
+          ),
+        ]);
+        await pumpEventQueue();
+        expect(appStore.finalizadas, isEmpty);
+        expect(store.adsRemoved, isFalse);
+      },
+    );
   });
 
   test('restoring asks the store, and says when it could not', () async {

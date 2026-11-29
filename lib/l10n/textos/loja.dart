@@ -502,6 +502,8 @@ const Map<String, String> enLoja = {
   'Cofrinho do Capi, {preco}: faltam {n} estrelas para quebrar':
       "Capi's Piggy Bank, {preco}: {n} more stars needed to break it",
   'Quebrar por {preco} com {n} ★': 'Break for {preco} at {n} ★',
+  'Nada aqui é sorteio: você sempre sabe o que está comprando.':
+      'Nothing here is random: you always know what you are buying.',
   'A loja não respondeu agora. Toque no botão para tentar de novo.':
       "The shop didn't answer right now. Tap the button to try again.",
 };
@@ -1022,6 +1024,8 @@ const Map<String, String> esLoja = {
   'Cofrinho do Capi, {preco}: faltam {n} estrelas para quebrar':
       'Alcancía del Capi, {preco}: faltan {n} estrellas para romperla',
   'Quebrar por {preco} com {n} ★': 'Romper por {preco} con {n} ★',
+  'Nada aqui é sorteio: você sempre sabe o que está comprando.':
+      'Nada aquí es al azar: siempre sabes lo que estás comprando.',
   'A loja não respondeu agora. Toque no botão para tentar de novo.':
       'La tienda no respondió ahora. Toca el botón para intentarlo de nuevo.',
 };

@@ -409,6 +409,11 @@ const Map<String, String> enMenu = {
   'Convide amigos e ganhe prêmios': 'Invite friends and win prizes',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Whoever joins with your invite gets stars and a gift. And you get stars, the Ambassador Sash and the Friendship Crown!',
   // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Loja mais clara': 'A clearer Shop',
+  'O Cofrinho diz quantas estrelas faltam para quebrar, "Restaurar compras" fica no topo da Loja e as ofertas mostram quando acabam.':
+      'The Piggy Bank tells how many stars are missing to break it, '
+      '"Restore purchases" sits at the top of the Shop and offers show '
+      'when they end.',
   'Menu mais limpo': 'A cleaner menu',
   'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
       'Each thing shows up on the menu once it becomes useful. And Endless '
@@ -837,6 +842,11 @@ const Map<String, String> esMenu = {
   'Convide amigos e ganhe prêmios': 'Invita amigos y gana premios',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Quien entra con tu invitación gana estrellas y un regalo. ¡Y tú ganas estrellas, la Banda de Embajador y la Corona de la Amistad!',
   // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Loja mais clara': 'Una Tienda más clara',
+  'O Cofrinho diz quantas estrelas faltam para quebrar, "Restaurar compras" fica no topo da Loja e as ofertas mostram quando acabam.':
+      'La Alcancía dice cuántas estrellas faltan para romperla, '
+      '"Restaurar compras" está arriba en la Tienda y las ofertas muestran '
+      'cuándo terminan.',
   'Menu mais limpo': 'Un menú más limpio',
   'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
       'Cada cosa aparece en el menú cuando se vuelve útil. ¡Y el Infinito '

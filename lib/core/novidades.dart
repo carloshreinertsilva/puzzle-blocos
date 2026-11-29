@@ -168,6 +168,12 @@ abstract final class Novidades {
             'agora fica ao lado do Jogar, com o seu recorde!',
         DestinoNovidade.infinito,
       ),
+      Novidade(
+        'Loja mais clara',
+        'O Cofrinho diz quantas estrelas faltam para quebrar, "Restaurar '
+            'compras" fica no topo da Loja e as ofertas mostram quando acabam.',
+        DestinoNovidade.loja,
+      ),
     ],
   };
 

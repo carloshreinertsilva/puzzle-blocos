@@ -1,6 +1,4 @@
-New in 1.18.0:
-• Capi shows the way: after the tutorial he tours the menu and gives you a gift.
-• When a new mode unlocks, Capi points to where it is.
-• Smoother effects: the screen shake is softer and only comes on big moves. Prefer none? Turn on "Reduce effects".
-• Bigger text that follows your phone's font size.
-• A heads-up when a piece doesn't fit on the board.
+New in 1.18.1:
+• A cleaner menu: each thing shows up once it becomes useful, and Endless sits next to Play.
+• A clearer Shop: the Piggy Bank tells how many stars are missing, "Restore purchases" is at the top and offers show when they end.
+• The Privacy Policy opens in the browser from Settings.

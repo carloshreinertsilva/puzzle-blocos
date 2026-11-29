@@ -301,9 +301,15 @@ class _LojaState extends State<_Loja> {
                         'O pagamento é feito pela App Store. Nada aqui é '
                         'sorteio: você sempre sabe o que está comprando.',
                       )
-                    : tr(
+                    : noAndroid
+                    ? tr(
                         'O pagamento é feito pelo Google Play. Nada aqui é '
                         'sorteio: você sempre sabe o que está comprando.',
+                      )
+                    // The browser tests' simulated shop names no store.
+                    : tr(
+                        'Nada aqui é sorteio: você sempre sabe o que está '
+                        'comprando.',
                       ),
                 textAlign: TextAlign.center,
                 style: bodyText(12, color: Palette.textDim),
@@ -367,7 +373,10 @@ class _LojaState extends State<_Loja> {
 
   String _restante(DateTime agora) {
     final inicio = _store.firstOpenAt ?? agora;
-    return _acabaEm(inicio.add(ofertaPacoteInicial).difference(agora));
+    final falta = inicio.add(ofertaPacoteInicial).difference(agora);
+    // The phone's date set back before the install: never more than the
+    // offer's whole length.
+    return _acabaEm(falta > ofertaPacoteInicial ? ofertaPacoteInicial : falta);
   }
 
   /// How long a limited offer still lasts. Not named after the welcome
@@ -694,6 +703,9 @@ class _Cofrinho extends StatelessWidget {
                       'n': formatInt(Cofrinho.minimo),
                     }),
               icon: Icons.savings_rounded,
+              // Not yet: grey, so it doesn't look like a button that fails.
+              color: pode ? Palette.accent : Palette.panelEdge,
+              textColor: pode ? const Color(0xFF3A2200) : Palette.textDim,
               onTap: quebrar,
             ),
           ),

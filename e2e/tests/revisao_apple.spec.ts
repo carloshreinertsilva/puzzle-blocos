@@ -15,6 +15,8 @@ import { snap, state, waitForState } from './helpers';
  *   CAPTURAS=1 npx playwright test revisao_apple --project=iphone-pro-max
  */
 test.use({ locale: 'en-US' });
+// Each test reopens the app several times (new days, Level 8).
+test.describe.configure({ timeout: 480_000 });
 
 /** A new install with the phone in English (test builds read the language
  * from the address; a real iPhone, from its settings). */
@@ -56,14 +58,12 @@ async function avancarDias(page: Page, dias: number) {
   }, dias * DIA);
 }
 
-let passo = 0;
 async function captura(page: Page, testInfo: TestInfo, nome: string) {
   await page.waitForTimeout(500);
   if (process.env.CAPTURAS && testInfo.project.name === 'iphone-pro-max') {
     const pasta = join(__dirname, '..', '..', 'docs', 'loja', 'ios', 'passo-a-passo');
     mkdirSync(pasta, { recursive: true });
-    passo++;
-    await page.screenshot({ path: join(pasta, `${String(passo).padStart(2, '0')}-${nome}.png`) });
+    await page.screenshot({ path: join(pasta, `${nome}.png`) });
   }
   await snap(page, testInfo, nome);
 }
@@ -110,34 +110,30 @@ async function ateOMenu(page: Page, testInfo?: TestInfo) {
   await instalar(page);
   const pular = page.getByRole('button', { name: 'Skip tutorial' });
   await expect(pular).toBeVisible({ timeout: 30_000 });
-  if (testInfo) await captura(page, testInfo, 'tutorial-skip');
+  if (testInfo) await captura(page, testInfo, '01-tutorial-skip');
   await pular.click();
   const bora = page.getByRole('button', { name: "Let's go!" });
   await expect(bora).toBeVisible();
-  if (testInfo) await captura(page, testInfo, 'tutorial-lets-go');
+  if (testInfo) await captura(page, testInfo, '02-tutorial-lets-go');
   await bora.click();
   await waitForState(page, (x) => x.screen === 'home', 'menu');
   await expect(page.getByText(/With the stars from levels you build my village/)).toBeVisible();
-  if (testInfo) await captura(page, testInfo, 'guia-skip');
+  if (testInfo) await captura(page, testInfo, '03-guia-skip');
   await page.getByRole('button', { name: 'Skip', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Play · Level 1/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Shop', exact: true })).toBeVisible();
 }
 
 test('as 15 compras, a partir de uma instalação nova em inglês', async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
-  passo = 0;
   await relogio(page);
   await ateOMenu(page, testInfo);
-  await captura(page, testInfo, 'menu-shop');
+  await captura(page, testInfo, '04-menu-shop');
 
   await abrirLoja(page);
   // Nothing in the shop says the purchases are not sold here.
-  // (The web build names Google Play as the payer; the iPhone names the App
-  // Store: test/loja_sem_resposta_test.dart.)
-  await expect(page.getByText(/not for sale|Android/i)).toHaveCount(0);
+  await expect(page.getByText(/not for sale|Android|Google Play/i)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Restore purchases' })).toBeVisible();
-  await captura(page, testInfo, 'loja-topo');
+  await captura(page, testInfo, '05-loja-topo');
 
   const vista = async (nome: RegExp) => {
     const b = page.getByRole('button', { name: nome });
@@ -152,16 +148,16 @@ test('as 15 compras, a partir de uma instalação nova em inglês', async ({ pag
   // The piggy bank is always listed, with its price and what is missing.
   await vista(/^Capi's Piggy Bank, .+: 150 more stars needed to break it$/);
   await expect(page.getByText('150 more stars needed to break it (minimum 150).')).toBeVisible();
-  await captura(page, testInfo, 'loja-pacote-inicial-cofrinho');
+  await captura(page, testInfo, '06-loja-pacote-inicial-cofrinho');
   await vista(LENDARIO);
   await expect(page.getByText("Today's deals")).toBeVisible();
-  await captura(page, testInfo, 'loja-ofertas-do-dia');
+  await captura(page, testInfo, '07-loja-ofertas-do-dia');
   await vista(/^Open the Capi Pass$/);
   await vista(/^Buy 150 stars for /);
   await vista(/^Buy 400 stars for /);
   await vista(/^Buy 1,000 stars for /);
   await vista(/^Buy Tool kit for /);
-  await captura(page, testInfo, 'loja-estrelas-kit');
+  await captura(page, testInfo, '08-loja-estrelas-kit');
 
   // Buying: consumables first.
   let estrelas = (await state(page)).stars ?? 0;
@@ -192,7 +188,7 @@ test('as 15 compras, a partir de uma instalação nova em inglês', async ({ pag
   await (await vista(/^Open the Capi Pass$/)).click();
   const premium = page.getByRole('button', { name: /^Unlock the Pass premium track for / });
   await expect(premium).toBeVisible({ timeout: 15_000 });
-  await captura(page, testInfo, 'passe-premium');
+  await captura(page, testInfo, '09-passe-premium');
   await premium.click();
   await expect.poll(async () => (await state(page)).passe?.premium).toBe(true);
   await page.getByRole('button', { name: 'Close' }).click();
@@ -221,33 +217,36 @@ test('Remover anúncios sozinho, e o Cofrinho quando junta 150 estrelas', async 
 });
 
 test('os 6 lendários: um por dia, mudando a data do aparelho', async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
   await relogio(page);
   await ateOMenu(page);
   const vistos = new Set<string>();
   for (let dia = 0; dia < 6; dia++) {
     if (dia > 0) {
       await avancarDias(page, 1);
-      // A new day opens the daily gift first.
-      await reabrir(page);
+      // Reopening the app on a new day opens the daily gift first (done
+      // once; then the shop is just opened again, which also reads the date).
+      if (dia === 1) await reabrir(page);
     }
     await abrirLoja(page);
     const b = page.getByRole('button', { name: LENDARIO });
     await b.scrollIntoViewIfNeeded();
     await expect(b).toBeVisible();
-    const nome = LENDARIO.exec((await b.getAttribute('aria-label')) ?? '')?.[1] ?? '';
+    const rotulo = (await b.getAttribute('aria-label')) ?? (await b.textContent()) ?? '';
+    const nome = LENDARIO.exec(rotulo)?.[1] ?? rotulo;
     vistos.add(nome);
     await b.click();
     await expect(page.getByText(/ is yours!/).first()).toBeVisible();
-    if (dia === 1) await captura(page, testInfo, `lendario-dia-${dia + 1}`);
+    if (dia === 1) await captura(page, testInfo, '11-lendario-outro-dia');
     await fecharLoja(page);
   }
   expect([...vistos].sort()).toEqual([...LENDARIOS].sort());
-  // Setting the date back does not break the shop either.
+  // Setting the date back, even before the install, breaks nothing.
   await avancarDias(page, -30);
-  await reabrir(page);
   await abrirLoja(page);
-  await expect(page.getByRole('button', { name: /^Buy 150 stars for / })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Buy Starter Pack for / })).toBeVisible();
+  await expect(page.getByText('Limited-time offer: ends in 3 days')).toBeVisible();
+  // All six are owned by now: today's shows as "Yours".
+  await expect(page.getByText("Today's deals")).toBeVisible();
 });
 
 test('oferta de boas-vindas: fase 8 e a data 3 dias à frente', async ({ page }, testInfo) => {
@@ -271,7 +270,7 @@ test('oferta de boas-vindas: fase 8 e a data 3 dias à frente', async ({ page },
   const oferta = page.getByRole('button', { name: /^Buy Welcome offer for / });
   await expect(oferta).toBeVisible();
   await expect(page.getByText(/^Limited-time offer: ends in 2 days/)).toBeVisible();
-  await captura(page, testInfo, 'oferta-boas-vindas');
+  await captura(page, testInfo, '10-oferta-boas-vindas');
   const antes = (await state(page)).stars!;
   await oferta.click();
   await expect.poll(async () => (await state(page)).stars).toBe(antes + 100);

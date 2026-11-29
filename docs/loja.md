@@ -82,6 +82,12 @@ criado.
   depois confirma ao Google (sem a confirmação o Google estorna em 3 dias).
   Consumíveis são consumidos pelo jogo, depois da entrega, e não pelo
   consumo automático do plugin, que se perde se o jogo fechar antes.
+- Se a loja do celular não responder (ou responder só parte dos produtos,
+  como na revisão da Apple), a Loja continua com tudo listado e comprável:
+  comprar pergunta de novo à loja. "Restaurar compras" fica no topo da Loja.
+  Testes: `test/loja_sem_resposta_test.dart`; o caminho do revisor, em
+  inglês: `e2e/tests/revisao_apple.spec.ts` e
+  `docs/loja/ios/revisao-2.1-compras-2.md`.
 - `LojaSimulada`: nos testes do navegador e na web em depuração, a compra
   passa na hora. A versão web publicada não tem loja.
 - Ainda não há servidor para validar as compras; a validação é a do
