@@ -93,17 +93,14 @@ class _OfertasDoDiaState extends State<OfertasDoDia> {
           ],
         ),
         const SizedBox(height: 8),
+        // Named as in the store (the product), and always for sale where
+        // there is a store: buying asks the store again if it was slow.
         _oferta(
           lendario,
-          preco: _loja.disponivel
-              ? _loja.preco(Mercado.produtoDe(lendario))
-              : null,
-          rotulo: _loja.disponivel
-              ? null
-              : _loja.existe
-              ? tr('Loja sem resposta agora')
-              : tr('À venda no app Android'),
-          onComprar: _loja.disponivel && !_comprando
+          titulo: Mercado.produtoDe(lendario).nome,
+          preco: _loja.existe ? _loja.preco(Mercado.produtoDe(lendario)) : null,
+          rotulo: _loja.existe ? null : tr('À venda no app Android'),
+          onComprar: _loja.existe && !_comprando
               ? () => _comprarLendario(lendario)
               : null,
         ),
@@ -132,6 +129,7 @@ class _OfertasDoDiaState extends State<OfertasDoDia> {
 
   Widget _oferta(
     Cosmetic c, {
+    String? titulo,
     String? preco,
     String? rotulo,
     bool riscado = false,
@@ -165,7 +163,10 @@ class _OfertasDoDiaState extends State<OfertasDoDia> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c.label, style: displayText(15, color: Palette.text)),
+                Text(
+                  titulo ?? c.label,
+                  style: displayText(15, color: Palette.text),
+                ),
                 const SizedBox(height: 2),
                 Wrap(
                   spacing: 6,
@@ -192,7 +193,7 @@ class _OfertasDoDiaState extends State<OfertasDoDia> {
             Semantics(
               button: true,
               label: tr('Comprar {item} por {preco}', {
-                'item': c.label,
+                'item': titulo ?? c.label,
                 'preco': preco,
               }),
               excludeSemantics: true,

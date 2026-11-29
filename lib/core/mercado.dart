@@ -9,10 +9,12 @@ abstract final class Mercado {
   /// Star offers cost this share of the usual price.
   static const desconto = 0.8;
 
-  static final _inicio = DateTime(2026, 11, 1);
+  static final _inicio = DateTime.utc(2026, 11, 1);
 
+  /// Days since [_inicio], counted on the calendar (in UTC, so a day with a
+  /// daylight saving change, 23 or 25 hours long, still counts as one).
   static int _dia(DateTime d) =>
-      DateTime(d.year, d.month, d.day).difference(_inicio).inDays.abs();
+      DateTime.utc(d.year, d.month, d.day).difference(_inicio).inDays.abs();
 
   static List<Cosmetic> get lendarios => [
     for (final c in Wardrobe.catalog)

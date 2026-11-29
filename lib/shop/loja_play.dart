@@ -31,6 +31,12 @@ class LojaPlay extends LojaService {
   Future<void> _fila = Future.value();
   Future<void>? _consulta;
   bool _disponivel = false;
+  bool _comprasConsultadas = false;
+
+  /// Every product came. The sandbox may answer with only some (one not
+  /// approved yet): the others are asked for again later.
+  bool get _completa =>
+      Produto.values.every((p) => _detalhes.containsKey(p.id));
 
   @override
   bool get disponivel => _disponivel;
@@ -46,7 +52,7 @@ class LojaPlay extends LojaService {
   /// when opened or when a purchase is tried. One question at a time.
   @override
   Future<void> iniciar() {
-    if (_disponivel) return Future.value();
+    if (_completa) return Future.value();
     return _consulta ??= _consultar().whenComplete(() {
       _consulta = null;
       notifyListeners();
@@ -73,7 +79,10 @@ class LojaPlay extends LojaService {
       // On Android a Pix approved while the game was closed only shows up by
       // asking for the purchases. StoreKit resends by itself, and restoring
       // there would ask the player to sign in for nothing.
-      if (_disponivel && _android) await _iap.restorePurchases();
+      if (_disponivel && _android && !_comprasConsultadas) {
+        _comprasConsultadas = true;
+        await _iap.restorePurchases();
+      }
     } catch (_) {
       _disponivel = _detalhes.isNotEmpty;
     }
@@ -107,8 +116,18 @@ class LojaPlay extends LojaService {
     return espera.future;
   }
 
+  /// The purchases come back through the purchase stream, so it must be
+  /// listened to first (it is, once the store was asked for the products).
   @override
-  Future<void> restaurar() => _iap.restorePurchases();
+  Future<bool> restaurar() async {
+    try {
+      if (_assinatura == null) await iniciar();
+      await _iap.restorePurchases();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> _recebidas(List<PurchaseDetails> compras) async {
     for (final compra in compras) {

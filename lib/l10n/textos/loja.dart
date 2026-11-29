@@ -479,6 +479,31 @@ const Map<String, String> enLoja = {
   'Nenhum vídeo disponível agora. Tente de novo daqui a pouco.':
       'No video available right now. Try again in a bit.',
   'Carregando vídeo': 'Loading video',
+  // --- Shop: what App Review needs to find each purchase ---
+  'Não deu para verificar suas compras agora. Tente de novo.':
+      "Couldn't check your purchases right now. Try again.",
+  'Oferta por tempo limitado: acaba em {n} dias':
+      'Limited-time offer: ends in {n} days',
+  'Oferta por tempo limitado: acaba em {n} h':
+      'Limited-time offer: ends in {n} h',
+  '{produto}: já é seu': '{produto}: already yours',
+  'Veio no Pacote Inicial: sem anúncios entre fases. '
+          'Obrigado por apoiar o CapiBlocks!':
+      'Included in the Starter Pack: no ads between levels. '
+      'Thanks for supporting CapiBlocks!',
+  'Sem anúncios entre fases. Obrigado por apoiar o CapiBlocks!':
+      'No ads between levels. Thanks for supporting CapiBlocks!',
+  'Falta {n} estrela para poder quebrar (mínimo {min}).':
+      '{n} more star needed to break it (minimum {min}).',
+  'Faltam {n} estrelas para poder quebrar (mínimo {min}).':
+      '{n} more stars needed to break it (minimum {min}).',
+  'Cofrinho do Capi, {preco}: falta {n} estrela para quebrar':
+      "Capi's Piggy Bank, {preco}: {n} more star needed to break it",
+  'Cofrinho do Capi, {preco}: faltam {n} estrelas para quebrar':
+      "Capi's Piggy Bank, {preco}: {n} more stars needed to break it",
+  'Quebrar por {preco} com {n} ★': 'Break for {preco} at {n} ★',
+  'A loja não respondeu agora. Toque no botão para tentar de novo.':
+      "The shop didn't answer right now. Tap the button to try again.",
 };
 
 const Map<String, String> esLoja = {
@@ -974,4 +999,29 @@ const Map<String, String> esLoja = {
   'Nenhum vídeo disponível agora. Tente de novo daqui a pouco.':
       'No hay videos disponibles ahora. Inténtalo de nuevo en un rato.',
   'Carregando vídeo': 'Cargando video',
+  // --- Shop: what App Review needs to find each purchase ---
+  'Não deu para verificar suas compras agora. Tente de novo.':
+      'No se pudieron verificar tus compras ahora. Inténtalo de nuevo.',
+  'Oferta por tempo limitado: acaba em {n} dias':
+      'Oferta por tiempo limitado: termina en {n} días',
+  'Oferta por tempo limitado: acaba em {n} h':
+      'Oferta por tiempo limitado: termina en {n} h',
+  '{produto}: já é seu': '{produto}: ya es tuyo',
+  'Veio no Pacote Inicial: sem anúncios entre fases. '
+          'Obrigado por apoiar o CapiBlocks!':
+      'Incluido en el Paquete Inicial: sin anuncios entre fases. '
+      '¡Gracias por apoyar CapiBlocks!',
+  'Sem anúncios entre fases. Obrigado por apoiar o CapiBlocks!':
+      'Sin anuncios entre fases. ¡Gracias por apoyar CapiBlocks!',
+  'Falta {n} estrela para poder quebrar (mínimo {min}).':
+      'Falta {n} estrella para poder romperla (mínimo {min}).',
+  'Faltam {n} estrelas para poder quebrar (mínimo {min}).':
+      'Faltan {n} estrellas para poder romperla (mínimo {min}).',
+  'Cofrinho do Capi, {preco}: falta {n} estrela para quebrar':
+      'Alcancía del Capi, {preco}: falta {n} estrella para romperla',
+  'Cofrinho do Capi, {preco}: faltam {n} estrelas para quebrar':
+      'Alcancía del Capi, {preco}: faltan {n} estrellas para romperla',
+  'Quebrar por {preco} com {n} ★': 'Romper por {preco} con {n} ★',
+  'A loja não respondeu agora. Toque no botão para tentar de novo.':
+      'La tienda no respondió ahora. Toca el botón para intentarlo de nuevo.',
 };

@@ -43,6 +43,7 @@ class _Loja extends StatefulWidget {
 
 class _LojaState extends State<_Loja> {
   Produto? _comprando;
+  bool _restaurando = false;
 
   LojaService get _loja => widget.services.loja;
   ProgressStore get _store => widget.services.store;
@@ -53,6 +54,24 @@ class _LojaState extends State<_Loja> {
     _loja.addListener(_mudou);
     // The store did not answer at the opening: ask again now.
     if (!_loja.disponivel) _loja.iniciar();
+    _comecarBoasVindas();
+  }
+
+  /// The welcome offer starts on the menu, with Capi telling about it, but
+  /// only once the store answered there. A player who opens the shop first
+  /// (or when the store was slow on the menu) finds it here all the same.
+  Future<void> _comecarBoasVindas() async {
+    final agora = DateTime.now();
+    if (!OfertaBoasVindas.podeComecar(
+      _store,
+      agora,
+      pacoteInicialNoAr: Entrega.mostraPacoteInicial(_store, agora),
+    )) {
+      return;
+    }
+    await _store.comecarOfertaBoasVindas(agora);
+    Analytics.event('oferta', {'tipo': 'boas_vindas'});
+    if (mounted) setState(() {});
   }
 
   @override
@@ -93,11 +112,20 @@ class _LojaState extends State<_Loja> {
   }
 
   Future<void> _restaurar() async {
+    if (_restaurando) return;
     widget.services.feedback.click();
-    await _loja.restaurar();
+    setState(() => _restaurando = true);
+    final ok = await _loja.restaurar();
     if (!mounted) return;
+    setState(() => _restaurando = false);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(tr('Pronto! Suas compras foram verificadas.'))),
+      SnackBar(
+        content: Text(
+          ok
+              ? tr('Pronto! Suas compras foram verificadas.')
+              : tr('Não deu para verificar suas compras agora. Tente de novo.'),
+        ),
+      ),
     );
   }
 
@@ -132,7 +160,27 @@ class _LojaState extends State<_Loja> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              // Restoring one-time purchases (a new phone, the app
+              // reinstalled): at the top, where it is found without scrolling.
+              Semantics(
+                button: true,
+                label: tr('Restaurar compras'),
+                excludeSemantics: true,
+                onTap: _restaurando ? null : _restaurar,
+                child: TextButton.icon(
+                  onPressed: _restaurando ? null : _restaurar,
+                  icon: const Icon(
+                    Icons.restore_rounded,
+                    size: 18,
+                    color: Palette.textDim,
+                  ),
+                  label: Text(
+                    _restaurando ? tr('Abrindo…') : tr('Restaurar compras'),
+                    style: displayText(15, color: Palette.textDim),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
               if (pacote) ...[
                 _Destaque(
                   produto: Produto.pacoteInicial,
@@ -174,11 +222,25 @@ class _LojaState extends State<_Loja> {
                   onComprar: () => _comprar(Produto.removerAnuncios),
                 )
               else
+                // Bought (alone or in the starter pack): named after the
+                // product, so it is still found in the list.
                 _Linha(
                   icone: Icons.check_circle_rounded,
                   cor: Palette.good,
-                  titulo: tr('Sem anúncios entre fases'),
-                  subtitulo: tr('Obrigado por apoiar o CapiBlocks!'),
+                  titulo: tr('{produto}: já é seu', {
+                    'produto': Produto.removerAnuncios.nome,
+                  }),
+                  subtitulo:
+                      _store.owns(Produto.pacoteInicial.id) &&
+                          !_store.owns(Produto.removerAnuncios.id)
+                      ? tr(
+                          'Veio no Pacote Inicial: sem anúncios entre fases. '
+                          'Obrigado por apoiar o CapiBlocks!',
+                        )
+                      : tr(
+                          'Sem anúncios entre fases. Obrigado por apoiar o '
+                          'CapiBlocks!',
+                        ),
                 ),
               const SizedBox(height: 10),
               // The pass has its own screen, with every reward shown.
@@ -233,13 +295,6 @@ class _LojaState extends State<_Loja> {
                 onComprar: () => _comprar(Produto.kitFerramentas),
               ),
               const SizedBox(height: 8),
-              TextButton(
-                onPressed: _restaurar,
-                child: Text(
-                  tr('Restaurar compras'),
-                  style: displayText(16, color: Palette.textDim),
-                ),
-              ),
               Text(
                 noIPhone
                     ? tr(
@@ -315,13 +370,15 @@ class _LojaState extends State<_Loja> {
     return _acabaEm(inicio.add(ofertaPacoteInicial).difference(agora));
   }
 
+  /// How long a limited offer still lasts. Not named after the welcome
+  /// offer: on the starter pack that read as if it were the other product.
   static String _acabaEm(Duration falta) {
     final horas = falta.inHours;
     return horas >= 24
-        ? tr('Oferta de boas-vindas: acaba em {n} dias', {
+        ? tr('Oferta por tempo limitado: acaba em {n} dias', {
             'n': (horas / 24).ceil(),
           })
-        : tr('Oferta de boas-vindas: acaba em {n} h', {
+        : tr('Oferta por tempo limitado: acaba em {n} h', {
             'n': horas < 1 ? 1 : horas,
           });
   }
@@ -566,7 +623,7 @@ class _Cofrinho extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tr('Cofrinho do Capi'), style: displayText(20)),
+                    Text(Produto.cofrinho.nome, style: displayText(20)),
                     Text(
                       cheio
                           ? tr('Cheio! Quebre para levar tudo.')
@@ -599,12 +656,29 @@ class _Cofrinho extends StatelessWidget {
             }),
             style: bodyText(13, color: Palette.textDim),
           ),
+          if (!pode)
+            Text(
+              trN(
+                Cofrinho.minimo - guardadas,
+                'Falta {n} estrela para poder quebrar (mínimo {min}).',
+                'Faltam {n} estrelas para poder quebrar (mínimo {min}).',
+                {'min': formatInt(Cofrinho.minimo)},
+              ),
+              style: bodyText(13, color: Palette.text, weight: 700),
+            ),
           const SizedBox(height: 10),
           Semantics(
             button: true,
             label: pode
                 ? tr('Quebrar o cofrinho por {preco}', {'preco': preco})
-                : tr('Cofrinho do Capi'),
+                : trN(
+                    Cofrinho.minimo - guardadas,
+                    'Cofrinho do Capi, {preco}: falta {n} estrela para '
+                        'quebrar',
+                    'Cofrinho do Capi, {preco}: faltam {n} estrelas para '
+                        'quebrar',
+                    {'preco': preco},
+                  ),
             excludeSemantics: true,
             onTap: quebrar,
             child: ChunkyButton(
@@ -615,7 +689,8 @@ class _Cofrinho extends StatelessWidget {
                       'n': formatInt(guardadas),
                       'preco': preco,
                     })
-                  : tr('Junte {n} para quebrar', {
+                  : tr('Quebrar por {preco} com {n} ★', {
+                      'preco': preco,
                       'n': formatInt(Cofrinho.minimo),
                     }),
               icon: Icons.savings_rounded,
