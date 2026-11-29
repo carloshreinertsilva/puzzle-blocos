@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openApp, snap, state, waitForState } from './helpers';
 
 test('passe do capi: pega prêmios grátis, libera o premium e pega o lendário', async ({ page }, testInfo) => {
-  await openApp(page, { level: 8, stars: 0 });
+  await openApp(page, { level: 10, stars: 0 });
   // 2 levels of pass points (20 a level), as if earned by playing.
   await page.evaluate(() => (window as any).__bb.earnStars(45));
   await waitForState(page, (s) => s.stars === 45 && s.passe?.nivel === 2, 'nível 2 do passe');

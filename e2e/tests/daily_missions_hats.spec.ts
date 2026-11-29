@@ -43,7 +43,7 @@ test.describe('Missões Diárias e Guarda-Roupa de Chapéus', () => {
   });
 
   test('abre missões diárias, visualiza as 3 tarefas e resgata recompensa', async ({ page }) => {
-    await openApp(page, { level: 8 });
+    await openApp(page, { level: 10 });
 
     const s = await state(page);
     expect(s.missions).toBeDefined();

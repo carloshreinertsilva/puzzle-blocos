@@ -106,11 +106,11 @@ abstract final class DicaDoDia {
     TemaDica.blitz => Onboarding.blitzUnlocked(store),
     TemaDica.duelo => Onboarding.duelUnlocked(store),
     TemaDica.torre => Onboarding.towerUnlocked(store),
-    TemaDica.guardaRoupa ||
-    TemaDica.passe ||
-    TemaDica.ranking ||
-    TemaDica.missoes ||
-    TemaDica.vila => true,
+    // Only what is on the menu already (it grows with the player).
+    TemaDica.passe => Onboarding.passeNoMenu(store),
+    TemaDica.ranking => Onboarding.rankingNoMenu(store),
+    TemaDica.missoes => Onboarding.missoesNoMenu(store),
+    TemaDica.guardaRoupa || TemaDica.vila => true,
   };
 
   /// Whether the player already uses [t]. Besides the screen's own mark

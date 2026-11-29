@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openApp, snap, state, waitForState } from './helpers';
 
 test('baú diário: suspense, abre com um toque e revela o item', async ({ page }, testInfo) => {
-  await openApp(page, { level: 8, stars: 0, equippedHat: 'party' });
+  await openApp(page, { level: 10, stars: 0, equippedHat: 'party' });
   const s = await state(page);
   for (const m of s.missions!) {
     await page.evaluate(([i, t]) => (window as any).__bb.progressDailyMission(i, t), [m.index, m.target]);
