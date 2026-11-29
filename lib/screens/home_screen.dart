@@ -1219,10 +1219,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _villageCard(ProgressStore store) {
+  /// Enough stars for the village's next building.
+  static bool _podeConstruir(ProgressStore store) {
+    final next = Village.suggestion(store.villageItems);
+    return next != null && store.stars >= next.cost;
+  }
+
+  /// [selo]: "CONSTRUIR!" may show (one mark at a time on the menu).
+  Widget _villageCard(ProgressStore store, {required bool selo}) {
     final built = store.villageBuilt;
     final next = Village.suggestion(store.villageItems);
-    final canBuild = next != null && store.stars >= next.cost;
     return MenuCard(
       compact: true,
       neutro: true,
@@ -1235,7 +1241,7 @@ class _HomeScreenState extends State<HomeScreen> {
               'n': built,
               'total': Village.items.length,
             }),
-      badge: canBuild ? tr('CONSTRUIR!') : null,
+      badge: selo && _podeConstruir(store) ? tr('CONSTRUIR!') : null,
       onTap: _openVillage,
     );
   }
@@ -1660,6 +1666,23 @@ class _HomeScreenState extends State<HomeScreen> {
       hoje: hoje,
     );
 
+    // The shop calls by itself only after the first levels.
+    final lojaDestaca = MenuEstado.lojaDestaca(store.level);
+    // One mark at a time on the cards (core/menu_estado.dart).
+    final marca = MenuEstado.marcaDoMenu({
+      if (dailyOpen && !dailyDone) MarcaMenu.diario,
+      if (Onboarding.modosNoMenu(store) && _modoNovo(store)) MarcaMenu.modos,
+      if (_podeConstruir(store)) MarcaMenu.vila,
+      if (Onboarding.endlessUnlocked(store) && !store.hasSeen('opened_endless'))
+        MarcaMenu.infinito,
+      if (_pendente(DestinoNovidade.guardaRoupa)) MarcaMenu.guardaRoupa,
+      if (passe && _pendente(DestinoNovidade.passe)) MarcaMenu.passe,
+      if (ranking && _pendente(DestinoNovidade.ranking)) MarcaMenu.ranking,
+      if (Onboarding.conviteNoMenu(store) &&
+          _pendente(DestinoNovidade.convites))
+        MarcaMenu.convite,
+    });
+
     return Scaffold(
       body: DecoratedBox(
         decoration: backgroundGradient,
@@ -1728,14 +1751,20 @@ class _HomeScreenState extends State<HomeScreen> {
                               _LojaBotao(
                                 // While Capi talks the shop keeps quiet and
                                 // dim like the rest (no glow over the guide).
-                                quieto: _falando || store.reduzirEfeitos,
-                                badge: motivoLoja != null ? '!' : null,
+                                quieto:
+                                    _falando ||
+                                    store.reduzirEfeitos ||
+                                    !lojaDestaca,
+                                badge: lojaDestaca && motivoLoja != null
+                                    ? '!'
+                                    : null,
                                 fala:
                                     !_falando &&
                                         MenuEstado.lojaChama(
                                           motivoLoja,
                                           lojaVistaDia: store.lojaVistaDia,
                                           hoje: hoje,
+                                          fase: store.level,
                                         )
                                     ? motivoLoja!.fala
                                     : null,
@@ -1769,9 +1798,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   cor: const Color(0xFFFF922B),
                                   titulo: tr('Guarda-Roupa'),
                                   subtitulo: tr('Vista o Capi'),
-                                  pendente: _pendente(
-                                    DestinoNovidade.guardaRoupa,
-                                  ),
+                                  pendente: marca == MarcaMenu.guardaRoupa,
                                   onTap: _openWardrobe,
                                 ),
                               ),
@@ -1791,9 +1818,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             cor: const Color(0xFFCC5DE8),
                                             titulo: tr('Passe do Capi'),
                                             subtitulo: _passeSubtitulo(store),
-                                            pendente: _pendente(
-                                              DestinoNovidade.passe,
-                                            ),
+                                            pendente: marca == MarcaMenu.passe,
                                             onTap: _openPasse,
                                           ),
                                         ),
@@ -1806,9 +1831,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             cor: const Color(0xFF4DABF7),
                                             titulo: tr('Ranking'),
                                             subtitulo: _rankingSubtitulo(store),
-                                            pendente: _pendente(
-                                              DestinoNovidade.ranking,
-                                            ),
+                                            pendente:
+                                                marca == MarcaMenu.ranking,
                                             seta: _posicao == null
                                                 ? 0
                                                 : _posicao!.caiu
@@ -1829,7 +1853,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               _ConviteBotao(
                                 key: _alvoConvite,
                                 store: store,
-                                pendente: _pendente(DestinoNovidade.convites),
+                                pendente: marca == MarcaMenu.convite,
                                 onTap: _openConvites,
                               ),
                             ],
@@ -1939,7 +1963,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: _InfinitoBotao(
                                   key: _alvoInfinito,
                                   recorde: store.bestScore,
-                                  novo: !store.hasSeen('opened_endless'),
+                                  novo: marca == MarcaMenu.infinito,
                                   onTap: () => _open(GameMode.endless),
                                 ),
                               ),
@@ -1952,7 +1976,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: KeyedSubtree(
                                 key: _alvoVila,
-                                child: _villageCard(store),
+                                child: _villageCard(
+                                  store,
+                                  selo: marca == MarcaMenu.vila,
+                                ),
                               ),
                             ),
                             if (dailyOpen) ...[
@@ -1975,7 +2002,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                           'n': streak,
                                         })
                                       : tr('Ainda não jogado hoje'),
-                                  badge: dailyDone ? null : tr('HOJE'),
+                                  badge: marca == MarcaMenu.diario
+                                      ? tr('HOJE')
+                                      : null,
                                   onTap: () => _open(GameMode.daily),
                                 ),
                               ),
@@ -1997,7 +2026,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     dia: ProgressStore.dayKey(today),
                                   ),
-                                  badge: _modoNovo(store) ? tr('NOVO') : null,
+                                  badge: marca == MarcaMenu.modos
+                                      ? tr('NOVO')
+                                      : null,
                                   onTap: _openModos,
                                 ),
                               ),

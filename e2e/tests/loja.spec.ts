@@ -4,6 +4,8 @@ import { VETERAN, openApp, openFresh, startLevel, state, waitForState } from './
 // The browser tests use the simulated shop: purchases go through at once.
 test.describe('Loja do Capi', () => {
   test('compra estrelas e remove os anúncios', async ({ page }) => {
+    // Level 1, right after the tutorial: the shop doesn't call yet, but its
+    // button is there and sells (the store reviewers look for it).
     await openApp(page, { stars: 5 });
     await page.getByRole('button', { name: 'Loja' }).click();
     await expect(page.getByText('Loja do Capi')).toBeVisible({ timeout: 30_000 });
@@ -33,7 +35,8 @@ test.describe('Loja do Capi', () => {
   });
 
   test('o balão da Loja não tapa os botões do menu', async ({ page }) => {
-    await openApp(page, { stars: 5 });
+    // From level 5 (Onboarding.lojaChamaAt): before it the shop never calls.
+    await openApp(page, { level: 5, stars: 5 });
     // The balloon shows at 4 s and shrinks away at 8 s: buttons still work
     // while it is up and after it is gone.
     await page.waitForTimeout(5_000);
