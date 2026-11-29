@@ -1,3 +1,4 @@
+import '../game/onboarding.dart';
 import '../l10n/idioma.dart';
 import 'descoberta.dart';
 
@@ -42,6 +43,35 @@ enum MotivoLoja {
     MotivoLoja.cofrinhoCheio => tr('Seu cofrinho encheu!'),
     MotivoLoja.ofertasDoDia => tr('Ofertas novas hoje!'),
   };
+}
+
+/// What a card of the menu can be marked with: a word ("HOJE",
+/// "CONSTRUIR!", "NOVO") or a small red dot. In order of priority.
+enum MarcaMenu {
+  /// "HOJE" on the daily challenge: it lasts only today.
+  diario(texto: true),
+
+  /// "NOVO" on Modos: a mode opened and never played (it goes away once
+  /// played).
+  modos(texto: true),
+
+  /// "CONSTRUIR!" on the village: enough stars for the next building
+  /// (it can stay for days, so it waits behind the others).
+  vila(texto: true),
+
+  /// The dot on the Infinito, never played.
+  infinito(),
+
+  // The dot of news not opened yet (core/novidades.dart).
+  guardaRoupa(),
+  passe(),
+  ranking(),
+  convite();
+
+  const MarcaMenu({this.texto = false});
+
+  /// A word on the card; otherwise a dot.
+  final bool texto;
 }
 
 /// What the menu's cards say, so they show what is going on in the game.
@@ -119,9 +149,24 @@ abstract final class MenuEstado {
 
   /// Whether Capi's balloon by the shop button should call: only while
   /// there is something the player has not seen today.
+  /// Not before level [Onboarding.lojaChamaAt] ([fase] is the player's).
   static bool lojaChama(
     MotivoLoja? motivo, {
     required int lojaVistaDia,
     required int hoje,
-  }) => motivo != null && lojaVistaDia != hoje;
+    required int fase,
+  }) => lojaDestaca(fase) && motivo != null && lojaVistaDia != hoje;
+
+  /// Whether the shop button may call by itself (glow, balloon, "!") at
+  /// level [fase]. The button itself is always there and always opens.
+  static bool lojaDestaca(int fase) => fase >= Onboarding.lojaChamaAt;
+
+  /// One mark at a time on the menu's cards (the top bar's dots apart):
+  /// of the [candidatas], the first in [MarcaMenu]'s order, or null.
+  static MarcaMenu? marcaDoMenu(Set<MarcaMenu> candidatas) {
+    for (final m in MarcaMenu.values) {
+      if (candidatas.contains(m)) return m;
+    }
+    return null;
+  }
 }

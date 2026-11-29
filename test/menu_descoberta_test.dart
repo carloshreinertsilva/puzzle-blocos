@@ -331,11 +331,21 @@ void main() {
         );
         expect(motivo, MotivoLoja.oferta);
         expect(
-          MenuEstado.lojaChama(motivo, lojaVistaDia: hoje, hoje: hoje),
+          MenuEstado.lojaChama(
+            motivo,
+            lojaVistaDia: hoje,
+            hoje: hoje,
+            fase: 15,
+          ),
           isFalse,
         );
         expect(
-          MenuEstado.lojaChama(motivo, lojaVistaDia: hoje - 1, hoje: hoje),
+          MenuEstado.lojaChama(
+            motivo,
+            lojaVistaDia: hoje - 1,
+            hoje: hoje,
+            fase: 15,
+          ),
           isTrue,
         );
         expect(
@@ -348,7 +358,7 @@ void main() {
           MotivoLoja.cofrinhoCheio,
         );
         expect(
-          MenuEstado.lojaChama(null, lojaVistaDia: 0, hoje: hoje),
+          MenuEstado.lojaChama(null, lojaVistaDia: 0, hoje: hoje, fase: 15),
           isFalse,
         );
       },

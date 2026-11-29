@@ -45,6 +45,11 @@ abstract final class Onboarding {
   static bool conviteNoMenu(ProgressStore s) =>
       s.level >= conviteAt || s.hasSeen(conviteAberto);
 
+  /// The shop calls by itself (glow, balloon, "!") only from here: until
+  /// then the first levels come first. Its button is there from level 1
+  /// and always opens (the offers too, right after the tutorial).
+  static const lojaChamaAt = endlessAt;
+
   /// Set when the invites' window is opened.
   static const conviteAberto = 'opened_convites';
 
