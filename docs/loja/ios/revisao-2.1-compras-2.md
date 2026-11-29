@@ -86,10 +86,12 @@ compras. Ela pede o passo a passo até as compras.
 > Carlos Reinert – CHS TECH
 
 Tradução, só para conferência: o build 25 começava no tutorial e nas
-primeiras fases, e o menu com a Loja só abria pela pausa. No build 1.18.0
+primeiras fases, sem passar pelo menu. No build 1.18.0
 (31) o tutorial tem "Skip" e leva direto ao menu; a Loja fica sempre na barra
 de cima, no iPhone e no iPad. Não há restrição de país, aparelho ou conta, e
-o contrato de apps pagos está ativo. Pedimos desculpas: na pausa das fases 1 a 3 não havia o botão Menu, então o caminho da resposta anterior não funcionava. O passo a passo é: pular o tutorial,
+o contrato de apps pagos está ativo. Pedimos desculpas: na pausa das
+fases 1 a 3 não havia o botão Menu, então o caminho da resposta anterior
+não funcionava. O passo a passo é: pular o tutorial,
 pular as três dicas do Capi e tocar em Loja (à esquerda da engrenagem). Lá
 estão o Pacote Inicial, Remover anúncios, o Passe premium, os pacotes de
 estrelas, o Kit e o Cofrinho. Os lendários são um por dia, em ordem fixa, e
