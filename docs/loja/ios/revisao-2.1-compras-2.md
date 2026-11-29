@@ -7,8 +7,15 @@ compras. Ela pede o passo a passo até as compras.
 ## Por que o revisor não achou
 
 - Na 1.15.2, quem instala cai direto no tutorial e depois nas fases 1 a 3,
-  sem passar pelo menu. O único caminho até a Loja era pausar, tocar em Menu e
-  depois em Loja, e isso estava só na nossa resposta anterior.
+  sem passar pelo menu.
+- As 4 capturas do revisor (iPad, em inglês) mostram a **fase 3**: a pausa
+  tem só **Continue** e **Restart**, sem **Menu**. Durante a introdução o
+  botão Menu era escondido (`onExit: _onboarding ? null : _exit`). Então o
+  passo "pausa → Menu" da nossa resposta anterior **não existia** para quem
+  ainda não tinha passado da fase 3. O revisor ainda tentou a caixa de
+  ferramentas (martelo etc.), que não tem compras.
+- O app roda no iPad em modo de compatibilidade de iPhone (faixas pretas nas
+  laterais). Isso não atrapalha a revisão.
 - Desde a **1.18.0** o caminho é direto: o tutorial tem **"Skip"** no canto
   de cima, e ao terminar ou pular o jogador vai **para o menu**. A Loja fica
   na barra de cima desde o primeiro acesso, mesmo que a App Store ainda não
@@ -32,9 +39,11 @@ compras. Ela pede o passo a passo até as compras.
 
 > Hello App Review team,
 >
-> Thank you for the review. Build 1.15.2 (25) started new players inside the
-> tutorial and the first levels, so the main menu (where the Shop is) was only
-> reachable through the pause screen. We have submitted **build 1.18.0 (31)**,
+> Thank you for the review and for the screenshots, which showed us the
+> problem. In build 1.15.2 (25), new players stayed in the tutorial and Levels
+> 1 to 3 before reaching the main menu, and during those levels the pause
+> screen had no "Menu" button, so the steps in our previous reply could not
+> be followed. We apologize. We have submitted **build 1.18.0 (31)**,
 > where the tutorial can be skipped and leads straight to the main menu. The
 > Shop button is always on the main menu, on iPhone and iPad. There are no
 > storefront, device or account restrictions on the In-App Purchases, and the
@@ -80,7 +89,7 @@ Tradução, só para conferência: o build 25 começava no tutorial e nas
 primeiras fases, e o menu com a Loja só abria pela pausa. No build 1.18.0
 (31) o tutorial tem "Skip" e leva direto ao menu; a Loja fica sempre na barra
 de cima, no iPhone e no iPad. Não há restrição de país, aparelho ou conta, e
-o contrato de apps pagos está ativo. O passo a passo é: pular o tutorial,
+o contrato de apps pagos está ativo. Pedimos desculpas: na pausa das fases 1 a 3 não havia o botão Menu, então o caminho da resposta anterior não funcionava. O passo a passo é: pular o tutorial,
 pular as três dicas do Capi e tocar em Loja (à esquerda da engrenagem). Lá
 estão o Pacote Inicial, Remover anúncios, o Passe premium, os pacotes de
 estrelas, o Kit e o Cofrinho. Os lendários são um por dia, em ordem fixa, e
