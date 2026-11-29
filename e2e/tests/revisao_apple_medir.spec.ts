@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { playMove, state } from './helpers';
+import { VETERAN, openFresh, playMove, state } from './helpers';
 
 /**
  * Medição para o passo a passo da Apple (não roda no CI): quantas jogadas e
@@ -64,4 +64,29 @@ test('medição: da fase 1 à fase 8, jogadas e estrelas no Cofrinho', async ({ 
   }
   const min = ((Date.now() - inicio) / 60_000).toFixed(1);
   console.log([...linhas, `total: ${jogadas} jogadas, ${partidas} partidas, ${min} min no robô`].join('\n'));
+});
+
+/**
+ * Capturas do menu (não roda no CI), na fase 1 e na fase 15, para conferir os
+ * cartões tingidos:
+ *   CARTOES=<pasta> npx playwright test revisao_apple_medir -g cartões \
+ *     --project=iphone-pro-max --project=android-pequeno
+ */
+test('capturas: cartões do menu na fase 1 e na 15', async ({ page }, testInfo) => {
+  const pasta = process.env.CARTOES;
+  test.skip(!pasta, 'só com CARTOES=<pasta>');
+  for (const level of [1, 15]) {
+    const d = new Date();
+    const giftShown = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    await openFresh(page, { ...VETERAN, giftShown, level, stars: level * 12 });
+    await page.waitForTimeout(2000);
+    for (let i = 0; i < 8; i++) {
+      const bora = page.getByRole('button', { name: 'Bora!' });
+      if (!(await bora.isVisible())) break;
+      await bora.click();
+      await page.waitForTimeout(600);
+    }
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${pasta}/menu-fase-${level}-${testInfo.project.name}.png` });
+  }
 });

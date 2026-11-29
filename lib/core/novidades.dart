@@ -164,8 +164,9 @@ abstract final class Novidades {
     11: [
       Novidade(
         'Menu mais limpo',
-        'Cada coisa aparece no menu quando passa a ser útil. E o Infinito '
-            'agora fica ao lado do Jogar, com o seu recorde!',
+        'Cada coisa aparece no menu quando passa a ser útil, num cartão com '
+            'a sua cor. E o Infinito agora fica ao lado do Jogar, com o seu '
+            'recorde!',
         DestinoNovidade.infinito,
       ),
       Novidade(

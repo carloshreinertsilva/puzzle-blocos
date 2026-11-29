@@ -415,9 +415,10 @@ const Map<String, String> enMenu = {
       '"Restore purchases" sits at the top of the Shop and offers show '
       'when they end.',
   'Menu mais limpo': 'A cleaner menu',
-  'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
-      'Each thing shows up on the menu once it becomes useful. And Endless '
-      'now sits next to Play, with your best score!',
+  'Cada coisa aparece no menu quando passa a ser útil, num cartão com a sua cor. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
+      'Each thing shows up on the menu once it becomes useful, on a card in '
+      'its own color. And Endless now sits next to Play, with your best '
+      'score!',
   'Chegaram as Missões Diárias! Todo dia tem missões novas, com um baú de prêmio no fim.':
       'Daily Missions are here! New missions every day, with a prize chest '
       'at the end.',
@@ -848,9 +849,10 @@ const Map<String, String> esMenu = {
       '"Restaurar compras" está arriba en la Tienda y las ofertas muestran '
       'cuándo terminan.',
   'Menu mais limpo': 'Un menú más limpio',
-  'Cada coisa aparece no menu quando passa a ser útil. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
-      'Cada cosa aparece en el menú cuando se vuelve útil. ¡Y el Infinito '
-      'ahora está al lado de Jugar, con tu récord!',
+  'Cada coisa aparece no menu quando passa a ser útil, num cartão com a sua cor. E o Infinito agora fica ao lado do Jogar, com o seu recorde!':
+      'Cada cosa aparece en el menú cuando se vuelve útil, en una tarjeta '
+      'con su color. ¡Y el Infinito ahora está al lado de Jugar, con tu '
+      'récord!',
   'Chegaram as Missões Diárias! Todo dia tem missões novas, com um baú de prêmio no fim.':
       '¡Llegaron las Misiones diarias! Cada día hay misiones nuevas, con un '
       'cofre de premio al final.',

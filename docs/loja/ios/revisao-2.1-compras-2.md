@@ -41,6 +41,11 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
   a compra dos que faltam pergunta de novo à loja (antes desistia de vez).
 - Comprado o Remover anúncios (sozinho ou no Pacote Inicial), a linha mostra
   "Remove ads: already yours" em vez de sumir.
+- Nada se exclui: o Pacote Inicial continua à venda nos 3 primeiros dias
+  depois do Remover anúncios, e a Oferta de boas-vindas só some para quem
+  comprou um item único (não estrelas, Kit, Cofrinho ou Passe).
+- Os cartões do menu ganharam a cor de cada um (as capturas do menu foram
+  refeitas).
 - A Oferta de boas-vindas também começa ao abrir a Loja (antes só começava
   no menu, e só se a App Store já tivesse respondido ali).
 - O botão "Ver na Web" da Política de Privacidade não fazia nada no celular;
@@ -114,10 +119,10 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 >    - Under **"Stars"**: **150 stars** (`estrelas_150`), **400 stars**
 >      (`estrelas_400`), **1,000 stars** (`estrelas_1000`) and **Tool kit**
 >      (`kit_ferramentas`) (08).
-> 5. Remove ads and the Starter Pack both remove the ads, so once one of them
->    is bought the other is no longer offered ("Remove ads: already yours").
->    To test both, buy **Remove ads first** on one install, or delete and
->    reinstall the app.
+> 5. All of them can be bought on the same install, in any order. Remove
+>    ads and the Starter Pack both remove the ads: after buying the Starter
+>    Pack, Remove ads shows "Remove ads: already yours"; after buying Remove
+>    ads, the Starter Pack stays on sale during its 3 days.
 >
 > **Notes on the four purchases that depend on time or progress (by
 > design, the same for every player):**
@@ -144,11 +149,13 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 >   after installing, as said above. Setting the date back within those 3
 >   days shows it again.
 > - **D. Welcome offer** (`oferta_boas_vindas`): a one-time offer for players
->   who **never bought anything**, shown once the player reaches **Level 8**
->   and the Starter Pack's 3 days are over; it lasts 48 hours. To see it on a
->   new install, **before any other purchase**: tap "Play" on the main menu
->   and play up to Level 8 (7 short levels, about 10 to 15 minutes), then move the device date forward
->   3 days and reopen the app. Capi announces "A welcome gift!" ("See
+>   who have not bought a one-time item yet (buying stars, the Tool kit, the
+>   Piggy Bank or the Capi Pass does not remove it; buying Remove ads, the
+>   Starter Pack or a legendary outfit does). It shows once the player
+>   reaches **Level 8** and the Starter Pack's 3 days are over, and lasts 48
+>   hours. To see it: tap "Play" on the main menu and play up to Level 8
+>   (7 short levels, about 10 to 15 minutes), then move the device date
+>   forward 3 days and reopen the app. Capi announces "A welcome gift!" ("See
 >   offer"), and the Shop shows **Welcome offer** at the top, tagged
 >   "Limited-time offer: ends in 2 days" (10). After buying it, setting the
 >   date back to automatic shows the Starter Pack again.
@@ -166,11 +173,13 @@ menu, com a Loja na barra de cima desde a primeira vez. O passo a passo:
 à esquerda da engrenagem (sem "!" nem brilho para quem acabou de instalar).
 Na Loja, de cima para baixo: Restaurar compras, Pacote Inicial, Cofrinho,
 Ofertas do dia (o lendário), Remover anúncios, Passe (abre o Passe, onde
-fica o botão do premium), os pacotes de estrelas e o Kit. Remover anúncios e
-o Pacote Inicial se excluem (os dois tiram os anúncios). Cofrinho: 150
+fica o botão do premium), os pacotes de estrelas e o Kit. Tudo pode ser
+comprado na mesma instalação, em qualquer ordem (o Pacote Inicial continua à
+venda nos 3 dias mesmo depois do Remover anúncios). Cofrinho: 150
 estrelas ganhas jogando. Lendários: um por dia, ordem fixa, com a tabela de
 dezembro. Pacote Inicial: 3 primeiros dias. Oferta de boas-vindas: fase 8,
-data 3 dias à frente, nenhuma compra antes.
+data 3 dias à frente, sem ter comprado antes um item único (estrelas, Kit,
+Cofrinho e Passe não contam).
 
 ## Capturas (em inglês, tamanho de iPhone)
 
@@ -225,13 +234,12 @@ instalação nova (tutorial e guia pulados):
   opções (mudam a economia, não foram feitas): começar o cofrinho com
   estrelas de presente, ou deixar quebrar a partir de um mínimo menor na
   primeira vez.
-- **Oferta de boas-vindas**: exige fase 8, +3 dias e **nenhuma compra
-  antes**. Se o revisor comprar outra coisa primeiro, ela não aparece mais
-  naquela instalação (só reinstalando). Opção, se a Apple insistir: deixar a
-  oferta valer também para quem só comprou estrelas.
-- **Remover anúncios × Pacote Inicial**: um some quando o outro é comprado.
-  Opção: manter o Pacote Inicial à venda nos 3 primeiros dias mesmo para quem
-  comprou o Remover anúncios.
+- **Feito (decisão do Carlos):** a Oferta de boas-vindas vale para quem
+  nunca comprou um item único (quem só comprou estrelas, Kit, Cofrinho ou
+  Passe continua podendo); o Pacote Inicial continua à venda nos 3 primeiros
+  dias mesmo para quem comprou o Remover anúncios.
+- **Cofrinho**: está pronto para começar cheio para o jogador novo: basta
+  mudar `Cofrinho.presenteInicial` (`lib/core/ofertas.dart`) de 0 para 150.
 - **Passe premium** é consumível que vale 30 dias. A Apple pode entender
   acesso por tempo como "assinatura não renovável" (3.1.2). Não mudou nada;
   só fique atento se ela citar 3.1.2.

@@ -48,12 +48,13 @@ criado.
   **consumível**: depois de quebrar, volta a encher. Cheio, o botão da Loja
   ganha um "!".
 - **Oferta de boas-vindas**: compra **única** e barata para quem nunca
-  comprou nada, da fase 8 em diante e depois dos dias do Pacote Inicial. O
+  comprou um item único (estrelas, kit, cofrinho e passe não contam), da fase 8 em diante e depois dos dias do Pacote Inicial. O
   Capi avisa uma vez no menu e ela fica 48 horas na loja.
 - **Na Vila**, quando faltam estrelas para o item escolhido, aparece "Ou
   complete agora" com o menor pacote de estrelas que cobre a diferença.
 - O Pacote Inicial aparece só nos **3 primeiros dias** desde que o jogador
-  abriu a versão com a loja, e só para quem ainda vê anúncios.
+  abriu a versão com a loja, mesmo para quem já comprou o Remover anúncios
+  (ele traz também as estrelas, o Capacete Fundador e o kit).
 
 ## Antes da primeira venda
 

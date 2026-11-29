@@ -115,23 +115,35 @@ void main() {
     expect(store.toolCount(CapiTool.rotate), antes[CapiTool.rotate]!);
   });
 
-  test(
-    'the starter pack shows only in the first 3 days, without ads',
-    () async {
-      final store = await _store();
-      final inicio = DateTime(2026, 11, 1, 10);
-      await store.noteFirstOpen(inicio);
-      await store.noteFirstOpen(inicio.add(const Duration(days: 9)));
-      expect(store.firstOpenAt, inicio);
-      expect(Entrega.mostraPacoteInicial(store, inicio), isTrue);
-      expect(
-        Entrega.mostraPacoteInicial(store, inicio.add(const Duration(days: 4))),
-        isFalse,
-      );
-      await Entrega.aplicar(store, Produto.removerAnuncios);
-      expect(Entrega.mostraPacoteInicial(store, inicio), isFalse);
-    },
-  );
+  test('the starter pack shows only in the first 3 days, even after removing '
+      'the ads, and goes once bought', () async {
+    final store = await _store();
+    final inicio = DateTime(2026, 11, 1, 10);
+    await store.noteFirstOpen(inicio);
+    await store.noteFirstOpen(inicio.add(const Duration(days: 9)));
+    expect(store.firstOpenAt, inicio);
+    expect(Entrega.mostraPacoteInicial(store, inicio), isTrue);
+    expect(
+      Entrega.mostraPacoteInicial(store, inicio.add(const Duration(days: 4))),
+      isFalse,
+    );
+    await Entrega.aplicar(store, Produto.removerAnuncios);
+    expect(Entrega.mostraPacoteInicial(store, inicio), isTrue);
+
+    // Bought on top of "remove ads": everything else arrives, once.
+    await Entrega.aplicar(store, Produto.pacoteInicial, compraId: 'p');
+    await Entrega.aplicar(store, Produto.pacoteInicial, compraId: 'p');
+    expect(store.adsRemoved, isTrue);
+    expect(store.stars, PacoteInicial.estrelas);
+    expect(store.unlockedHats, containsAll(['vip', 'fundador']));
+    expect(store.unlockedHats.where((h) => h == 'vip'), hasLength(1));
+    expect(store.toolCount(CapiTool.hammer), greaterThanOrEqualTo(3));
+    expect(
+      store.ownedProducts,
+      containsAll([Produto.removerAnuncios.id, Produto.pacoteInicial.id]),
+    );
+    expect(Entrega.mostraPacoteInicial(store, inicio), isFalse);
+  });
 
   test('the daily chest never gives a shop-only hat', () async {
     final store = await _store();

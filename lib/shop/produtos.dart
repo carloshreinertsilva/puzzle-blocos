@@ -236,12 +236,12 @@ abstract final class Entrega {
     return true;
   }
 
-  /// The starter pack shows for the first days, for players who still see
-  /// ads and haven't bought it.
+  /// The starter pack shows for the first days, for players who haven't
+  /// bought it, even if they already removed the ads (it still brings the
+  /// stars, the Founder's Helmet and the tool kit).
   static bool mostraPacoteInicial(ProgressStore store, DateTime agora) {
     final inicio = store.firstOpenAt;
     return inicio != null &&
-        !store.adsRemoved &&
         !store.owns(Produto.pacoteInicial.id) &&
         agora.difference(inicio) < ofertaPacoteInicial;
   }

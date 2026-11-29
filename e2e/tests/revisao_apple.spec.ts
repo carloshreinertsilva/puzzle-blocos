@@ -195,14 +195,19 @@ test('as 15 compras, a partir de uma instalação nova em inglês', async ({ pag
   console.log(`lendário de hoje: ${nomeLendario}`);
 });
 
-test('Remover anúncios sozinho, e o Cofrinho quando junta 150 estrelas', async ({ page }) => {
+test('Remover anúncios e depois o Pacote Inicial, e o Cofrinho com 150 estrelas', async ({ page }) => {
   await relogio(page);
   await ateOMenu(page);
   await abrirLoja(page);
   await page.getByRole('button', { name: /^Buy Remove ads for / }).click();
   await expect(page.getByText(/^Remove ads: already yours/)).toBeVisible({ timeout: 15_000 });
-  // Both remove the ads: the starter pack leaves the shop.
-  await expect(page.getByRole('button', { name: /^Buy Starter Pack for / })).toHaveCount(0);
+  // The starter pack stays on sale in its 3 days, and still delivers.
+  const inicial = page.getByRole('button', { name: /^Buy Starter Pack for / });
+  await inicial.scrollIntoViewIfNeeded();
+  await inicial.click();
+  await expect(inicial).toHaveCount(0, { timeout: 15_000 });
+  expect(await page.evaluate(() => localStorage.getItem('flutter.ownedProducts'))).toContain('pacote_inicial');
+  await expect.poll(async () => (await state(page)).stars).toBeGreaterThanOrEqual(500);
   await fecharLoja(page);
 
   // 150 stars earned by playing fill the piggy bank enough to break it.
@@ -261,6 +266,11 @@ test('oferta de boas-vindas: fase 8 e a data 3 dias à frente', async ({ page },
   // Still within the starter pack's 3 days: no welcome offer yet.
   await expect(page.getByRole('button', { name: /^Buy Starter Pack for / })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Buy Welcome offer for / })).toHaveCount(0);
+  // Stars (or the kit, the piggy bank, the pass) don't take the offer away.
+  const estrelas = page.getByRole('button', { name: /^Buy 150 stars for / });
+  await estrelas.scrollIntoViewIfNeeded();
+  await estrelas.click();
+  await expect.poll(async () => (await state(page)).stars).toBeGreaterThanOrEqual(150);
   await fecharLoja(page);
 
   await avancarDias(page, 3);
@@ -275,4 +285,8 @@ test('oferta de boas-vindas: fase 8 e a data 3 dias à frente', async ({ page },
   await oferta.click();
   await expect.poll(async () => (await state(page)).stars).toBe(antes + 100);
   await expect(oferta).toHaveCount(0);
+  // Just once.
+  await fecharLoja(page);
+  await abrirLoja(page);
+  await expect(page.getByRole('button', { name: /^Buy Welcome offer for / })).toHaveCount(0);
 });

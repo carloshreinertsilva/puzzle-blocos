@@ -406,6 +406,11 @@ class ProgressStore {
       ownedProducts.isNotEmpty ||
       (_prefs.getStringList('deliveredPurchases') ?? []).isNotEmpty;
 
+  /// Whether a one-time item was ever bought (remove ads, the starter pack,
+  /// the welcome offer, a legendary). Stars, the tool kit, the piggy bank
+  /// and the pass don't count.
+  bool get comprouItemUnico => ownedProducts.isNotEmpty;
+
   /// One-time purchases already delivered (product ids).
   List<String> get ownedProducts => _prefs.getStringList('ownedProducts') ?? [];
   bool owns(String productId) => ownedProducts.contains(productId);
@@ -436,6 +441,11 @@ class ProgressStore {
   Future<void> noteFirstOpen(DateTime now) async {
     if (firstOpenAt != null) return;
     await _prefs.setInt('firstOpenAt', now.millisecondsSinceEpoch);
+    // A brand-new player may start with the piggy bank already holding
+    // some stars ([Cofrinho.presenteInicial]; none for now).
+    if (Cofrinho.presenteInicial > 0 && starsEarned == 0 && cofrinho == 0) {
+      await _prefs.setInt('cofrinho', Cofrinho.presenteInicial);
+    }
   }
 
   // --- Blitz & Duelo (Step 3) ---
