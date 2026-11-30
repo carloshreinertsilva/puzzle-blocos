@@ -55,7 +55,23 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 - O lendário do dia não repete nem pula um dia na troca de horário de verão
   (EUA, março).
 
-## Reenvio (feito por você no App Store Connect)
+## Reenvio (feito em 30/11/2026)
+
+Reenviado com a **1.18.1 (32)**; a versão e as 15 compras ficaram em
+"Aguardando revisão". Diferenças do roteiro abaixo:
+
+- O **Anexo** das Notas aceita um arquivo só: o vídeo antigo (caminho pela
+  pausa) saiu e entrou uma imagem com as 11 capturas numeradas. As Notas
+  levam os passos e as notas A a D (sem a frase "Changing the date is
+  safe…"), dentro do limite de 4.000 caracteres.
+- A **resposta** também tem limite de 4.000 caracteres: foi a introdução e
+  os passos 1 a 5 inteiros, com as notas A a D resumidas (sem a tabela de
+  dezembro) e a indicação de que o passo a passo completo está nas Notas.
+  As 11 capturas foram anexadas à resposta, uma por arquivo.
+- Depois de editar a versão é preciso clicar em **"Atualizar revisão"** na
+  página da versão; só então o "Reenviar para Revisão do app" fica ativo.
+
+## Roteiro do reenvio
 
 1. Mandar a **1.18.1** ao TestFlight (workflow `iOS: TestFlight`); o número do
    build é o da execução do workflow. Escreva esse número no lugar de
