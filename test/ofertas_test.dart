@@ -39,6 +39,11 @@ void main() {
       final novo = await _store();
       await novo.noteFirstOpen(DateTime(2026, 12, 1));
       expect(novo.cofrinho, Cofrinho.presenteInicial);
+      expect(Cofrinho.podeQuebrar(novo), isTrue);
+      // Opening again changes nothing.
+      await novo.esvaziarCofrinho();
+      await novo.noteFirstOpen(DateTime(2026, 12, 2));
+      expect(novo.cofrinho, 0);
       final antigo = await _store({'cofrinho': 37, 'starsEarned': 80});
       await antigo.noteFirstOpen(DateTime(2026, 12, 1));
       expect(antigo.cofrinho, 37);

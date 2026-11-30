@@ -145,10 +145,17 @@ test('as 15 compras, a partir de uma instalação nova em inglês', async ({ pag
   const inicial = await vista(/^Buy Starter Pack for /);
   await expect(page.getByText(/^Limited-time offer: ends in 3 days/)).toBeVisible();
   await vista(/^Buy Remove ads for /);
-  // The piggy bank is always listed, with its price and what is missing.
+  // A new player's piggy bank already holds 150 stars: it can be bought at
+  // once, without playing.
+  const cofrinho = await vista(/^Break the piggy bank for /);
+  await expect(page.getByText('150 of 400 stars saved')).toBeVisible();
+  await captura(page, testInfo, '06-loja-pacote-inicial-cofrinho');
+  const antesDoCofrinho = (await state(page)).stars ?? 0;
+  await cofrinho.click();
+  await expect.poll(async () => (await state(page)).stars).toBe(antesDoCofrinho + 150);
+  // Broken: it says how much is missing until the next time.
   await vista(/^Capi's Piggy Bank, .+: 150 more stars needed to break it$/);
   await expect(page.getByText('150 more stars needed to break it (minimum 150).')).toBeVisible();
-  await captura(page, testInfo, '06-loja-pacote-inicial-cofrinho');
   await vista(LENDARIO);
   await expect(page.getByText("Today's deals")).toBeVisible();
   await captura(page, testInfo, '07-loja-ofertas-do-dia');
@@ -210,15 +217,20 @@ test('Remover anúncios e depois o Pacote Inicial, e o Cofrinho com 150 estrelas
   await expect.poll(async () => (await state(page)).stars).toBeGreaterThanOrEqual(500);
   await fecharLoja(page);
 
-  // 150 stars earned by playing fill the piggy bank enough to break it.
-  await page.evaluate(() => (window as any).__bb.earnStars(150));
-  await abrirLoja(page);
-  const quebrar = page.getByRole('button', { name: /^Break the piggy bank for / });
-  await quebrar.scrollIntoViewIfNeeded();
-  await expect(quebrar).toBeVisible();
-  const antes = (await state(page)).stars!;
-  await quebrar.click();
-  await expect.poll(async () => (await state(page)).stars).toBe(antes + 150);
+  // The piggy bank: the new player's 150 first, then again once 150 more
+  // stars are earned by playing.
+  for (let vez = 0; vez < 2; vez++) {
+    if (vez === 1) await page.evaluate(() => (window as any).__bb.earnStars(150));
+    await abrirLoja(page);
+    const quebrar = page.getByRole('button', { name: /^Break the piggy bank for / });
+    await quebrar.scrollIntoViewIfNeeded();
+    await expect(quebrar).toBeVisible();
+    const antes = (await state(page)).stars!;
+    await quebrar.click();
+    await expect.poll(async () => (await state(page)).stars).toBe(antes + 150);
+    await expect(page.getByRole('button', { name: /^Break the piggy bank for / })).toHaveCount(0);
+    await fecharLoja(page);
+  }
 });
 
 test('os 6 lendários: um por dia, mudando a data do aparelho', async ({ page }, testInfo) => {

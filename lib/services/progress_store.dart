@@ -441,8 +441,8 @@ class ProgressStore {
   Future<void> noteFirstOpen(DateTime now) async {
     if (firstOpenAt != null) return;
     await _prefs.setInt('firstOpenAt', now.millisecondsSinceEpoch);
-    // A brand-new player may start with the piggy bank already holding
-    // some stars ([Cofrinho.presenteInicial]; none for now).
+    // A brand-new player starts with the piggy bank already holding
+    // [Cofrinho.presenteInicial] stars.
     if (Cofrinho.presenteInicial > 0 && starsEarned == 0 && cofrinho == 0) {
       await _prefs.setInt('cofrinho', Cofrinho.presenteInicial);
     }

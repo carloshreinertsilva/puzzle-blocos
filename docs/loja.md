@@ -46,7 +46,8 @@ criado.
   pode ser quebrado na loja por um preço fixo e entrega tudo o que tem
   (nunca menos de 150, mesmo se o pagamento for aprovado depois). É
   **consumível**: depois de quebrar, volta a encher. Cheio, o botão da Loja
-  ganha um "!".
+  ganha um "!". Todo jogador novo começa com ele já com 150 estrelas
+  (`Cofrinho.presenteInicial`): dá para quebrar desde a primeira vez.
 - **Oferta de boas-vindas**: compra **única** e barata para quem nunca
   comprou um item único (estrelas, kit, cofrinho e passe não contam), da fase 8 em diante e depois dos dias do Pacote Inicial. O
   Capi avisa uma vez no menu e ela fica 48 horas na loja.

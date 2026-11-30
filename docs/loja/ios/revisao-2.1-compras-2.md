@@ -28,8 +28,10 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 
 - **Restore purchases** subiu para o topo da Loja (antes ficava no fim da
   lista, depois de rolar). Se a App Store não responder, o aviso diz isso.
-- **Cofrinho**: o botão fica cinza enquanto não dá para quebrar e o cartão
-  diz "150 more stars needed to break it (minimum 150)", com o preço.
+- **Cofrinho**: todo jogador novo começa com ele já com 150 estrelas, então
+  dá para quebrar desde a primeira vez que abre a Loja, sem jogar. Depois de
+  quebrado, o botão fica cinza e o cartão diz quantas estrelas faltam, com o
+  preço.
 - O selo do Pacote Inicial dizia "Welcome offer: ends in 3 days", e Welcome
   offer é o nome de **outra** compra. Agora: "Limited-time offer: ends in …".
 - O lendário do dia aparece com o **nome da compra** ("Rainbow Fur", não
@@ -107,7 +109,7 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 >      ends in 3 days". It is offered during the first 3 days after
 >      installing (05).
 >    - **Capi's Piggy Bank** (`cofrinho_capi`), always listed with its price
->      (06). See note A.
+>      (06), ready to buy from the start. See note A.
 >    - **Today's deals**: the first item, tagged **"Legendary"**, is one of
 >      the six legendary outfits, bought with money (07). See note B. (The
 >      two items below it are bought with in-game stars, not In-App
@@ -124,16 +126,15 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 >    Pack, Remove ads shows "Remove ads: already yours"; after buying Remove
 >    ads, the Starter Pack stays on sale during its 3 days.
 >
-> **Notes on the four purchases that depend on time or progress (by
-> design, the same for every player):**
+> **Notes on the purchases that depend on time or progress (by design,
+> the same for every player):**
 >
-> - **A. Capi's Piggy Bank** (`cofrinho_capi`): for every star the player
->   earns by playing, Capi saves one in the piggy bank (bought stars do not
->   count). It can be bought ("Break the piggy bank for price") once it holds
->   **150 stars**; until then the card says how many stars are missing.
->   Playing the levels gives up to 3 stars each, plus the daily gift and
->   daily missions: about 50 to 70 levels, roughly 1.5 to 2.5 hours of play
->   (about half with the optional "Double" video at the end of each level).
+> - **A. Capi's Piggy Bank** (`cofrinho_capi`): every new player starts
+>   with **150 stars** already saved in it, so it can be bought right away,
+>   without playing: tap **"Break: 150 ★ for price"** (06). After it is
+>   broken it fills again with the stars earned by playing (one for each
+>   star earned), and can be bought again from 150 stars on; meanwhile the
+>   card says how many stars are missing.
 > - **B. Legendary outfits** (Hero Mask `lendario_mascara_heroi`, Angel
 >   Wings `lendario_asinhas`, Rainbow Fur `lendario_arco_iris`, Galaxy Fur
 >   `lendario_galaxia`, Diamond Necklace `lendario_colar_diamante`, Jetpack
@@ -175,8 +176,8 @@ Na Loja, de cima para baixo: Restaurar compras, Pacote Inicial, Cofrinho,
 Ofertas do dia (o lendário), Remover anúncios, Passe (abre o Passe, onde
 fica o botão do premium), os pacotes de estrelas e o Kit. Tudo pode ser
 comprado na mesma instalação, em qualquer ordem (o Pacote Inicial continua à
-venda nos 3 dias mesmo depois do Remover anúncios). Cofrinho: 150
-estrelas ganhas jogando. Lendários: um por dia, ordem fixa, com a tabela de
+venda nos 3 dias mesmo depois do Remover anúncios). Cofrinho: o
+jogador novo já começa com 150 estrelas nele, então dá para comprar na hora. Lendários: um por dia, ordem fixa, com a tabela de
 dezembro. Pacote Inicial: 3 primeiros dias. Oferta de boas-vindas: fase 8,
 data 3 dias à frente, sem ter comprado antes um item único (estrelas, Kit,
 Cofrinho e Passe não contam).
@@ -195,7 +196,7 @@ iPhone do revisor aparecem os da App Store, na moeda dele. Geradas pela simulaç
 | `03-guia-skip.png` | Menu com o balão do Capi, "Skip" |
 | `04-menu-shop.png` | Menu: ícone da Loja à esquerda da engrenagem |
 | `05-loja-topo.png` | Capi's Shop: Restore purchases e Starter Pack |
-| `06-loja-pacote-inicial-cofrinho.png` | Starter Pack e Capi's Piggy Bank |
+| `06-loja-pacote-inicial-cofrinho.png` | Starter Pack e Capi's Piggy Bank, já com 150 estrelas e o botão ativo |
 | `07-loja-ofertas-do-dia.png` | Today's deals: o lendário do dia |
 | `08-loja-estrelas-kit.png` | Remove ads, Capi Pass, 150 / 400 / 1,000 stars e Tool kit |
 | `09-passe-premium.png` | Capi Pass, botão do premium |
@@ -221,25 +222,19 @@ instalação nova (tutorial e guia pulados):
 - **Até a fase 8**: 7 fases, 134 jogadas, nenhuma derrota. Uma pessoa leva
   uns 3 a 4 segundos por jogada, mais as telas de fim de fase: **10 a 15
   minutos**.
-- **150 estrelas no Cofrinho**: o caminho até a fase 8 dá só ~15 (umas 2 por
-  fase; no máximo 3). Somando o presente do dia (5 no 1º dia) e, da fase 10
-  em diante, as missões diárias, são **50 a 70 fases, 1h30 a 2h30** de jogo
-  (as fases ficam mais difíceis depois). Com o vídeo "Dobrar" no fim de cada
-  fase, mais ou menos a metade.
+- **Cofrinho**: não depende mais de jogar. O jogador novo começa com 150
+  estrelas nele (`Cofrinho.presenteInicial`), então pode quebrá-lo na hora.
+  (A coluna "No Cofrinho" acima é de antes dessa mudança, sem o presente.)
 
 ## Pontos que dependem de você (coordenador)
 
-- **Cofrinho**: 150 estrelas ganhas jogando levam umas 50 a 70 fases (1h30 a 2h30; metade com o vídeo de dobrar). É possível
-  que o revisor não chegue lá; a nota explica. Se a Apple insistir, as
-  opções (mudam a economia, não foram feitas): começar o cofrinho com
-  estrelas de presente, ou deixar quebrar a partir de um mínimo menor na
-  primeira vez.
 - **Feito (decisão do Carlos):** a Oferta de boas-vindas vale para quem
   nunca comprou um item único (quem só comprou estrelas, Kit, Cofrinho ou
   Passe continua podendo); o Pacote Inicial continua à venda nos 3 primeiros
   dias mesmo para quem comprou o Remover anúncios.
-- **Cofrinho**: está pronto para começar cheio para o jogador novo: basta
-  mudar `Cofrinho.presenteInicial` (`lib/core/ofertas.dart`) de 0 para 150.
+- **Feito (decisão do Carlos):** todo jogador novo começa com o Cofrinho
+  já com 150 estrelas (`Cofrinho.presenteInicial`, `lib/core/ofertas.dart`).
+  Quem já jogava fica como está.
 - **Passe premium** é consumível que vale 30 dias. A Apple pode entender
   acesso por tempo como "assinatura não renovável" (3.1.2). Não mudou nada;
   só fique atento se ela citar 3.1.2.

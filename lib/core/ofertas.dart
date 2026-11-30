@@ -13,9 +13,9 @@ abstract final class Cofrinho {
   static const capacidade = 400;
 
   /// What a brand-new player finds in it at the first opening
-  /// (`ProgressStore.noteFirstOpen`). Kept at 0 for now; raising it to
-  /// [minimo] would let a new player break it right away.
-  static const presenteInicial = 0;
+  /// (`ProgressStore.noteFirstOpen`): enough to break it right away, so the
+  /// purchase is there from the start (and App Review finds it working).
+  static const presenteInicial = minimo;
 
   static bool podeQuebrar(ProgressStore store) => store.cofrinho >= minimo;
   static bool cheio(ProgressStore store) => store.cofrinho >= capacidade;
