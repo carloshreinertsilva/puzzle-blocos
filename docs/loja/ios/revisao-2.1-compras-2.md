@@ -59,7 +59,7 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 
 1. Mandar a **1.18.1** ao TestFlight (workflow `iOS: TestFlight`); o número do
    build é o da execução do workflow. Escreva esse número no lugar de
-   `<BUILD>` na resposta abaixo.
+   `32` na resposta abaixo.
 2. **Distribuição → iOS App → versão**: trocar o número da versão para
    **1.18.1** e, em "Build", escolher o novo.
 3. Conferir que as 15 compras estão em "Pronto para revisão" e marcadas para
@@ -82,7 +82,7 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 > problem. In build 1.15.2 (25), new players stayed in the tutorial and Levels
 > 1 to 3 before reaching the main menu, and during those levels the pause
 > screen had no "Menu" button, so the steps in our previous reply could not
-> be followed. We apologize. We have submitted **build 1.18.1 (<BUILD>)**,
+> be followed. We apologize. We have submitted **build 1.18.1 (32)**,
 > where the tutorial can be skipped and leads straight to the main menu, and
 > the Shop button is on the main menu from the first launch, on iPhone and
 > iPad. There are no storefront, device or account restrictions on the
@@ -90,7 +90,7 @@ nova, em inglês, no tamanho de iPhone e no de tablet, roda no CI):
 > every step are attached (taken from our test build, so prices show in
 > Brazilian reais; on the device they come from the App Store).
 >
-> **Steps to find the In-App Purchases (build 1.18.1 (<BUILD>)):**
+> **Steps to find the In-App Purchases (build 1.18.1 (32)):**
 >
 > 1. The app opens on the tutorial board. Tap **"Skip"** at the top right,
 >    above the board (screenshot 01). A card with **"Let's go!"** appears:
