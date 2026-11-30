@@ -2352,89 +2352,96 @@ class _Destaque extends StatelessWidget {
       onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          height: 62,
-          foregroundDecoration: pendente ? const _Bolinha() : null,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: _fundoNeutro(16),
-          // Side by side when there is room; three or more to a row (with
-          // the invite) stack the icon over the words, like the tiles.
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final estreito = box.maxWidth < 120;
-              final textos = Column(
-                mainAxisSize: estreito ? MainAxisSize.min : MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: estreito
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: estreito
-                        ? Alignment.center
-                        : Alignment.centerLeft,
-                    child: Text(
-                      titulo,
-                      maxLines: 1,
-                      style: displayText(
-                        estreito ? 14 : 15,
-                        color: Colors.white,
+        child: CartaoTingido.contorno(
+          cor,
+          16,
+          Container(
+            height: 62,
+            foregroundDecoration: pendente ? const _Bolinha() : null,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: CartaoTingido.fundo(cor, 16),
+            // Side by side when there is room; three or more to a row (with
+            // the invite) stack the icon over the words, like the tiles.
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final estreito = box.maxWidth < 120;
+                final textos = Column(
+                  mainAxisSize: estreito ? MainAxisSize.min : MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: estreito
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: estreito
+                          ? Alignment.center
+                          : Alignment.centerLeft,
+                      child: Text(
+                        titulo,
+                        maxLines: 1,
+                        style: displayText(
+                          estreito ? 14 : 15,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: estreito
-                        ? Alignment.center
-                        : Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          subtitulo,
-                          maxLines: 1,
-                          style: bodyText(12, color: Palette.textDim),
-                        ),
-                        if (seta != 0)
-                          Icon(
-                            seta > 0
-                                ? Icons.arrow_drop_up_rounded
-                                : Icons.arrow_drop_down_rounded,
-                            size: 18,
-                            color: seta > 0
-                                ? const Color(0xFF8CE99A)
-                                : const Color(0xFFFF6B6B),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: estreito
+                          ? Alignment.center
+                          : Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            subtitulo,
+                            maxLines: 1,
+                            style: bodyText(
+                              12,
+                              color: CartaoTingido.subtitulo(cor),
+                            ),
                           ),
-                      ],
+                          if (seta != 0)
+                            Icon(
+                              seta > 0
+                                  ? Icons.arrow_drop_up_rounded
+                                  : Icons.arrow_drop_down_rounded,
+                              size: 18,
+                              color: seta > 0
+                                  ? const Color(0xFF8CE99A)
+                                  : const Color(0xFFFF6B6B),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-              if (estreito) {
-                // Everything shrinks to fit rather than overflow.
-                return FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width: box.maxWidth,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(icon, color: cor, size: 20),
-                        textos,
-                      ],
-                    ),
-                  ),
+                  ],
                 );
-              }
-              return Row(
-                children: [
-                  Icon(icon, color: cor, size: 24),
-                  const SizedBox(width: 5),
-                  Expanded(child: textos),
-                ],
-              );
-            },
+                if (estreito) {
+                  // Everything shrinks to fit rather than overflow.
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: box.maxWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, color: CartaoTingido.icone(cor), size: 20),
+                          textos,
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                return Row(
+                  children: [
+                    Icon(icon, color: CartaoTingido.icone(cor), size: 24),
+                    const SizedBox(width: 5),
+                    Expanded(child: textos),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -2560,31 +2567,35 @@ class _ConviteBotao extends StatelessWidget {
       onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 58,
-          height: 62,
-          foregroundDecoration: pendente ? const _Bolinha() : null,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          decoration: _fundoNeutro(16),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.card_giftcard_rounded,
-                  color: Color(0xFF69DB7C),
-                  size: 24,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  proxima == null
-                      ? '${store.conviteAmigos}'
-                      : '${store.conviteAmigos}/${proxima.amigos}',
-                  maxLines: 1,
-                  style: displayText(13, color: Palette.text),
-                ),
-              ],
+        child: CartaoTingido.contorno(
+          _corConvite,
+          16,
+          Container(
+            width: 58,
+            height: 62,
+            foregroundDecoration: pendente ? const _Bolinha() : null,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: CartaoTingido.fundo(_corConvite, 16),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.card_giftcard_rounded,
+                    color: CartaoTingido.icone(_corConvite),
+                    size: 24,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    proxima == null
+                        ? '${store.conviteAmigos}'
+                        : '${store.conviteAmigos}/${proxima.amigos}',
+                    maxLines: 1,
+                    style: displayText(13, color: Palette.text),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -2593,17 +2604,8 @@ class _ConviteBotao extends StatelessWidget {
   }
 }
 
-/// The calm background the menu's cards share (the icon carries the
-/// color): only "Jogar" is bright.
-BoxDecoration _fundoNeutro(double raio) => BoxDecoration(
-  gradient: const LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF30377D), Color(0xFF252B66)],
-  ),
-  borderRadius: BorderRadius.circular(raio),
-  border: const Border(bottom: BorderSide(color: Color(0xFF161A45), width: 4)),
-);
+/// The invite card's color (its gift icon).
+const _corConvite = Color(0xFF69DB7C);
 
 /// The Infinito by "Jogar": smaller and calm, with the player's record.
 class _InfinitoBotao extends StatelessWidget {
@@ -2619,6 +2621,8 @@ class _InfinitoBotao extends StatelessWidget {
   /// Never played: a dot, like the other cards' news.
   final bool novo;
 
+  static final _cor = Palette.blocks[6];
+
   @override
   Widget build(BuildContext context) {
     final linha = recorde > 0
@@ -2632,39 +2636,43 @@ class _InfinitoBotao extends StatelessWidget {
       onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          // As tall as the big "Jogar" (64 plus its edge).
-          height: 70,
-          foregroundDecoration: novo ? const _Bolinha() : null,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          decoration: _fundoNeutro(24),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.all_inclusive_rounded,
-                      color: Palette.lighten(Palette.blocks[6], 0.2),
-                      size: 22,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      tr('Infinito'),
-                      maxLines: 1,
-                      style: displayText(18, color: Palette.text),
-                    ),
-                  ],
-                ),
-                Text(
-                  linha,
-                  maxLines: 1,
-                  style: bodyText(12, color: Palette.textDim),
-                ),
-              ],
+        child: CartaoTingido.contorno(
+          _cor,
+          24,
+          Container(
+            // As tall as the big "Jogar" (64 plus its edge).
+            height: 70,
+            foregroundDecoration: novo ? const _Bolinha() : null,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            decoration: CartaoTingido.fundo(_cor, 24),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.all_inclusive_rounded,
+                        color: CartaoTingido.icone(_cor),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        tr('Infinito'),
+                        maxLines: 1,
+                        style: displayText(18, color: Palette.text),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    linha,
+                    maxLines: 1,
+                    style: bodyText(12, color: CartaoTingido.subtitulo(_cor)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

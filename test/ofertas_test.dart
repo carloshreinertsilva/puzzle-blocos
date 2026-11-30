@@ -34,6 +34,21 @@ void main() {
       },
     );
 
+    test('a new player starts with the starting gift, a returning one '
+        'keeps what they have', () async {
+      final novo = await _store();
+      await novo.noteFirstOpen(DateTime(2026, 12, 1));
+      expect(novo.cofrinho, Cofrinho.presenteInicial);
+      expect(Cofrinho.podeQuebrar(novo), isTrue);
+      // Opening again changes nothing.
+      await novo.esvaziarCofrinho();
+      await novo.noteFirstOpen(DateTime(2026, 12, 2));
+      expect(novo.cofrinho, 0);
+      final antigo = await _store({'cofrinho': 37, 'starsEarned': 80});
+      await antigo.noteFirstOpen(DateTime(2026, 12, 1));
+      expect(antigo.cofrinho, 37);
+    });
+
     test('a payment approved later still gives at least the minimum', () async {
       final store = await _store({'cofrinho': 20});
       expect(Cofrinho.podeQuebrar(store), isFalse);
@@ -72,15 +87,43 @@ void main() {
       );
     });
 
-    test('whoever bought anything does not get it', () async {
-      final store = await _store({
-        'level': 12,
-        'ownedProducts': ['remover_anuncios'],
-      });
-      expect(
-        OfertaBoasVindas.podeComecar(store, agora, pacoteInicialNoAr: false),
-        isFalse,
-      );
+    test('whoever bought a one-time item does not get it', () async {
+      for (final p in [
+        Produto.removerAnuncios,
+        Produto.pacoteInicial,
+        Produto.lendarioJetpack,
+      ]) {
+        final store = await _store({'level': 12});
+        await Entrega.aplicar(store, p, compraId: 'u');
+        expect(
+          OfertaBoasVindas.podeComecar(store, agora, pacoteInicialNoAr: false),
+          isFalse,
+          reason: p.id,
+        );
+      }
+    });
+
+    test('stars, the kit, the piggy bank or the pass keep it on', () async {
+      for (final p in [
+        Produto.estrelas150,
+        Produto.kitFerramentas,
+        Produto.cofrinho,
+        Produto.passeCapi,
+      ]) {
+        final store = await _store({'level': 12});
+        await Entrega.aplicar(store, p, compraId: 'c-${p.id}', agora: agora);
+        expect(store.jaComprou, isTrue);
+        expect(
+          OfertaBoasVindas.podeComecar(store, agora, pacoteInicialNoAr: false),
+          isTrue,
+          reason: p.id,
+        );
+        await store.comecarOfertaBoasVindas(agora);
+        expect(OfertaBoasVindas.noAr(store, agora), isTrue, reason: p.id);
+        // Once bought, it is over.
+        await Entrega.aplicar(store, Produto.ofertaBoasVindas);
+        expect(OfertaBoasVindas.noAr(store, agora), isFalse, reason: p.id);
+      }
     });
 
     test('gives a few stars and tools once, nothing exclusive', () async {

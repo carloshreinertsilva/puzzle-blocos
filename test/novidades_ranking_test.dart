@@ -34,7 +34,7 @@ void main() {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
         DestinoNovidade.infinito,
-        DestinoNovidade.configuracoes,
+        DestinoNovidade.loja,
         DestinoNovidade.configuracoes,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
@@ -47,14 +47,15 @@ void main() {
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
         'Menu mais limpo',
+        'Loja mais clara',
         'Efeitos mais suaves',
-        'Textos maiores',
       ]);
     });
 
-    test('quem viu a edição 10 recebe só a da edição 11', () {
+    test('quem viu a edição 10 recebe só as da edição 11', () {
       expect(Novidades.pendentes(10).map((n) => n.destino), [
         DestinoNovidade.infinito,
+        DestinoNovidade.loja,
       ]);
       expect(
         iconeDaNovidade(DestinoNovidade.infinito),
@@ -79,8 +80,8 @@ void main() {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
         'Menu mais limpo',
+        'Loja mais clara',
         'Efeitos mais suaves',
-        'Textos maiores',
       ]);
     });
 

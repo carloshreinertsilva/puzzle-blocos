@@ -509,11 +509,9 @@ class _PasseState extends State<_Passe> {
   );
 
   Widget _premiumCta(DateTime agora) {
-    if (!_loja.disponivel) {
+    if (!_loja.existe) {
       return Text(
-        _loja.existe
-            ? tr('A loja não respondeu agora. Tente de novo daqui a pouco.')
-            : tr('A trilha premium sai no app Android (Google Play).'),
+        tr('A trilha premium sai no app Android (Google Play).'),
         textAlign: TextAlign.center,
         style: bodyText(12, color: Palette.textDim),
       );
@@ -551,6 +549,22 @@ class _PasseState extends State<_Passe> {
           const SizedBox(height: 4),
           _vantagens(),
           const SizedBox(height: 6),
+          // The store was slow (App Review's sandbox, a bad connection): the
+          // button still buys, asking the store again first.
+          if (!_loja.disponivel)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                _loja.carregando
+                    ? tr('Conectando à loja...')
+                    : tr(
+                        'A loja não respondeu agora. Toque no botão para '
+                        'tentar de novo.',
+                      ),
+                textAlign: TextAlign.center,
+                style: bodyText(12, color: Palette.textDim),
+              ),
+            ),
           ChunkyButton(
             label: _comprando
                 ? tr('Abrindo…')

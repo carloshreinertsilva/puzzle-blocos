@@ -519,6 +519,55 @@ class _RoadPainter extends CustomPainter {
       old.currentIndex != currentIndex || old.points != points;
 }
 
+/// The menu's calm cards (all but "Jogar"): the dark blue of the menu,
+/// tinted with each card's own color, a thin outline of that color and a
+/// dark bottom edge of the same hue. Livelier than one grey for all, and
+/// still far calmer than the bright yellow "Jogar".
+abstract final class CartaoTingido {
+  static const _topo = Color(0xFF30377D);
+  static const _base = Color(0xFF252B66);
+  static const _beirada = Color(0xFF161A45);
+
+  /// How much of the card's color goes into its background.
+  static const tinta = 0.22;
+
+  static BoxDecoration fundo(Color cor, double raio, {double beirada = 4}) =>
+      BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(_topo, cor, tinta)!,
+            Color.lerp(_base, cor, tinta - 0.03)!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(raio),
+        border: Border(
+          bottom: BorderSide(
+            color: Color.lerp(_beirada, cor, 0.2)!,
+            width: beirada,
+          ),
+        ),
+      );
+
+  /// The thin outline, drawn over the card (a rounded border can't mix it
+  /// with the dark bottom edge's color).
+  static Widget contorno(Color cor, double raio, Widget child) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(raio),
+      border: Border.all(color: cor.withValues(alpha: 0.45), width: 1.5),
+    ),
+    child: child,
+  );
+
+  static Color icone(Color cor) => Palette.lighten(cor, 0.25);
+
+  /// The line under the title: the usual dim text, leaning to the color.
+  static Color subtitulo(Color cor) =>
+      Color.lerp(Palette.textDim, Palette.lighten(cor, 0.45), 0.3)!;
+}
+
 /// A big tappable card on the menu (daily challenge, endless mode).
 class MenuCard extends StatelessWidget {
   const MenuCard({
@@ -543,8 +592,8 @@ class MenuCard extends StatelessWidget {
   /// row.
   final bool compact;
 
-  /// The menu's calm look: the same dark background as the cards next to
-  /// it, with [color] only on the icon (only "Jogar" is bright).
+  /// The menu's calm look ([CartaoTingido]): dark, tinted with [color]
+  /// (only "Jogar" is bright).
   final bool neutro;
 
   @override
@@ -559,92 +608,102 @@ class MenuCard extends StatelessWidget {
     );
   }
 
+  Widget _contorno(double raio, Widget child) =>
+      neutro ? CartaoTingido.contorno(color, raio, child) : child;
+
   Widget _tile() => GestureDetector(
     onTap: onTap,
-    child: Container(
-      height: 76,
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: neutro ? Alignment.topCenter : Alignment.topLeft,
-          end: neutro ? Alignment.bottomCenter : Alignment.bottomRight,
-          colors: neutro
-              ? const [Color(0xFF30377D), Color(0xFF252B66)]
-              : [Palette.lighten(color, 0.1), Palette.darken(color, 0.25)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border(
-          bottom: BorderSide(
-            color: neutro
-                ? const Color(0xFF161A45)
-                : Palette.darken(color, 0.45),
-            width: 5,
-          ),
-        ),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // What is going on there, under the title; everything shrinks to
-          // fit the tile rather than overflow it.
-          Positioned.fill(
-            child: LayoutBuilder(
-              builder: (context, box) => FittedBox(
-                fit: BoxFit.scaleDown,
-                child: SizedBox(
-                  width: box.maxWidth,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        icon,
-                        color: neutro
-                            ? Palette.lighten(color, 0.15)
-                            : Colors.white,
-                        size: 22,
-                      ),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          style: displayText(16, shadows: textDrop),
+    child: _contorno(
+      20,
+      Container(
+        height: 76,
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
+        decoration: neutro
+            ? CartaoTingido.fundo(color, 20, beirada: 5)
+            : BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Palette.lighten(color, 0.1),
+                    Palette.darken(color, 0.25),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border(
+                  bottom: BorderSide(
+                    color: Palette.darken(color, 0.45),
+                    width: 5,
+                  ),
+                ),
+              ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // What is going on there, under the title; everything shrinks to
+            // fit the tile rather than overflow it.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, box) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icon,
+                          color: neutro
+                              ? CartaoTingido.icone(color)
+                              : Colors.white,
+                          size: 22,
                         ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          style: bodyText(
-                            12,
-                            color: neutro
-                                ? Palette.textDim
-                                : const Color(0xEEFFFFFF),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            style: displayText(16, shadows: textDrop),
                           ),
                         ),
-                      ),
-                    ],
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            subtitle,
+                            maxLines: 1,
+                            style: bodyText(
+                              12,
+                              color: neutro
+                                  ? CartaoTingido.subtitulo(color)
+                                  : const Color(0xEEFFFFFF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (badge != null)
-            Positioned(
-              right: -4,
-              top: -20,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: Palette.danger,
-                  borderRadius: BorderRadius.circular(10),
+            if (badge != null)
+              Positioned(
+                right: -4,
+                top: -20,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Palette.danger,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(badge!, style: displayText(12)),
                 ),
-                child: Text(badge!, style: displayText(12)),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -653,66 +712,88 @@ class MenuCard extends StatelessWidget {
     if (compact) return _tile();
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Palette.lighten(color, 0.1), Palette.darken(color, 0.25)],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border(
-            bottom: BorderSide(color: Palette.darken(color, 0.45), width: 5),
-          ),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(icon, color: Colors.white, size: 26),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: FittedBox(
-                        alignment: Alignment.centerLeft,
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          title,
-                          style: displayText(19, shadows: textDrop),
+      child: _contorno(
+        22,
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          decoration: neutro
+              ? CartaoTingido.fundo(color, 22, beirada: 5)
+              : BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Palette.lighten(color, 0.1),
+                      Palette.darken(color, 0.25),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Palette.darken(color, 0.45),
+                      width: 5,
+                    ),
+                  ),
+                ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        icon,
+                        color: neutro
+                            ? CartaoTingido.icone(color)
+                            : Colors.white,
+                        size: 26,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: FittedBox(
+                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            title,
+                            style: displayText(19, shadows: textDrop),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: bodyText(
+                      13,
+                      color: neutro
+                          ? CartaoTingido.subtitulo(color)
+                          : Colors.white,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: bodyText(13, color: Colors.white),
-                  maxLines: 2,
-                ),
-              ],
-            ),
-            if (badge != null)
-              Positioned(
-                right: -4,
-                top: -22,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+                    maxLines: 2,
                   ),
-                  decoration: BoxDecoration(
-                    color: Palette.danger,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(badge!, style: displayText(13)),
-                ),
+                ],
               ),
-          ],
+              if (badge != null)
+                Positioned(
+                  right: -4,
+                  top: -22,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Palette.danger,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(badge!, style: displayText(13)),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

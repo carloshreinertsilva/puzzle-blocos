@@ -12,6 +12,11 @@ abstract final class Cofrinho {
   /// Full: as much as the 400 pack, for the price of the 150 one.
   static const capacidade = 400;
 
+  /// What a brand-new player finds in it at the first opening
+  /// (`ProgressStore.noteFirstOpen`): enough to break it right away, so the
+  /// purchase is there from the start (and App Review finds it working).
+  static const presenteInicial = minimo;
+
   static bool podeQuebrar(ProgressStore store) => store.cofrinho >= minimo;
   static bool cheio(ProgressStore store) => store.cofrinho >= capacidade;
 
@@ -21,7 +26,8 @@ abstract final class Cofrinho {
       store.cofrinho < minimo ? minimo : store.cofrinho;
 }
 
-/// A cheap first purchase for players who never bought anything: just a
+/// A cheap first purchase for players who never bought a one-time item
+/// (stars, the tool kit, the piggy bank or the pass don't count): just a
 /// start, with nothing exclusive (the starter pack stays the good deal),
 /// offered once, for [duracao], after the starter pack's days are over.
 abstract final class OfertaBoasVindas {
@@ -43,13 +49,13 @@ abstract final class OfertaBoasVindas {
       store.ofertaBoasVindasInicio == null &&
       !pacoteInicialNoAr &&
       store.level >= nivelMinimo &&
-      !store.jaComprou;
+      !store.comprouItemUnico;
 
   /// Whether the offer is on now.
   static bool noAr(ProgressStore store, DateTime agora) {
     final inicio = store.ofertaBoasVindasInicio;
     return inicio != null &&
-        !store.jaComprou &&
+        !store.comprouItemUnico &&
         agora.difference(inicio) < duracao &&
         !agora.isBefore(inicio);
   }

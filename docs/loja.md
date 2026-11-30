@@ -46,14 +46,16 @@ criado.
   pode ser quebrado na loja por um preço fixo e entrega tudo o que tem
   (nunca menos de 150, mesmo se o pagamento for aprovado depois). É
   **consumível**: depois de quebrar, volta a encher. Cheio, o botão da Loja
-  ganha um "!".
+  ganha um "!". Todo jogador novo começa com ele já com 150 estrelas
+  (`Cofrinho.presenteInicial`): dá para quebrar desde a primeira vez.
 - **Oferta de boas-vindas**: compra **única** e barata para quem nunca
-  comprou nada, da fase 8 em diante e depois dos dias do Pacote Inicial. O
+  comprou um item único (estrelas, kit, cofrinho e passe não contam), da fase 8 em diante e depois dos dias do Pacote Inicial. O
   Capi avisa uma vez no menu e ela fica 48 horas na loja.
 - **Na Vila**, quando faltam estrelas para o item escolhido, aparece "Ou
   complete agora" com o menor pacote de estrelas que cobre a diferença.
 - O Pacote Inicial aparece só nos **3 primeiros dias** desde que o jogador
-  abriu a versão com a loja, e só para quem ainda vê anúncios.
+  abriu a versão com a loja, mesmo para quem já comprou o Remover anúncios
+  (ele traz também as estrelas, o Capacete Fundador e o kit).
 
 ## Antes da primeira venda
 
@@ -82,6 +84,12 @@ criado.
   depois confirma ao Google (sem a confirmação o Google estorna em 3 dias).
   Consumíveis são consumidos pelo jogo, depois da entrega, e não pelo
   consumo automático do plugin, que se perde se o jogo fechar antes.
+- Se a loja do celular não responder (ou responder só parte dos produtos,
+  como na revisão da Apple), a Loja continua com tudo listado e comprável:
+  comprar pergunta de novo à loja. "Restaurar compras" fica no topo da Loja.
+  Testes: `test/loja_sem_resposta_test.dart`; o caminho do revisor, em
+  inglês: `e2e/tests/revisao_apple.spec.ts` e
+  `docs/loja/ios/revisao-2.1-compras-2.md`.
 - `LojaSimulada`: nos testes do navegador e na web em depuração, a compra
   passa na hora. A versão web publicada não tem loja.
 - Ainda não há servidor para validar as compras; a validação é a do
