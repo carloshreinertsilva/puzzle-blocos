@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../core/village.dart';
+import '../services/avaliacao.dart';
 import '../services/analytics.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
@@ -225,7 +226,10 @@ class _VillageScreenState extends State<VillageScreen>
     await Future<void>.delayed(const Duration(milliseconds: 200));
     widget.services.feedback.win();
     await Future<void>.delayed(const Duration(milliseconds: 1600));
-    if (mounted) setState(() => _model.building = null);
+    if (!mounted) return;
+    setState(() => _model.building = null);
+    // A new item in the village: a good moment for the store's rating.
+    unawaited(Avaliacao.talvezPedirNaVila(store));
   }
 
   void _tap(Offset at, Size size) {

@@ -119,17 +119,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _telaTimer;
 
   /// Adds up the time with the game on the screen (this menu stays alive
-  /// under the matches) and, with the player here on the menu and nothing
-  /// over it, maybe asks for a rating in the store.
+  /// under the matches). The rating is asked only after a good moment (back
+  /// from a match won, see [_open]), never just for the time.
   Future<void> _contarTela() async {
     final viva =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (!viva) return;
-    final store = widget.services.store;
-    await store.addTempoDeTela(Avaliacao.passo);
-    if (!mounted || _filaRodando) return;
-    if (ModalRoute.of(context)?.isCurrent != true) return;
-    await Avaliacao.talvezPedirNoMenu(store);
+    await widget.services.store.addTempoDeTela(Avaliacao.passo);
   }
 
   /// Whether the windows of the opening are still on their way.
@@ -939,10 +935,10 @@ class _HomeScreenState extends State<HomeScreen> {
       // Back on the menu, one thing at most: the store's rating window,
       // or else Capi's invite card (after a good match), or else his tip
       // of the day.
-      final pediu = await Avaliacao.talvezPedirNoMenu(store);
+      final bom = CartaoConvite.momentoBom(antes, store);
+      final pediu = await Avaliacao.talvezPedirNoMenu(store, momentoBom: bom);
       if (!mounted) return;
-      if (!pediu &&
-          !await _talvezCartaoConvite(CartaoConvite.momentoBom(antes, store))) {
+      if (!pediu && !await _talvezCartaoConvite(bom)) {
         if (mounted) _talvezDica();
       }
     }
