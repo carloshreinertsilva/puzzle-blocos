@@ -28,7 +28,7 @@ class _FirebaseBackend implements AnalyticsBackend {
 
   @override
   void log(String name, Map<String, Object> params) {
-    _analytics.logEvent(name: name, parameters: params).ignore();
+    _analytics.logEvent(name: name, parameters: paraFirebase(params)).ignore();
   }
 
   @override

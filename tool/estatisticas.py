@@ -6,6 +6,9 @@
     python tool/estatisticas.py 7 --eventos   # also every event
     python tool/estatisticas.py --com-robos   # keep Google's test devices
 
+Also shows where players stop in levels 1 to 15 ("Saída por fase"), from
+version 1.19.0 on (the level only reaches Analytics as text from there).
+
 Google's test devices (the Play pre-launch robots: emulators and a
 OnePlus 8 Pro that installs every new build) are left out of every number,
 and the first-minute funnel only counts the versions that log `abertura`
@@ -231,6 +234,8 @@ def main(args):
     })
     _tabela("Versão do app", ["versão", "ativos"], [[d[0], mm[0]] for d, mm in linhas])
 
+    _saida_por_fase(token, periodo)
+
     _retencao(token, fim)
 
     if "--eventos" in args:
@@ -244,6 +249,54 @@ def main(args):
         _tabela("Todos os eventos", ["evento", "eventos", "jogadores"], [
             [d[0], mm[0], mm[1]] for d, mm in linhas
         ])
+
+
+def _saida_por_fase(token, periodo):
+    """Fases 1 a 15 do modo Fases: quantos jogadores começaram, terminaram e
+    venceram cada uma. Usa a dimensão customEvent:level, que só tem valor nas
+    versões que mandam a fase como texto (1.19.0 em diante); as anteriores
+    aparecem como "(not set)" e ficam de fora."""
+    fases = [str(n) for n in range(1, 16)]
+
+    def contar(eventos, *extra):
+        linhas = _relatorio(token, {
+            "dateRanges": periodo,
+            "dimensions": [{"name": "customEvent:level"}],
+            "metrics": [{"name": "totalUsers"}],
+            "dimensionFilter": {"andGroup": {"expressions": [
+                {"filter": {"fieldName": "eventName",
+                            "inListFilter": {"values": eventos}}},
+                {"filter": {"fieldName": "customEvent:mode",
+                            "stringFilter": {"value": "levels"}}},
+                {"filter": {"fieldName": "customEvent:level",
+                            "inListFilter": {"values": fases}}},
+                *extra,
+            ]}},
+            "limit": 100,
+        })
+        return {d[0]: int(mm[0]) for d, mm in linhas}
+
+    comecaram = contar(["level_start"])
+    terminaram = contar(["level_end"])
+    venceram = contar(["level_end"], {"filter": {
+        "fieldName": "customEvent:success", "stringFilter": {"value": "1"},
+    }})
+    titulo = "Saída por fase (modo Fases, 1 a 15; jogadores)"
+    if not comecaram and not terminaram:
+        print(f"\n== {titulo} ==")
+        print("Ainda sem dados: a fase só chega como texto a partir da versão "
+              "1.19.0; quando ela estiver com os jogadores, a tabela aparece.")
+        return
+    tabela = []
+    for f in fases:
+        c, t, v = comecaram.get(f, 0), terminaram.get(f, 0), venceram.get(f, 0)
+        tabela.append([
+            f, c, t, v,
+            f"{100 * v / c:.0f}%" if c else "-",
+            max(c - t, 0),
+        ])
+    _tabela(titulo, ["fase", "começaram", "terminaram", "venceram",
+                     "venceram/começaram", "saíram no meio"], tabela)
 
 
 def _retencao(token, fim):

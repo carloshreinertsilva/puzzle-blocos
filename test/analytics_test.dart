@@ -92,4 +92,42 @@ void main() {
     expect(pulou.$2, {'passo': 0});
     game.dispose();
   });
+
+  test('Firebase gets the dimensions as text and the measures as numbers', () {
+    final enviado = paraFirebase({
+      'mode': 'levels',
+      'level': 4,
+      'success': 1,
+      'attempt': 2,
+      'passo': 3,
+      'aceitou': true,
+      'progress': 75,
+      'seconds': 42,
+      'score': 1200,
+      'valor': 0.5,
+      'novo': false,
+    });
+    expect(enviado, {
+      'mode': 'levels',
+      'level': '4',
+      'success': '1',
+      'attempt': '2',
+      'passo': '3',
+      'aceitou': '1',
+      'progress': 75,
+      'seconds': 42,
+      'score': 1200,
+      'valor': 0.5,
+      'novo': 0,
+    });
+  });
+
+  test('every dimension registered in Google Analytics goes as text', () {
+    for (final chave in ['level', 'passo', 'attempt', 'success']) {
+      expect(dimensoesDeTexto, contains(chave));
+    }
+    for (final medida in ['progress', 'seconds']) {
+      expect(dimensoesDeTexto, isNot(contains(medida)));
+    }
+  });
 }

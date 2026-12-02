@@ -84,7 +84,8 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 `python tool/estatisticas.py` mostra os últimos 7 dias (ou `28`, ou duas
 datas `2026-11-25 2026-11-26`; `--eventos` lista todos os eventos): resumo,
 primeiro minuto do jogador novo, origem (anúncio ou não), dia a dia, versões
-e retenção D1. Lê o Google Analytics pela API com a conta de serviço
+saída por fase (fases 1 a 15: quantos começaram, terminaram e venceram) e
+retenção D1. Lê o Google Analytics pela API com a conta de serviço
 `capiblocks-estatisticas@capiblocks.iam.gserviceaccount.com`, que só tem o
 papel **Leitor** na propriedade do Analytics (nenhum papel no projeto do
 Google Cloud). A chave fica fora do git, em `tool/.ga-estatisticas.json` (ou
@@ -104,6 +105,13 @@ Perguntas que esses dados respondem:
 - Quem perde perto da meta aceita mais o "Continuar"? (`ad_offer` e
   `level_end` por faixa de progresso)
 - Quanto rende cada tipo de anúncio e cada oferta? (`ad_revenue`)
+
+Os parâmetros que são dimensões no Analytics (`level`, `passo`, `attempt`,
+`success` e outras categorias: lista em `dimensoesDeTexto`,
+`lib/services/analytics.dart`) vão como texto desde a 1.19.0: o GA4 mostrava
+"(not set)" para dimensão personalizada enviada como número. As medidas
+(`progress`, `seconds`, `score`…) continuam números. Por isso a "Saída por
+fase" só tem dados das versões 1.19.0 em diante.
 
 `progresso` é a parte da meta já cumprida (média das metas da fase); no
 Infinito e no Blitz, é a parte do recorde. `tentativa` é 1 mais as derrotas
