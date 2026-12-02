@@ -4,6 +4,12 @@
     python tool/estatisticas.py 28         # last 28 days
     python tool/estatisticas.py 2026-11-25 2026-11-26
     python tool/estatisticas.py 7 --eventos   # also every event
+    python tool/estatisticas.py --com-robos   # keep Google's test devices
+
+Google's test devices (the Play pre-launch robots: emulators and a
+OnePlus 8 Pro that installs every new build) are left out of every number,
+and the first-minute funnel only counts the versions that log `abertura`
+(1.17.1 on), so it compares like with like.
 
 Reads with the service account capiblocks-estatisticas (Leitor role on the
 Analytics property only; it changes nothing). The key stays outside git, in
@@ -45,6 +51,29 @@ FUNIL = [
 ]
 
 
+# Devices that are Google's robots, not players (see the docstring).
+ROBOS_PREFIXO = "sdk_gphone"
+ROBOS_MODELOS = ["OnePlus8Pro"]
+_com_robos = False
+
+
+def _filtro(*filtros):
+    """The report's dimensionFilter: the given ones, without the robots."""
+    lista = [f for f in filtros if f]
+    if not _com_robos:
+        lista.append({"notExpression": {"orGroup": {"expressions": [
+            {"filter": {"fieldName": "deviceModel", "stringFilter": {
+                "matchType": "BEGINS_WITH", "value": ROBOS_PREFIXO}}},
+            {"filter": {"fieldName": "deviceModel",
+                        "inListFilter": {"values": ROBOS_MODELOS}}},
+        ]}}})
+    if not lista:
+        return None
+    if len(lista) == 1:
+        return lista[0]
+    return {"andGroup": {"expressions": lista}}
+
+
 def _token():
     cred = service_account.Credentials.from_service_account_file(
         CHAVE, scopes=["https://www.googleapis.com/auth/analytics.readonly"]
@@ -54,6 +83,9 @@ def _token():
 
 
 def _relatorio(token, corpo):
+    filtro = _filtro(corpo.pop("dimensionFilter", None))
+    if filtro:
+        corpo["dimensionFilter"] = filtro
     r = requests.post(
         f"{API}:runReport",
         headers={"Authorization": f"Bearer {token}"},
@@ -103,10 +135,13 @@ def _periodo(args):
 def main(args):
     # Accents on the Windows terminal too.
     sys.stdout.reconfigure(encoding="utf-8")
+    global _com_robos
+    _com_robos = "--com-robos" in args
     inicio, fim = _periodo(args)
     periodo = [{"startDate": inicio, "endDate": fim}]
     token = _token()
-    print(f"CapiBlocks: {inicio} a {fim} (Android e iOS juntos)")
+    print(f"CapiBlocks: {inicio} a {fim} (Android e iOS juntos"
+          + (", com os robôs do Google)" if _com_robos else ", sem os robôs do Google)"))
 
     [(_, m)] = _relatorio(token, {
         "dateRanges": periodo,
@@ -120,19 +155,35 @@ def main(args):
         [m[0], m[1], m[2], _min(float(m[3]) / ativos)],
     ])
 
+    # Only the versions that log `abertura` (older ones would show players
+    # who opened the app and "never saw the game").
+    versoes = [d[0] for d, mm in _relatorio(token, {
+        "dateRanges": periodo,
+        "dimensions": [{"name": "appVersion"}],
+        "metrics": [{"name": "eventCount"}],
+        "dimensionFilter": {"filter": {
+            "fieldName": "eventName", "stringFilter": {"value": "abertura"},
+        }},
+    }) if int(mm[0]) > 0]
+    filtro_funil = {"filter": {
+        "fieldName": "eventName",
+        "inListFilter": {"values": [e for e, _ in FUNIL]},
+    }}
+    if versoes:
+        filtro_funil = {"andGroup": {"expressions": [filtro_funil, {"filter": {
+            "fieldName": "appVersion", "inListFilter": {"values": versoes},
+        }}]}}
     linhas = _relatorio(token, {
         "dateRanges": periodo,
         "dimensions": [{"name": "eventName"}],
         "metrics": [{"name": "totalUsers"}, {"name": "eventCount"}],
-        "dimensionFilter": {"filter": {
-            "fieldName": "eventName",
-            "inListFilter": {"values": [e for e, _ in FUNIL]},
-        }},
+        "dimensionFilter": filtro_funil,
     })
     por_evento = {d[0]: (int(mm[0]), int(mm[1])) for d, mm in linhas}
     base = por_evento.get("tutorial_begin", (0, 0))[0]
     _tabela(
-        "Primeiro minuto (jogadores; nos passos do tutorial, % de quem o começou)",
+        "Primeiro minuto, versões " + (", ".join(sorted(versoes)) or "todas")
+        + " (jogadores; nos passos do tutorial, % de quem o começou)",
         ["evento", "jogadores", "%", "eventos", "o que é"],
         [
             [
