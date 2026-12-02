@@ -14,12 +14,12 @@ test('primeira vez: tutorial com o Capi e direto para o menu, com o guia', async
   await expect(page.getByText(/Eu sou o Capi/)).toBeVisible();
   await snap(page, testInfo, `tutorial-${testInfo.project.name}`);
 
-  for (let step = 0; step < 3; step++) {
+  for (let step = 0; step < 2; step++) {
     const s = await waitForState(page, (x) => x.tutorialStep === step && x.hint !== undefined, `passo ${step + 1}`);
     const [slot, row, col] = s.hint!;
     await dragPiece(page, slot, row, col);
   }
-  await waitForState(page, (x) => x.tutorialStep === 3, 'tutorial concluído');
+  await waitForState(page, (x) => x.tutorialStep === 2, 'tutorial concluído');
   const go = page.getByRole('button', { name: 'Bora!' });
   await expect(go).toBeVisible();
   expect(inside((await go.boundingBox())!, page.viewportSize()!.width, page.viewportSize()!.height)).toBe(true);

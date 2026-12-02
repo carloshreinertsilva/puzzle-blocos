@@ -163,7 +163,9 @@ class Inicio extends StatefulWidget {
   const Inicio({super.key, this.carregar = _iniciar});
 
   final Future<AppServices> Function() carregar;
-  static const tempoMinimo = Duration(milliseconds: 1600);
+  // Short: until 1.18 it was 1.6 s, and about 1 in 5 new players left
+  // before the game showed (first_open → abertura).
+  static const tempoMinimo = Duration(milliseconds: 900);
 
   @override
   State<Inicio> createState() => _InicioState();
