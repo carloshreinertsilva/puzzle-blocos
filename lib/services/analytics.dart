@@ -42,6 +42,13 @@ abstract interface class AnalyticsBackend {
   Future<void> setEnabled(bool on);
 }
 
+/// A backend that can tell Google Ads which campaigns bring players who
+/// really play (consent for ad storage and ad user data), never for ad
+/// personalization.
+abstract interface class MedicaoDeCampanhas {
+  Future<void> setMedirCampanhas(bool on);
+}
+
 /// Usage statistics: which modes people play, where they give up, how often
 /// they come back. Firebase Analytics on Android once it is configured (see
 /// `firebase_config.dart`); elsewhere, and while the player has statistics
@@ -66,6 +73,7 @@ abstract final class Analytics {
     if (backend != null) {
       await backend.setEnabled(enabled);
       use(backend);
+      await _aplicarCampanhas();
     }
     final fila = _espera ?? const [];
     _espera = null;
@@ -79,6 +87,27 @@ abstract final class Analytics {
   static void reiniciarEspera() => _espera = [];
 
   static void use(AnalyticsBackend? backend) => _backend = backend;
+
+  /// Whether campaign measurement is allowed: decided by the ads' consent
+  /// (Google's consent message, `admob_service.dart`), which may answer
+  /// before or after Firebase starts. Denied until it answers.
+  static bool _campanhas = false;
+  static bool get medindoCampanhas => _campanhas;
+
+  /// Allows (or denies again) measuring which campaigns bring players: only
+  /// where the law does not ask for consent (see `admob_service.dart`).
+  /// Ad personalization stays off whatever this says, and with statistics
+  /// turned off nothing is collected at all.
+  static Future<void> medirCampanhas(bool permitido) async {
+    _campanhas = permitido;
+    await _aplicarCampanhas();
+  }
+
+  static Future<void> _aplicarCampanhas() async {
+    if (_backend case final MedicaoDeCampanhas b) {
+      await b.setMedirCampanhas(_campanhas);
+    }
+  }
 
   /// Whether statistics go anywhere (the settings only offer the switch
   /// then).

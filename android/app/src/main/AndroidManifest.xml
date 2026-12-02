@@ -59,7 +59,10 @@
         <!-- Firebase Analytics (res/values/firebase.xml): nothing is
              collected until Dart reads the player's choice (Configurações →
              Estatísticas de uso) and turns it on; never for ad
-             personalization. -->
+             personalization. Ad storage and ad user data start denied too:
+             Dart allows them (only to measure which campaigns bring players)
+             once Google's consent message says no consent is needed
+             (lib/ads/admob_service.dart). -->
         <meta-data
             android:name="firebase_analytics_collection_enabled"
             android:value="false" />
