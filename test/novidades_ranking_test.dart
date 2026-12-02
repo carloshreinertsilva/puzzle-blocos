@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
-        DestinoNovidade.infinito,
-        DestinoNovidade.loja,
+        DestinoNovidade.convites,
         DestinoNovidade.configuracoes,
+        DestinoNovidade.convites,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,14 +46,33 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
-        'Menu mais limpo',
-        'Loja mais clara',
-        'Efeitos mais suaves',
+        'Convide e ganhe estrelas',
+        'O Capi avisa do presente',
+        'Começo mais rápido',
       ]);
     });
 
-    test('quem viu a edição 10 recebe só as da edição 11', () {
-      expect(Novidades.pendentes(10).map((n) => n.destino), [
+    test('quem ainda não tem o convite no menu recebe a do presente e '
+        'as anteriores', () {
+      expect(
+        Novidades.pendentes(
+          10,
+          visivel: (d) => d != DestinoNovidade.convites,
+        ).map((n) => n.titulo),
+        ['O Capi avisa do presente', 'Menu mais limpo', 'Loja mais clara'],
+      );
+    });
+
+    test('quem viu a edição 11 recebe só as da edição 12', () {
+      expect(Novidades.pendentes(11).map((n) => n.destino), [
+        DestinoNovidade.convites,
+        DestinoNovidade.configuracoes,
+        DestinoNovidade.convites,
+      ]);
+    });
+
+    test('a edição 11 tem o Infinito e a Loja', () {
+      expect(Novidades.edicoes[11]!.map((n) => n.destino), [
         DestinoNovidade.infinito,
         DestinoNovidade.loja,
       ]);
@@ -75,13 +94,13 @@ void main() {
       );
     });
 
-    test('quem viu a edição 7 recebe as da 11 e da 10, antes das da 9 e '
+    test('quem viu a edição 7 recebe as mais novas, antes das da 9 e '
         'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
-        'Menu mais limpo',
-        'Loja mais clara',
-        'Efeitos mais suaves',
+        'Convide e ganhe estrelas',
+        'O Capi avisa do presente',
+        'Começo mais rápido',
       ]);
     });
 

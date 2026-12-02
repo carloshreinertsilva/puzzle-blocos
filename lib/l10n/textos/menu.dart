@@ -411,6 +411,18 @@ const Map<String, String> enMenu = {
   'Convide amigos e ganhe prêmios': 'Invite friends and win prizes',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Whoever joins with your invite gets stars and a gift. And you get stars, the Ambassador Sash and the Friendship Crown!',
   // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Convide e ganhe estrelas': 'Invite and get stars',
+  'Compartilhe o seu convite e ganhe 5 estrelas por dia. Quem entra pelo seu link ganha 50!':
+      'Share your invite and get 5 stars a day. Whoever comes in through '
+      'your link gets 50!',
+  'O Capi avisa do presente': 'Capi tells you about the gift',
+  'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
+      'After a win, Capi asks if he can let you know when the daily gift '
+      'is ready. You can change it in Settings.',
+  'Começo mais rápido': 'A quicker start',
+  'O jogo abre mais depressa e o tutorial do Capi agora tem só 2 passos. Bom para chamar um amigo!':
+      "The game opens faster and Capi's tutorial now has just 2 steps. "
+      'Great for bringing a friend!',
   'Loja mais clara': 'A clearer Shop',
   'O Cofrinho diz quantas estrelas faltam para quebrar, "Restaurar compras" fica no topo da Loja e as ofertas mostram quando acabam.':
       'The Piggy Bank tells how many stars are missing to break it, '
@@ -847,6 +859,18 @@ const Map<String, String> esMenu = {
   'Convide amigos e ganhe prêmios': 'Invita amigos y gana premios',
   'Quem entra pelo seu convite ganha estrelas e um presente. E você ganha estrelas, a Faixa de Embaixador e a Coroa de Amizade!': 'Quien entra con tu invitación gana estrellas y un regalo. ¡Y tú ganas estrellas, la Banda de Embajador y la Corona de la Amistad!',
   // O menu que cresce com o jogador (edição 11 e as falas do Capi).
+  'Convide e ganhe estrelas': 'Invita y gana estrellas',
+  'Compartilhe o seu convite e ganhe 5 estrelas por dia. Quem entra pelo seu link ganha 50!':
+      'Comparte tu invitación y gana 5 estrellas al día. ¡Quien entra por '
+      'tu enlace gana 50!',
+  'O Capi avisa do presente': 'Capi te avisa del regalo',
+  'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
+      'Después de una victoria, Capi pregunta si puede avisarte cuando el '
+      'regalo diario esté listo. Puedes cambiarlo en Ajustes.',
+  'Começo mais rápido': 'Un comienzo más rápido',
+  'O jogo abre mais depressa e o tutorial do Capi agora tem só 2 passos. Bom para chamar um amigo!':
+      'El juego abre más rápido y el tutorial de Capi ahora tiene solo 2 '
+      'pasos. ¡Ideal para invitar a un amigo!',
   'Loja mais clara': 'Una Tienda más clara',
   'O Cofrinho diz quantas estrelas faltam para quebrar, "Restaurar compras" fica no topo da Loja e as ofertas mostram quando acabam.':
       'La Alcancía dice cuántas estrellas faltan para romperla, '

@@ -176,6 +176,26 @@ abstract final class Novidades {
         DestinoNovidade.loja,
       ),
     ],
+    12: [
+      Novidade(
+        'Convide e ganhe estrelas',
+        'Compartilhe o seu convite e ganhe 5 estrelas por dia. Quem entra '
+            'pelo seu link ganha 50!',
+        DestinoNovidade.convites,
+      ),
+      Novidade(
+        'O Capi avisa do presente',
+        'Depois de uma vitória, o Capi pergunta se pode te avisar quando o '
+            'presente diário estiver pronto. Dá para mudar nas Configurações.',
+        DestinoNovidade.configuracoes,
+      ),
+      Novidade(
+        'Começo mais rápido',
+        'O jogo abre mais depressa e o tutorial do Capi agora tem só 2 '
+            'passos. Bom para chamar um amigo!',
+        DestinoNovidade.convites,
+      ),
+    ],
   };
 
   /// How many are shown at once.
