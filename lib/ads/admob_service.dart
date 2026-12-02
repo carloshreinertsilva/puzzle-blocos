@@ -14,6 +14,16 @@ AdService? createAdMobService() =>
     ? AdMobService()
     : null;
 
+/// Whether Google Ads may measure which campaigns bring players who play
+/// (Firebase's ad storage and ad user data; never ad personalization):
+/// only where Google's consent message says no consent is needed (outside
+/// the European Economic Area, the UK and Switzerland). Where it is needed
+/// (Portugal, for one) it stays denied, even after the player answered:
+/// "obtained" only means an answer was given, not which one. Android only:
+/// on the iPhone that would be tracking, which asks for Apple's permission.
+bool medirCampanhasPermitido(ConsentStatus status) =>
+    status == ConsentStatus.notRequired;
+
 /// Real ads through Google AdMob. First asks for consent where the law
 /// requires it (Google's consent message), then keeps one rewarded video and
 /// one interstitial loaded so they show without a wait.
@@ -67,6 +77,12 @@ class AdMobService implements AdService {
             .getPrivacyOptionsRequirementStatus() ==
         PrivacyOptionsRequirementStatus.required;
     _canRequestAds = await ConsentInformation.instance.canRequestAds();
+    await Analytics.medirCampanhas(
+      Platform.isAndroid &&
+          medirCampanhasPermitido(
+            await ConsentInformation.instance.getConsentStatus(),
+          ),
+    );
     if (!_canRequestAds) return;
     if (!_sdkStarted) {
       _sdkStarted = true;

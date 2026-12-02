@@ -25,28 +25,13 @@ class TutorialStep {
 }
 
 abstract final class Tutorial {
+  /// Two moves, straight to what the game is about: the first piece
+  /// already clears a line, the second clears two at once (one of a
+  /// level's star challenges). Until 1.18 there were three, the first just
+  /// dropping a piece anywhere.
   static const steps = [
     TutorialStep(
-      line:
-          'Oi! Eu sou o Capi. Me ajuda a construir? '
-          'Arraste a peça até o tabuleiro.',
-      board: [
-        '........',
-        '........',
-        '........',
-        '........',
-        '........',
-        '........',
-        '........',
-        '........',
-      ],
-      piece: 'o20',
-      target: (3, 3),
-    ),
-    TutorialStep(
-      line:
-          'Isso! Agora complete a fileira: '
-          'quando uma linha enche, ela some.',
+      line: 'Oi! Eu sou o Capi. Arraste a peça e complete a fileira!',
       board: [
         '........',
         '........',
@@ -62,7 +47,7 @@ abstract final class Tutorial {
       needLines: 1,
     ),
     TutorialStep(
-      line: 'Uau! Agora duas linhas de uma vez: vale muito mais pontos!',
+      line: 'Sumiu! Agora duas de uma vez: vale muito mais!',
       board: [
         '........',
         '........',
@@ -82,5 +67,5 @@ abstract final class Tutorial {
   static String get retry =>
       tr('Quase! Encaixe a peça onde a mãozinha mostra.');
   static String get done =>
-      tr('Você pegou o jeito! Vem comigo que eu te mostro o que tem por aqui.');
+      tr('Você pegou o jeito! Vem que eu te mostro o resto.');
 }

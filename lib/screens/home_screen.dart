@@ -9,6 +9,7 @@ import '../core/duelos.dart';
 import '../core/fila_abertura.dart';
 import '../core/menu_estado.dart';
 import '../core/hats.dart';
+import '../core/lembretes.dart';
 import '../core/novidades.dart';
 import '../core/ofertas.dart';
 import '../core/passe.dart';
@@ -59,6 +60,7 @@ import 'loja_sheet.dart';
 import 'novidades_dialog.dart';
 import 'passe_sheet.dart';
 import 'ranking_screen.dart';
+import 'lembretes_dialog.dart';
 import 'presente_dialog.dart';
 import 'obra_screen.dart';
 import 'settings_sheet.dart';
@@ -119,17 +121,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _telaTimer;
 
   /// Adds up the time with the game on the screen (this menu stays alive
-  /// under the matches) and, with the player here on the menu and nothing
-  /// over it, maybe asks for a rating in the store.
+  /// under the matches). The rating is asked only after a good moment (back
+  /// from a match won, see [_open]), never just for the time.
   Future<void> _contarTela() async {
     final viva =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (!viva) return;
-    final store = widget.services.store;
-    await store.addTempoDeTela(Avaliacao.passo);
-    if (!mounted || _filaRodando) return;
-    if (ModalRoute.of(context)?.isCurrent != true) return;
-    await Avaliacao.talvezPedirNoMenu(store);
+    await widget.services.store.addTempoDeTela(Avaliacao.passo);
   }
 
   /// Whether the windows of the opening are still on their way.
@@ -939,10 +937,14 @@ class _HomeScreenState extends State<HomeScreen> {
       // Back on the menu, one thing at most: the store's rating window,
       // or else Capi's invite card (after a good match), or else his tip
       // of the day.
-      final pediu = await Avaliacao.talvezPedirNoMenu(store);
+      final bom = CartaoConvite.momentoBom(antes, store);
+      // Capi's question about the daily gift's reminder comes first, once.
+      if (await _talvezLembretes(venceu: store.levelsWon > antes.vencidas)) {
+        return;
+      }
+      final pediu = await Avaliacao.talvezPedirNoMenu(store, momentoBom: bom);
       if (!mounted) return;
-      if (!pediu &&
-          !await _talvezCartaoConvite(CartaoConvite.momentoBom(antes, store))) {
+      if (!pediu && !await _talvezCartaoConvite(bom)) {
         if (mounted) _talvezDica();
       }
     }
@@ -1535,6 +1537,35 @@ class _HomeScreenState extends State<HomeScreen> {
     await _openWardrobe();
   }
 
+  /// Capi asking whether he may remind the player of the daily gift
+  /// (core/lembretes.dart), back on a quiet menu after a level won. True
+  /// when he asked.
+  Future<bool> _talvezLembretes({required bool venceu}) async {
+    final store = widget.services.store;
+    // Browser tests have no notifications.
+    if (kTestBridge) return false;
+    if (!PerguntaLembretes.deve(
+      store,
+      venceu: venceu,
+      suportado: Avisos.lembretesSuportados,
+    )) {
+      return false;
+    }
+    bool livre() =>
+        mounted &&
+        !_filaRodando &&
+        !_falando &&
+        _sugestao == null &&
+        _dica == null &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (!livre()) return false;
+    // Let the menu come back first.
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted || !livre()) return false;
+    await perguntarLembretes(context, store, origem: 'vitoria');
+    return true;
+  }
+
   /// Capi asking the player to bring friends (core/cartao_convite.dart),
   /// back on a quiet menu after a match won or a new record. True when the
   /// card was shown.
@@ -1568,13 +1599,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final convidar = await mostrarCartaoConvite(context, store, arte);
     if (convidar) {
       Analytics.event('convite_cartao_convidar', {'arte': arte.name});
-      final copiou = await compartilharConvite(
+      final r = await compartilharConvite(
         widget.services,
         dados: {'origem': 'cartao'},
       );
       // The code on the server, in case the menu's sync didn't get to it.
       unawaited(_sincronizarConvites());
-      if (copiou && mounted) {
+      if (mounted) {
+        mostrarRecompensaConvite(context, r.estrelas);
+        setState(() {});
+      }
+      if (r.copiou && mounted) {
         mostrarPremio(
           context,
           tr('Convite copiado! Cole no WhatsApp.'),

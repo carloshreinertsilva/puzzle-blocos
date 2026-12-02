@@ -58,7 +58,7 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `screen_open` | abriu vila, torre, obras, guarda-roupa ou missões | tela |
 | `abertura` | o jogo apareceu na tela, depois da tela de abertura | ms (desde o início do app), primeira (1 se nunca jogou) |
 | `tutorial_begin` | começou o tutorial com o Capi (primeira abertura) | — |
-| `tutorial_passo` | acertou um passo do tutorial | passo (1, 2, …) |
+| `tutorial_passo` | acertou um passo do tutorial | passo (1, 2; até a 1.18 eram 3 passos) |
 | `tutorial_fim` | terminou todos os passos do tutorial | segundos |
 | `tutorial_pulado` | tocou em "Pular" no tutorial | passo em que estava |
 | `primeira_peca` | pôs a primeira peça no tabuleiro, na vida do jogador | modo, segundos desde a primeira abertura |
@@ -67,7 +67,7 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida; vale também quando o guia é pulado) | item |
 | `guia_menu_pulado` | tocou em "Pular" no guia | passo em que estava (1 a 3) |
 | `guia_menu_fim` | terminou o guia (último passo, ou tocou no botão de jogar iluminado) | — |
-| `lembretes_pergunta` | respondeu à pergunta dos lembretes (depois do primeiro presente) | aceitou (1/0) |
+| `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`) |
 | `lembretes` | ligou ou desligou os lembretes | ligado (1/0), permissão do celular (1/0) |
 | `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
 | `dica_capi` | o Capi deu a dica do dia no menu (uma por dia, sobre algo liberado e nunca usado) | tema |
@@ -75,6 +75,7 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `convite_cartao` | o Capi mostrou o cartão chamando amigos, na volta ao menu depois de uma vitória ou de um recorde (fase 5 em diante, no máximo a cada 3 dias) | arte (`premios`, `presente`, `vila`) |
 | `convite_cartao_convidar` | tocou em "Convidar" no cartão (abre o compartilhamento, que conta também `convite_compartilhado` com origem `cartao`) | arte |
 | `convite_cartao_recusa` | fechou o cartão sem convidar ("Agora não" ou tocando fora); depois de 3, o cartão não volta | arte |
+| `convite_recompensa` | ganhou as estrelas do dia por compartilhar o convite (uma vez por dia) | estrelas |
 | `menu_abertura` | o menu abriu janelas sozinho (no máximo 2 por abertura) | dialogos (quantas abriram) |
 | `ranking_nome_pergunta` | o menu pediu o nome do ranking (obrigatório, enquanto o jogador não tem um) | |
 | `ranking_nome` | o jogador salvou o nome do ranking | origem (`menu`, `ranking`) |
@@ -84,7 +85,8 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 `python tool/estatisticas.py` mostra os últimos 7 dias (ou `28`, ou duas
 datas `2026-11-25 2026-11-26`; `--eventos` lista todos os eventos): resumo,
 primeiro minuto do jogador novo, origem (anúncio ou não), dia a dia, versões
-e retenção D1. Lê o Google Analytics pela API com a conta de serviço
+saída por fase (fases 1 a 15: quantos começaram, terminaram e venceram) e
+retenção D1. Lê o Google Analytics pela API com a conta de serviço
 `capiblocks-estatisticas@capiblocks.iam.gserviceaccount.com`, que só tem o
 papel **Leitor** na propriedade do Analytics (nenhum papel no projeto do
 Google Cloud). A chave fica fora do git, em `tool/.ga-estatisticas.json` (ou
@@ -104,6 +106,13 @@ Perguntas que esses dados respondem:
 - Quem perde perto da meta aceita mais o "Continuar"? (`ad_offer` e
   `level_end` por faixa de progresso)
 - Quanto rende cada tipo de anúncio e cada oferta? (`ad_revenue`)
+
+Os parâmetros que são dimensões no Analytics (`level`, `passo`, `attempt`,
+`success` e outras categorias: lista em `dimensoesDeTexto`,
+`lib/services/analytics.dart`) vão como texto desde a 1.19.0: o GA4 mostrava
+"(not set)" para dimensão personalizada enviada como número. As medidas
+(`progress`, `seconds`, `score`…) continuam números. Por isso a "Saída por
+fase" só tem dados das versões 1.19.0 em diante.
 
 `progresso` é a parte da meta já cumprida (média das metas da fase); no
 Infinito e no Blitz, é a parte do recorde. `tentativa` é 1 mais as derrotas

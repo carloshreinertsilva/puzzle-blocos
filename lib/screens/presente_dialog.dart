@@ -82,7 +82,10 @@ class _PresenteState extends State<_Presente> {
         ],
       ),
     );
-    Analytics.event('lembretes_pergunta', {'aceitou': sim == true ? 1 : 0});
+    Analytics.event('lembretes_pergunta', {
+      'aceitou': sim == true ? 1 : 0,
+      'origem': 'presente',
+    });
     if (sim == true) await Avisos.lembretes(store, true);
   }
 

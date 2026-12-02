@@ -239,18 +239,14 @@ const Map<String, String> enJogo = {
   'Aqui!': 'Here!',
 
   // Tutorial
-  'Oi! Eu sou o Capi. Me ajuda a construir? '
-          'Arraste a peça até o tabuleiro.':
-      "Hi! I'm Capi. Will you help me build? Drag the piece onto the board.",
-  'Isso! Agora complete a fileira: '
-          'quando uma linha enche, ela some.':
-      'Yes! Now fill the row: when a line is full, it disappears.',
-  'Uau! Agora duas linhas de uma vez: vale muito mais pontos!':
-      'Wow! Now two lines at once: worth way more points!',
+  'Oi! Eu sou o Capi. Arraste a peça e complete a fileira!':
+      "Hi! I'm Capi. Drag the piece and fill the row!",
+  'Sumiu! Agora duas de uma vez: vale muito mais!':
+      'Gone! Now two at once: worth way more!',
   'Quase! Encaixe a peça onde a mãozinha mostra.':
       'Almost! Drop the piece where the little hand points.',
-  'Você pegou o jeito! Vem comigo que eu te mostro o que tem por aqui.':
-      "You've got the hang of it! Come with me and I'll show you around.",
+  'Você pegou o jeito! Vem que eu te mostro o resto.':
+      "You've got the hang of it! Come, I'll show you around.",
 
   // Novidades do menu (falas do Capi)
   'Novo modo Blitz! Você tem 60 segundos para fazer o máximo de pontos e combos.': 'New Blitz mode! You have 60 seconds to rack up as many points and combos as you can.',
@@ -542,18 +538,14 @@ const Map<String, String> esJogo = {
   'Aqui!': '¡Aquí!',
 
   // Tutorial
-  'Oi! Eu sou o Capi. Me ajuda a construir? '
-          'Arraste a peça até o tabuleiro.':
-      '¡Hola! Soy Capi. ¿Me ayudas a construir? '
-      'Arrastra la pieza al tablero.',
-  'Isso! Agora complete a fileira: '
-          'quando uma linha enche, ela some.':
-      '¡Eso! Ahora completa la fila: cuando una línea se llena, desaparece.',
-  'Uau! Agora duas linhas de uma vez: vale muito mais pontos!':
-      '¡Guau! Ahora dos líneas a la vez: ¡vale muchos más puntos!',
+  'Oi! Eu sou o Capi. Arraste a peça e complete a fileira!':
+      '¡Hola! Soy Capi. ¡Arrastra la pieza y completa la fila!',
+  'Sumiu! Agora duas de uma vez: vale muito mais!':
+      '¡Desapareció! Ahora dos a la vez: ¡vale mucho más!',
   'Quase! Encaixe a peça onde a mãozinha mostra.':
       '¡Casi! Coloca la pieza donde señala la manito.',
-  'Você pegou o jeito! Vem comigo que eu te mostro o que tem por aqui.': '¡Ya le agarraste la mano! Ven conmigo que te muestro lo que hay por aquí.',
+  'Você pegou o jeito! Vem que eu te mostro o resto.':
+      '¡Ya le agarraste la mano! Ven, que te muestro el resto.',
 
   // Novidades do menu (falas do Capi)
   'Novo modo Blitz! Você tem 60 segundos para fazer o máximo de pontos e combos.': '¡Nuevo modo Blitz! Tienes 60 segundos para hacer todos los puntos y combos que puedas.',

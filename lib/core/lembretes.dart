@@ -250,3 +250,24 @@ Lembrete _generico(int dias, int i) {
   };
   return Lembrete(dias, 'generico', titulo, texto);
 }
+
+/// When Capi asks about the reminders outside the daily gift: back on the
+/// menu after a level won, from level [faseMinima] on (the first real win
+/// past the tutorial's level). The daily gift only asks from the second
+/// day, and few players got there, so almost nobody heard the question.
+/// Once in a player's life, whichever asks first; a "no" is final here.
+abstract final class PerguntaLembretes {
+  /// Levels won before Capi asks.
+  static const faseMinima = 2;
+
+  static bool deve(
+    ProgressStore store, {
+    required bool venceu,
+    required bool suportado,
+  }) =>
+      suportado &&
+      venceu &&
+      store.levelsWon >= faseMinima &&
+      !store.remindersAsked &&
+      !store.remindersOn;
+}

@@ -653,10 +653,12 @@ class GameController extends ChangeNotifier {
       notifyListeners();
       if (won && mode == GameMode.levels && !isReplay) {
         // A level won: maybe the store's rating window, once the card is up.
+        // Only after a great one: all 3 star challenges in this match.
         final fase = level.number;
+        final estrelas = Missions.count(starBits);
         _avaliacaoTimer = Timer(
           const Duration(milliseconds: 1600),
-          () => Avaliacao.talvezPedir(store, fase),
+          () => Avaliacao.talvezPedir(store, fase, estrelas: estrelas),
         );
       }
     });

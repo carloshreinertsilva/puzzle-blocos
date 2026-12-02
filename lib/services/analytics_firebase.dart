@@ -22,13 +22,30 @@ Future<AnalyticsBackend?> createFirebaseBackend() async {
   }
 }
 
-class _FirebaseBackend implements AnalyticsBackend {
+class _FirebaseBackend implements AnalyticsBackend, MedicaoDeCampanhas {
   _FirebaseBackend(this._analytics);
   final FirebaseAnalytics _analytics;
 
   @override
   void log(String name, Map<String, Object> params) {
-    _analytics.logEvent(name: name, parameters: params).ignore();
+    _analytics.logEvent(name: name, parameters: paraFirebase(params)).ignore();
+  }
+
+  /// Ad storage and ad user data only to measure which campaigns bring
+  /// players who play (Google Ads conversions); ad personalization stays
+  /// denied always.
+  @override
+  Future<void> setMedirCampanhas(bool on) async {
+    try {
+      await _analytics.setConsent(
+        adStorageConsentGranted: on,
+        adUserDataConsentGranted: on,
+        adPersonalizationSignalsConsentGranted: false,
+        analyticsStorageConsentGranted: true,
+      );
+    } catch (_) {
+      // Never stops the game.
+    }
   }
 
   @override

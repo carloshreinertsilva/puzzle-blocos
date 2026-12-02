@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_blocos/game/game_controller.dart';
 import 'package:puzzle_blocos/game/onboarding.dart';
 import 'package:puzzle_blocos/game/tutorial.dart';
+import 'package:puzzle_blocos/l10n/en.dart';
+import 'package:puzzle_blocos/l10n/es.dart';
 import 'package:puzzle_blocos/services/feedback.dart';
 import 'package:puzzle_blocos/services/progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,24 +64,22 @@ void main() {
     );
     addTearDown(c.dispose);
 
-    // Step 1: any placement counts.
-    expect(c.hint, (1, 3, 3));
+    // Two steps only: the first piece already clears a line.
+    expect(Tutorial.steps, hasLength(2));
+    expect(c.hint, (1, 7, 3));
+
+    // Step 1 needs a line: dropping the piece elsewhere repeats the step.
     c.place(1, 0, 0);
     expect(c.playing, isFalse);
     await tester.pump(const Duration(seconds: 2));
-    expect(c.tutorialStep, 1);
-
-    // Step 2 needs a line: dropping the piece elsewhere repeats the step.
-    c.place(1, 0, 0);
-    await tester.pump(const Duration(seconds: 2));
-    expect(c.tutorialStep, 1);
+    expect(c.tutorialStep, 0);
     expect(c.capiLine, Tutorial.retry);
     final (_, r, col) = c.hint!;
     c.place(1, r, col);
     await tester.pump(const Duration(seconds: 2));
-    expect(c.tutorialStep, 2);
+    expect(c.tutorialStep, 1);
 
-    // Step 3: two lines at once, then the tutorial is over.
+    // Step 2: two lines at once, then the tutorial is over.
     final (_, r2, col2) = c.hint!;
     c.place(1, r2, col2);
     await tester.pump(const Duration(seconds: 2));
@@ -133,5 +133,12 @@ void main() {
     expect(c.hint, isNotNull);
     expect(c.hintOffer, isFalse);
     c.dispose(); // stops the idle clock before the test ends
+  });
+
+  test('every tutorial line has English and Spanish', () {
+    for (final step in Tutorial.steps) {
+      expect(en, contains(step.line));
+      expect(es, contains(step.line));
+    }
   });
 }

@@ -2,10 +2,51 @@ import 'analytics_stub.dart'
     if (dart.library.io) 'analytics_firebase.dart'
     as impl;
 
+/// The parameters that are dimensions in Google Analytics (Admin →
+/// Custom definitions), plus other categories with numeric values. GA4
+/// shows a custom dimension as "(not set)" when the event sent it as a
+/// number, so these go as text. Measures (`progress`, `seconds`, `score`…)
+/// stay numbers, or their sums and averages would be lost.
+const dimensoesDeTexto = {
+  'level',
+  'passo',
+  'attempt',
+  'success',
+  'revived',
+  'rewarded',
+  'aceitou',
+  'primeira',
+  'ligado',
+  'permissao',
+  'fase',
+  'obra',
+  'dia',
+};
+
+/// The event's parameters as Firebase gets them: the dimensions as text
+/// (a yes/no as "1"/"0", like the numbers the game already sends), any
+/// other yes/no as 1/0 (Firebase takes only text and numbers).
+Map<String, Object> paraFirebase(Map<String, Object> params) => {
+  for (final MapEntry(:key, :value) in params.entries)
+    key: switch (value) {
+      bool b when dimensoesDeTexto.contains(key) => b ? '1' : '0',
+      bool b => b ? 1 : 0,
+      num n when dimensoesDeTexto.contains(key) => '$n',
+      _ => value,
+    },
+};
+
 /// Where usage statistics go.
 abstract interface class AnalyticsBackend {
   void log(String name, Map<String, Object> params);
   Future<void> setEnabled(bool on);
+}
+
+/// A backend that can tell Google Ads which campaigns bring players who
+/// really play (consent for ad storage and ad user data), never for ad
+/// personalization.
+abstract interface class MedicaoDeCampanhas {
+  Future<void> setMedirCampanhas(bool on);
 }
 
 /// Usage statistics: which modes people play, where they give up, how often
@@ -32,6 +73,7 @@ abstract final class Analytics {
     if (backend != null) {
       await backend.setEnabled(enabled);
       use(backend);
+      await _aplicarCampanhas();
     }
     final fila = _espera ?? const [];
     _espera = null;
@@ -45,6 +87,27 @@ abstract final class Analytics {
   static void reiniciarEspera() => _espera = [];
 
   static void use(AnalyticsBackend? backend) => _backend = backend;
+
+  /// Whether campaign measurement is allowed: decided by the ads' consent
+  /// (Google's consent message, `admob_service.dart`), which may answer
+  /// before or after Firebase starts. Denied until it answers.
+  static bool _campanhas = false;
+  static bool get medindoCampanhas => _campanhas;
+
+  /// Allows (or denies again) measuring which campaigns bring players: only
+  /// where the law does not ask for consent (see `admob_service.dart`).
+  /// Ad personalization stays off whatever this says, and with statistics
+  /// turned off nothing is collected at all.
+  static Future<void> medirCampanhas(bool permitido) async {
+    _campanhas = permitido;
+    await _aplicarCampanhas();
+  }
+
+  static Future<void> _aplicarCampanhas() async {
+    if (_backend case final MedicaoDeCampanhas b) {
+      await b.setMedirCampanhas(_campanhas);
+    }
+  }
 
   /// Whether statistics go anywhere (the settings only offer the switch
   /// then).

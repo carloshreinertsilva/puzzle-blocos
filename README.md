@@ -15,7 +15,7 @@ Tabuleiro 8x8, três peças por rodada, linhas e colunas completas somem. Modos:
 
 Começo do jogo (`lib/game/onboarding.dart`, `lib/game/tutorial.dart`): quem
 abre pela primeira vez cai direto no tabuleiro, e o **Capi** (capivara
-construtora, mascote; desenho provisório em `lib/ui/capi.dart`) ensina em 3
+construtora, mascote; desenho provisório em `lib/ui/capi.dart`) ensina em 2
 passos com balão de fala e uma mãozinha.
 
 Arte do Capi e do ícone em `art/` (arquivos-mestre `.vectorcraft`, feitos no

@@ -101,4 +101,28 @@ void main() {
     expect((presente.fonte as Amizade).amigos, 0);
     expect(presente.comoGanhar, isNotEmpty);
   });
+
+  test('sharing the invite pays a few stars, once a day', () async {
+    final store = await _store();
+    final hoje = DateTime(2026, 12, 2, 10);
+    final antes = store.stars;
+    expect(Convites.estrelasPorConvite, 5);
+    expect(Convites.recompensaHoje(store, hoje), isTrue);
+    expect(await Convites.recompensarCompartilhamento(store, hoje), 5);
+    expect(store.stars, antes + 5);
+    // Sharing again the same day: nothing more.
+    expect(Convites.recompensaHoje(store, hoje), isFalse);
+    expect(
+      await Convites.recompensarCompartilhamento(
+        store,
+        hoje.add(const Duration(hours: 8)),
+      ),
+      0,
+    );
+    expect(store.stars, antes + 5);
+    // The next day, again.
+    final amanha = hoje.add(const Duration(days: 1));
+    expect(Convites.recompensaHoje(store, amanha), isTrue);
+    expect(await Convites.recompensarCompartilhamento(store, amanha), 5);
+  });
 }

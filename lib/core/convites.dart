@@ -32,6 +32,28 @@ abstract final class Convites {
   static const presenteEstrelas = 50;
   static const itemPresente = 'laco_amizade';
 
+  /// Stars for whoever shares the invite, once a day: about what a level
+  /// pays, less than a tool. Shared, not only friends who came: most never
+  /// install, and the card should still be worth a tap.
+  static const estrelasPorConvite = 5;
+  static const _fonteConvite = 'convite';
+
+  /// Whether sharing today still pays [estrelasPorConvite].
+  static bool recompensaHoje(ProgressStore store, DateTime agora) =>
+      store.starsFrom(_fonteConvite, agora) < estrelasPorConvite;
+
+  /// The invite was shared: today's stars, once a day. Returns the stars
+  /// given (0 when today's were given already).
+  static Future<int> recompensarCompartilhamento(
+    ProgressStore store,
+    DateTime agora,
+  ) => store.addStarsCapped(
+    _fonteConvite,
+    estrelasPorConvite,
+    estrelasPorConvite,
+    agora,
+  );
+
   /// A friend counts once they reach this level.
   static const faseQueConta = 5;
 

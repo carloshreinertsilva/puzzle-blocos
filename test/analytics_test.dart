@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:puzzle_blocos/ads/admob_service.dart';
 import 'package:puzzle_blocos/game/game_controller.dart';
 import 'package:puzzle_blocos/services/analytics.dart';
 import 'package:puzzle_blocos/services/feedback.dart';
@@ -15,6 +17,13 @@ class _Recorder implements AnalyticsBackend {
 
   @override
   Future<void> setEnabled(bool on) async => enabled = on;
+}
+
+class _ComCampanhas extends _Recorder implements MedicaoDeCampanhas {
+  final campanhas = <bool>[];
+
+  @override
+  Future<void> setMedirCampanhas(bool on) async => campanhas.add(on);
 }
 
 void main() {
@@ -92,4 +101,68 @@ void main() {
     expect(pulou.$2, {'passo': 0});
     game.dispose();
   });
+
+  test('Firebase gets the dimensions as text and the measures as numbers', () {
+    final enviado = paraFirebase({
+      'mode': 'levels',
+      'level': 4,
+      'success': 1,
+      'attempt': 2,
+      'passo': 3,
+      'aceitou': true,
+      'progress': 75,
+      'seconds': 42,
+      'score': 1200,
+      'valor': 0.5,
+      'novo': false,
+    });
+    expect(enviado, {
+      'mode': 'levels',
+      'level': '4',
+      'success': '1',
+      'attempt': '2',
+      'passo': '3',
+      'aceitou': '1',
+      'progress': 75,
+      'seconds': 42,
+      'score': 1200,
+      'valor': 0.5,
+      'novo': 0,
+    });
+  });
+
+  test('every dimension registered in Google Analytics goes as text', () {
+    for (final chave in ['level', 'passo', 'attempt', 'success']) {
+      expect(dimensoesDeTexto, contains(chave));
+    }
+    for (final medida in ['progress', 'seconds']) {
+      expect(dimensoesDeTexto, isNot(contains(medida)));
+    }
+  });
+
+  test('campaigns are measured only where no consent is needed', () {
+    expect(medirCampanhasPermitido(ConsentStatus.notRequired), isTrue);
+    expect(medirCampanhasPermitido(ConsentStatus.required), isFalse);
+    expect(medirCampanhasPermitido(ConsentStatus.unknown), isFalse);
+    // "Obtained" is an answer, not necessarily a yes.
+    expect(medirCampanhasPermitido(ConsentStatus.obtained), isFalse);
+  });
+
+  test(
+    'the consent answer reaches Firebase before or after it starts',
+    () async {
+      Analytics.use(null);
+      Analytics.reiniciarEspera();
+      await Analytics.medirCampanhas(false);
+      // The ads' consent answers first: it waits for Firebase.
+      await Analytics.medirCampanhas(true);
+      final novo = _ComCampanhas();
+      await Analytics.start(enabled: true, criar: () async => novo);
+      expect(novo.campanhas, [true]);
+      // A later answer (the player in Europe changed it) goes at once.
+      await Analytics.medirCampanhas(false);
+      expect(novo.campanhas, [true, false]);
+      expect(Analytics.medindoCampanhas, isFalse);
+    },
+  );
 }

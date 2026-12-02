@@ -11,6 +11,15 @@ test.describe('Convidar amigos', () => {
     await expect(page.getByText('3 amigos: Faixa de Embaixador')).toBeAttached();
     await expect(page.getByText('5 amigos: Coroa de Amizade')).toBeAttached();
     await expect(page.getByRole('button', { name: 'Compartilhar convite' })).toBeVisible();
+    // Sharing pays a few stars, once a day (on the web the invite is copied).
+    await expect(page.getByText('Convide e ganhe 5 ★ (uma vez por dia)')).toBeVisible();
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Compartilhar convite' }).click();
+    await waitForState(page, (s) => s.stars === 15, '+5 estrelas por convidar');
+    await expect(page.getByText('Estrelas do convite de hoje já ganhas. Amanhã tem mais!')).toBeVisible();
+    await page.getByRole('button', { name: 'Compartilhar convite' }).click();
+    await page.waitForTimeout(500);
+    expect((await state(page)).stars).toBe(15);
 
     // One's own code doesn't count.
     const meu = ((await page.getByText(/^Seu código: /).first().textContent()) ?? '').replace('Seu código: ', '');
@@ -29,7 +38,7 @@ test.describe('Convidar amigos', () => {
     // A friend's code: the gift, once.
     await digitar('abc234');
     await page.getByRole('button', { name: 'Usar código do convite' }).click();
-    await waitForState(page, (s) => s.stars === 60, '+50 estrelas do convite');
+    await waitForState(page, (s) => s.stars === 65, '+50 estrelas do convite');
     expect((await state(page)).unlockedHats).toContain('laco_amizade');
     await expect(page.getByText('Ganhou um convite? Digite o código:')).toHaveCount(0);
 
