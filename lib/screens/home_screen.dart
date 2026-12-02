@@ -9,6 +9,7 @@ import '../core/duelos.dart';
 import '../core/fila_abertura.dart';
 import '../core/menu_estado.dart';
 import '../core/hats.dart';
+import '../core/lembretes.dart';
 import '../core/novidades.dart';
 import '../core/ofertas.dart';
 import '../core/passe.dart';
@@ -59,6 +60,7 @@ import 'loja_sheet.dart';
 import 'novidades_dialog.dart';
 import 'passe_sheet.dart';
 import 'ranking_screen.dart';
+import 'lembretes_dialog.dart';
 import 'presente_dialog.dart';
 import 'obra_screen.dart';
 import 'settings_sheet.dart';
@@ -936,6 +938,10 @@ class _HomeScreenState extends State<HomeScreen> {
       // or else Capi's invite card (after a good match), or else his tip
       // of the day.
       final bom = CartaoConvite.momentoBom(antes, store);
+      // Capi's question about the daily gift's reminder comes first, once.
+      if (await _talvezLembretes(venceu: store.levelsWon > antes.vencidas)) {
+        return;
+      }
       final pediu = await Avaliacao.talvezPedirNoMenu(store, momentoBom: bom);
       if (!mounted) return;
       if (!pediu && !await _talvezCartaoConvite(bom)) {
@@ -1529,6 +1535,35 @@ class _HomeScreenState extends State<HomeScreen> {
     _sugestaoTimer?.cancel();
     setState(() => _sugestao = null);
     await _openWardrobe();
+  }
+
+  /// Capi asking whether he may remind the player of the daily gift
+  /// (core/lembretes.dart), back on a quiet menu after a level won. True
+  /// when he asked.
+  Future<bool> _talvezLembretes({required bool venceu}) async {
+    final store = widget.services.store;
+    // Browser tests have no notifications.
+    if (kTestBridge) return false;
+    if (!PerguntaLembretes.deve(
+      store,
+      venceu: venceu,
+      suportado: Avisos.lembretesSuportados,
+    )) {
+      return false;
+    }
+    bool livre() =>
+        mounted &&
+        !_filaRodando &&
+        !_falando &&
+        _sugestao == null &&
+        _dica == null &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (!livre()) return false;
+    // Let the menu come back first.
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted || !livre()) return false;
+    await perguntarLembretes(context, store, origem: 'vitoria');
+    return true;
   }
 
   /// Capi asking the player to bring friends (core/cartao_convite.dart),

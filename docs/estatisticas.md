@@ -67,7 +67,7 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida; vale também quando o guia é pulado) | item |
 | `guia_menu_pulado` | tocou em "Pular" no guia | passo em que estava (1 a 3) |
 | `guia_menu_fim` | terminou o guia (último passo, ou tocou no botão de jogar iluminado) | — |
-| `lembretes_pergunta` | respondeu à pergunta dos lembretes (depois do primeiro presente) | aceitou (1/0) |
+| `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`) |
 | `lembretes` | ligou ou desligou os lembretes | ligado (1/0), permissão do celular (1/0) |
 | `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
 | `dica_capi` | o Capi deu a dica do dia no menu (uma por dia, sobre algo liberado e nunca usado) | tema |
