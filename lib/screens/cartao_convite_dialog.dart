@@ -97,6 +97,14 @@ class CartaoConviteDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: bodyText(15, color: Palette.text),
                 ),
+                if (Convites.recompensaHoje(store, DateTime.now())) ...[
+                  const SizedBox(height: 12),
+                  _SeloRecompensa(
+                    tr('Convide e ganhe {n} ★', {
+                      'n': Convites.estrelasPorConvite,
+                    }),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 ChunkyButton(
                   big: true,
@@ -118,6 +126,23 @@ class CartaoConviteDialog extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What sharing pays today, in gold above the button.
+class _SeloRecompensa extends StatelessWidget {
+  const _SeloRecompensa(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    decoration: BoxDecoration(
+      color: const Color(0x33FFC94D),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Palette.accent),
+    ),
+    child: Text(texto, style: displayText(17, color: Palette.accent)),
+  );
 }
 
 /// The frame every picture shares: rounded, with its own background.

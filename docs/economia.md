@@ -14,6 +14,7 @@ Valores combinados com o dono em 02/11/2026, para a versão 1.3.0.
   com o Passe premium da temporada; as 3 extras não contam pontos do passe
   nem enchem o Cofrinho).
 - Blitz e Torre dão até 6★ por dia cada.
+- Compartilhar o convite dá 5★, uma vez por dia (`Convites.estrelasPorConvite`).
 - As missões dão 1 ou 2★ cada, e o baú diário 5★ mais 1 item.
 - Com vídeo: "dobrar" as estrelas da fase (**até 10 por dia**,
   `dobrar_por_dia` em `docs/ajustes-remotos.md`) e o baú bônus (+5★,

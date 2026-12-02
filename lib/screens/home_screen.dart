@@ -1599,13 +1599,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final convidar = await mostrarCartaoConvite(context, store, arte);
     if (convidar) {
       Analytics.event('convite_cartao_convidar', {'arte': arte.name});
-      final copiou = await compartilharConvite(
+      final r = await compartilharConvite(
         widget.services,
         dados: {'origem': 'cartao'},
       );
       // The code on the server, in case the menu's sync didn't get to it.
       unawaited(_sincronizarConvites());
-      if (copiou && mounted) {
+      if (mounted) {
+        mostrarRecompensaConvite(context, r.estrelas);
+        setState(() {});
+      }
+      if (r.copiou && mounted) {
         mostrarPremio(
           context,
           tr('Convite copiado! Cole no WhatsApp.'),

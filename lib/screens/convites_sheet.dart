@@ -34,31 +34,62 @@ Future<void> showConvites(BuildContext context, AppServices services) {
 }
 
 /// Sends this player's invite: the phone's share sheet (WhatsApp & co.),
-/// or the clipboard where there is none. True when it was copied instead,
-/// so the caller can say so. [dados] go with the statistics event.
-Future<bool> compartilharConvite(
+/// or the clipboard where there is none. [copiou] when it was copied
+/// instead, so the caller can say so; [estrelas], today's reward for
+/// sharing (0 when it was given already, or the share sheet was closed
+/// without sending). [dados] go with the statistics event.
+Future<({bool copiou, int estrelas})> compartilharConvite(
   AppServices services, {
   Map<String, Object> dados = const {},
 }) async {
-  final codigo = await Convites.meuCodigo(services.store);
+  final store = services.store;
+  final codigo = await Convites.meuCodigo(store);
   services.feedback.click();
   Analytics.event('convite_compartilhado', dados);
+  Future<int> premio() async {
+    final n = await Convites.recompensarCompartilhamento(store, DateTime.now());
+    if (n > 0) Analytics.event('convite_recompensa', {'estrelas': n});
+    return n;
+  }
+
   if (!kIsWeb) {
     try {
-      await SharePlus.instance.share(
+      final r = await SharePlus.instance.share(
         ShareParams(
           text: Convites.mensagem(codigo),
           subject: tr('Vem jogar CapiBlocks comigo!'),
         ),
       );
-      return false;
+      // Closed without sending: no stars. (Some phones can't tell, and
+      // say "unavailable": those count.)
+      final enviou = r.status != ShareResultStatus.dismissed;
+      return (copiou: false, estrelas: enviou ? await premio() : 0);
     } catch (_) {
       // No share sheet: copy it instead.
     }
   }
   await Clipboard.setData(ClipboardData(text: Convites.mensagem(codigo)));
-  return true;
+  return (copiou: true, estrelas: await premio());
 }
+
+/// "+5 ★ pelo convite!" over everything, when sharing paid today.
+void mostrarRecompensaConvite(BuildContext context, int estrelas) {
+  if (estrelas <= 0 || !context.mounted) return;
+  mostrarPremio(
+    context,
+    tr('+{n} ★ pelo convite!', {'n': estrelas}),
+    icon: Icons.star_rounded,
+  );
+}
+
+/// The line that says what sharing pays today ("Convide e ganhe 5 ★"), or
+/// that today's stars were given.
+String textoRecompensaConvite(ProgressStore store) =>
+    Convites.recompensaHoje(store, DateTime.now())
+    ? tr('Convide e ganhe {n} ★ (uma vez por dia)', {
+        'n': Convites.estrelasPorConvite,
+      })
+    : tr('Estrelas do convite de hoje já ganhas. Amanhã tem mais!');
 
 class _Convites extends StatefulWidget {
   const _Convites({required this.services});
@@ -102,13 +133,15 @@ class _ConvitesState extends State<_Convites> {
   }
 
   Future<void> _compartilhar() async {
-    final copiou = await compartilharConvite(widget.services);
-    if (copiou && mounted) {
-      setState(() {
+    final r = await compartilharConvite(widget.services);
+    if (!mounted) return;
+    mostrarRecompensaConvite(context, r.estrelas);
+    setState(() {
+      if (r.copiou) {
         _aviso = tr('Convite copiado! Cole no WhatsApp.');
         _avisoBom = true;
-      });
-    }
+      }
+    });
   }
 
   Future<void> _usar() async {
@@ -246,6 +279,11 @@ class _ConvitesState extends State<_Convites> {
                 label: tr('Convidar pelo WhatsApp'),
                 semanticLabel: tr('Compartilhar convite'),
                 onTap: _compartilhar,
+              ),
+              const SizedBox(height: 6),
+              _texto(
+                textoRecompensaConvite(_store),
+                bodyText(13, color: Palette.accent),
               ),
               if (_store.conviteUsado == null) ...[
                 const SizedBox(height: 18),

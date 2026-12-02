@@ -470,6 +470,10 @@ class ProgressStore {
   /// Adds up to [amount] stars from [source] (blitz, tower...), at most
   /// [cap] per day from that source, so a quick minigame can't be farmed
   /// for endless stars. Returns the stars actually added.
+  /// Stars [source] already gave on [day] (see [addStarsCapped]).
+  int starsFrom(String source, DateTime day) =>
+      _prefs.getInt('starsFrom_${source}_${dayKey(day)}') ?? 0;
+
   Future<int> addStarsCapped(
     String source,
     int amount,

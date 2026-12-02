@@ -90,6 +90,12 @@ const Map<String, String> enLoja = {
   "Convide 5 amigos para jogar": "Invite 5 friends to play",
   // Invite card on the menu (core/cartao_convite.dart).
   "Convide e ganhe prêmios": "Invite and win prizes",
+  'Convide e ganhe {n} ★': 'Invite and get {n} ★',
+  'Convide e ganhe {n} ★ (uma vez por dia)':
+      'Invite and get {n} ★ (once a day)',
+  'Estrelas do convite de hoje já ganhas. Amanhã tem mais!':
+      "Today's invite stars are yours. More tomorrow!",
+  '+{n} ★ pelo convite!': '+{n} ★ for the invite!',
   "Um presente para o seu amigo": "A gift for your friend",
   "Ajude a vila do Capi a crescer": "Help Capi's village grow",
   "Ganhe {primeiro} já com o primeiro amigo e a {ultimo} com {n}. Conta quem chegar à fase {fase}.": "Get {primeiro} with your first friend and the {ultimo} with {n}. Friends count once they reach level {fase}.",
@@ -602,6 +608,12 @@ const Map<String, String> esLoja = {
   "Convide 5 amigos para jogar": "Invita a 5 amigos a jugar",
   // Invite card on the menu (core/cartao_convite.dart).
   "Convide e ganhe prêmios": "Invita y gana premios",
+  'Convide e ganhe {n} ★': 'Invita y gana {n} ★',
+  'Convide e ganhe {n} ★ (uma vez por dia)':
+      'Invita y gana {n} ★ (una vez al día)',
+  'Estrelas do convite de hoje já ganhas. Amanhã tem mais!':
+      'Ya ganaste las estrellas de la invitación de hoy. ¡Mañana hay más!',
+  '+{n} ★ pelo convite!': '¡+{n} ★ por la invitación!',
   "Um presente para o seu amigo": "Un regalo para tu amigo",
   "Ajude a vila do Capi a crescer": "Ayuda a crecer la villa de Capi",
   "Ganhe {primeiro} já com o primeiro amigo e a {ultimo} com {n}. Conta quem chegar à fase {fase}.": "Gana {primeiro} con tu primer amigo y la {ultimo} con {n}. Cuenta quien llegue al nivel {fase}.",
