@@ -99,9 +99,10 @@ class Abertura extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: displayText(
                   52,
+                  // No blurred shadow: it held back the app's first picture
+                  // (by about 0.13 s on an emulator).
                   shadows: const [
                     Shadow(color: Color(0xFF2A1458), offset: Offset(0, 4)),
-                    Shadow(color: Color(0x88000000), blurRadius: 12),
                   ],
                 ),
               ),
