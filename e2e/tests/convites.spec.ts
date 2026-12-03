@@ -25,11 +25,15 @@ test.describe('Convidar amigos', () => {
     const meu = ((await page.getByText(/^Seu código: /).first().textContent()) ?? '').replace('Seu código: ', '');
     const digitar = async (texto: string) => {
       const campo = page.getByRole('textbox', { name: 'Código do convite' });
-      await campo.click();
-      await campo.press('Control+A');
-      await campo.press('Backspace');
-      await campo.pressSequentially(texto, { delay: 40 });
-      await expect(campo).toHaveValue(new RegExp(texto, 'i'));
+      // Now and then the field got no letters at all (it ended up empty), so
+      // try again, clearing it letter by letter, like the ranking name does.
+      await expect(async () => {
+        await campo.click();
+        await campo.press('End');
+        for (let i = 0; i < 8; i++) await campo.press('Backspace');
+        await campo.pressSequentially(texto, { delay: 40 });
+        await expect(campo).toHaveValue(new RegExp(`^${texto}$`, 'i'), { timeout: 1500 });
+      }).toPass({ timeout: 20_000 });
     };
     await digitar(meu);
     await page.getByRole('button', { name: 'Usar código do convite' }).click();
