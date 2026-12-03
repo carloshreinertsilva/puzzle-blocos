@@ -100,8 +100,13 @@ test('quem estava no meio das fases de introdução vai para o menu', async ({ p
   await openFresh(page, { seen_tutorial: true, level: 3 });
   await waitForState(page, (x) => x.screen === 'home', 'menu');
   await expect(page.getByText(/constrói a minha vila/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
+  const continuar = page.getByRole('button', { name: 'Continuar' });
+  await continuar.click();
+  // While the balloons swap, the old "Continuar" lingers next to the new
+  // one; on a slow machine the second tap found two buttons and failed.
+  await expect(page.getByText(/Um presente pra você: Óculos de Sol/)).toBeVisible();
+  await expect(continuar).toHaveCount(1);
+  await continuar.click();
   await expect(page.getByText('Vamos para a fase 3?')).toBeVisible();
   await page.getByRole('button', { name: 'Bora!' }).click();
   await expect(page.getByRole('button', { name: /^Jogar · Fase 3/ })).toBeVisible();
