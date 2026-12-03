@@ -64,7 +64,9 @@ jobs:
     # Fixo no 24.04: o ubuntu-latest virou 26.04, que o Playwright 1.56
     # ainda não suporta ("does not support chromium on ubuntu26.04").
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # A parte mais pesada já leva perto de 40 min (no PR #137 levou 39,6 min
+    # e foi cancelada no limite antigo, com todos os testes passando).
+    timeout-minutes: 50
     # Um quarto dos testes em cada máquina, um navegador por vez: com dois
     # navegadores desenhando sem GPU na mesma máquina de 2 núcleos, a
     # página travava de vez em quando e o teste estourava o tempo. São

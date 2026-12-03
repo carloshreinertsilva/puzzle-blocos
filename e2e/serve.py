@@ -31,6 +31,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-http.server.ThreadingHTTPServer(
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        # The browser closing a page mid-download is normal in the tests; on
+        # Windows it printed a long traceback (WinError 10053) each time.
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
+
+Server(
     ("127.0.0.1", port), functools.partial(Handler, directory=directory)
 ).serve_forever()
