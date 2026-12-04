@@ -34,6 +34,7 @@ const Map<String, String> enJogo = {
   'Lua': 'Moon',
   // Partida: prêmios, dicas e avisos
   '+{n} ★ pelo vídeo!': '+{n} ★ for the video!',
+  'Ficou sem espaço? Eu abro pra você!': "Out of room? I'll make some for you!",
   'Segunda chance liberada!': 'Second chance unlocked!',
   '+{n} segundos!': '+{n} seconds!',
   '+{n} segundos': '+{n} seconds',
@@ -329,6 +330,7 @@ const Map<String, String> esJogo = {
   'Lua': 'Luna',
   // Partida: prêmios, dicas e avisos
   '+{n} ★ pelo vídeo!': '¡+{n} ★ por el video!',
+  'Ficou sem espaço? Eu abro pra você!': '¿Sin espacio? ¡Yo te abro un hueco!',
   'Segunda chance liberada!': '¡Segunda oportunidad desbloqueada!',
   '+{n} segundos!': '¡+{n} segundos!',
   '+{n} segundos': '+{n} segundos',

@@ -32,14 +32,19 @@ mostra a jogada sozinho aos 10 s.
 Depois do tutorial vem o menu, com o guia do Capi na primeira vez
 (`lib/ui/destaque.dart`): ele ilumina a Vila, o Guarda-Roupa (com um
 presente, os Óculos de Sol, `lib/core/presente_inicial.dart`) e o botão de
-jogar. Infinito libera na fase 5, Obras na 6, o Desafio diário na 7, Blitz e
-Duelo na 8 e a Torre na 9; quando um modo libera, o Capi aponta o cartão dele.
+jogar. O Desafio diário e o Duelo liberam na fase 3, o Infinito na 5, as Obras
+na 6, o Blitz na 8 e a Torre na 9; quando um modo libera, o Capi aponta o
+cartão dele.
+
+As fases 1 a 3 não podem ser perdidas (`LevelGenerator.semDerrotaAte`): sem
+espaço, o Capi abre lugar de graça e a partida continua. As fases 1 e 2 pedem
+menos pontos. Depois da primeira vitória vem o primeiro presente do dia.
 
 O menu cresce com o jogador (`lib/game/onboarding.dart`): nada trancado ocupa
 espaço. Na fase 1 só aparecem Jogar, Vila, Guarda-Roupa, estrelas, Loja e
-Configurações; na 5 o Infinito (ao lado do Jogar, com o recorde) e o cartão
-Modos; na 7 o Desafio diário e a sequência; na 10 Missões, Passe do Capi e
-Ranking; na 12 o convite. Cada coisa nova vem com uma fala do Capi apontando
+Configurações; na 3 o Desafio diário, a sequência e o cartão Modos (com o
+Duelo); na 5 o Infinito (ao lado do Jogar, com o recorde), as Missões e o
+convite; na 10 o Passe do Capi e o Ranking. Cada coisa nova vem com uma fala do Capi apontando
 para ela. Quem já passou da fase ao atualizar o app vê tudo direto, sem falas,
 e o que o jogador já abriu continua no menu.
 

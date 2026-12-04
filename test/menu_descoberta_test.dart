@@ -239,13 +239,13 @@ void main() {
       );
       // Not before the Duel opens.
       expect(
-        MenuEstado.modosSubtitulo(modos(fase: 5), resultadosDuelo: 1),
-        isNot(startsWith('Duelo')),
+        MenuEstado.modosSubtitulo(modos(fase: 2), resultadosDuelo: 1),
+        'Duelo na fase 3',
       );
     });
 
     test('modo liberado e nunca aberto', () {
-      expect(MenuEstado.modosSubtitulo(modos(fase: 5)), 'Infinito liberado!');
+      expect(MenuEstado.modosSubtitulo(modos(fase: 3)), 'Duelo liberado!');
       expect(
         MenuEstado.modosSubtitulo(modos(fase: 8, abertos: {Atalho.infinito})),
         '3 modos novos',
@@ -261,11 +261,17 @@ void main() {
       );
       expect(
         MenuEstado.modosSubtitulo(
-          modos(fase: 6, abertos: {Atalho.infinito, Atalho.obras}),
+          modos(
+            fase: 6,
+            abertos: {Atalho.infinito, Atalho.obras, Atalho.duelo},
+          ),
         ),
-        '2 modos na fase 8',
+        'Blitz 60s na fase 8',
       );
-      expect(MenuEstado.modosSubtitulo(modos(fase: 4)), 'Infinito na fase 5');
+      expect(
+        MenuEstado.modosSubtitulo(modos(fase: 4, abertos: {Atalho.duelo})),
+        'Infinito na fase 5',
+      );
       expect(
         MenuEstado.modosSubtitulo(
           modos(abertos: todos, recordes: {Atalho.torre: '34'}),

@@ -165,6 +165,23 @@ class GameSession {
   List<ClearedCell> revive() {
     assert(status == SessionStatus.lost && !revived);
     revived = true;
+    return _abrirEspaco();
+  }
+
+  /// The first levels can't be lost: with no room left, Capi opens some, as
+  /// many times as it takes. Unlike [revive] it is free and costs no star.
+  bool get podeSocorrer =>
+      status == SessionStatus.lost &&
+      level.kind == LevelKind.level &&
+      level.number <= LevelGenerator.semDerrotaAte;
+
+  List<ClearedCell> socorrer() {
+    assert(podeSocorrer);
+    return _abrirEspaco();
+  }
+
+  /// Clears the three most crowded rows and deals a gentle tray.
+  List<ClearedCell> _abrirEspaco() {
     final masks = board.rowMasks;
     final rows = List.generate(Board.size, (r) => r)
       ..sort((a, b) => _bits(masks[b]).compareTo(_bits(masks[a])));

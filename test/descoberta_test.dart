@@ -24,13 +24,13 @@ void main() {
     expect(Descoberta.liberadosAoVencer(Onboarding.obrasAt - 1), [
       Atalho.obras,
     ]);
+    // The Daily challenge and the Duel open together, early.
     expect(Descoberta.liberadosAoVencer(Onboarding.dailyAt - 1), [
       Atalho.desafioDiario,
+      Atalho.duelo,
     ]);
-    // Blitz and Duelo open together.
     expect(Descoberta.liberadosAoVencer(Onboarding.blitzAt - 1), [
       Atalho.blitz,
-      Atalho.duelo,
     ]);
     expect(Descoberta.liberadosAoVencer(Onboarding.towerAt - 1), [
       Atalho.torre,
@@ -38,7 +38,7 @@ void main() {
   });
 
   test('nas outras fases nada é anunciado, e Passe e Loja nunca são modos', () {
-    for (final fase in [1, 2, 3, Onboarding.towerAt, 20, 90]) {
+    for (final fase in [1, 3, Onboarding.towerAt, 20, 90]) {
       expect(Descoberta.liberadosAoVencer(fase), isEmpty, reason: '$fase');
     }
     for (var fase = 0; fase < 100; fase++) {

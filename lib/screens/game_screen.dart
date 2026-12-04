@@ -42,6 +42,7 @@ import '../ui/regras_duelo.dart';
 import '../core/level.dart';
 import 'loja_sheet.dart';
 import 'passe_sheet.dart';
+import 'presente_dialog.dart';
 
 /// "Dobrar com vídeo" at most this many times a day, so watching every
 /// video doesn't double the whole star economy.
@@ -407,9 +408,28 @@ class _GameScreenState extends State<GameScreen> {
     espaco: espaco,
   );
 
+  /// The first daily gift ever comes right after the first level won: most
+  /// new players go from level to level and never saw it on the menu. It
+  /// shows what comes tomorrow, and Capi offers to remind them.
+  Future<void> _primeiroPresente() async {
+    final store = widget.services.store;
+    final hoje = DateTime.now();
+    final dia = ProgressStore.dayKey(hoje);
+    if (controller.mode != GameMode.levels ||
+        controller.session.status != SessionStatus.won ||
+        store.giftLastDay != 0 ||
+        store.giftShownDay == dia) {
+      return;
+    }
+    await store.setGiftShown(dia);
+    if (mounted) await showPresente(context, widget.services);
+  }
+
   Future<void> _next() => _guard(() async {
     _dobradoNaPartida = false;
     widget.services.feedback.click();
+    await _primeiroPresente();
+    if (!mounted) return;
     await widget.services.ads.betweenLevels(context, controller.level.number);
     controller.restart();
   });
@@ -746,6 +766,12 @@ class _GameScreenState extends State<GameScreen> {
     Navigator.of(context).pop();
   }
 
+  /// Back to the menu from a level won (with the first gift on the way).
+  Future<void> _sairDaVitoria() => _guard(() async {
+    await _primeiroPresente();
+    if (mounted) _exit();
+  });
+
   /// A shortcut on the end-of-level card: the Passe and the shop open over
   /// the card; a game mode goes back to the menu, which opens it.
   Future<void> _atalho(Atalho a) => _guard(() async {
@@ -1022,7 +1048,7 @@ class _GameScreenState extends State<GameScreen> {
                 onAtalho: _atalho,
                 onNext: _next,
                 onRetry: _retry,
-                onExit: _onboarding ? null : _exit,
+                onExit: _onboarding ? null : _sairDaVitoria,
               );
       }
     } else if (controller.showOutcome && s.status == SessionStatus.lost) {
@@ -1427,7 +1453,7 @@ class _Hud extends StatelessWidget {
             const SizedBox(height: 4),
             _PecasRestantes(faltam: s.piecesLeft ?? 0, comDica: true),
           ] else if (!level.isEndless && !controller.isBlitz) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 3),
             _Goals(
               session: s,
               stars: onDesafios == null

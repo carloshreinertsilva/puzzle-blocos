@@ -196,6 +196,14 @@ abstract final class Novidades {
         DestinoNovidade.convites,
       ),
     ],
+    13: [
+      Novidade(
+        'Mais diversão desde o começo',
+        'As primeiras fases ficaram mais curtas e o Capi abre espaço se você '
+            'travar. O Desafio diário e o Duelo já abrem na fase 3!',
+        DestinoNovidade.modos,
+      ),
+    ],
   };
 
   /// How many are shown at once.

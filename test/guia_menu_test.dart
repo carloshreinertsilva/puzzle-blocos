@@ -153,7 +153,7 @@ void main() {
       'seen_tutorial': true,
       'seen_menu': true,
       'seen_news_welcome': true,
-      'level': 4,
+      'level': 2,
     });
     await tester.pumpWidget(App(services: services));
     await _passa(tester);

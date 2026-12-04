@@ -25,11 +25,12 @@ test('fim de fase: o modo liberado aparece e leva direto a ele', async ({ page }
 });
 
 test('fim de fase: com dois modos liberados, os botões continuam na tela', async ({ page }, testInfo) => {
-  // Winning level 7 opens Blitz and Duelo (level 8): the tallest card.
-  await openApp(page, { level: 7 });
+  // Winning level 2 opens the Daily challenge and the Duelo (level 3): the
+  // tallest card.
+  await openApp(page, { level: 2 });
   await vencer(page);
   const vp = page.viewportSize()!;
-  for (const nome of ['Conhecer: Blitz 60s', 'Conhecer: Duelo', 'Próxima fase']) {
+  for (const nome of ['Conhecer: Desafio diário', 'Conhecer: Duelo', 'Próxima fase']) {
     const b = page.getByRole('button', { name: nome });
     await expect(b).toBeVisible();
     expect(inside((await b.boundingBox())!, vp.width, vp.height), `"${nome}" dentro da tela`).toBe(true);
@@ -41,7 +42,7 @@ test('fim de fase: com dois modos liberados, os botões continuam na tela', asyn
   await expect(page.getByRole('heading', { name: 'Passe do Capi' })).toBeVisible();
   await page.getByRole('button', { name: 'Fechar' }).click();
   await page.getByRole('button', { name: 'Próxima fase' }).click();
-  await waitForState(page, (s) => s.screen === 'game' && s.level === 8 && s.showOutcome !== true, 'fase 8');
+  await waitForState(page, (s) => s.screen === 'game' && s.level === 3 && s.showOutcome !== true, 'fase 3');
 });
 
 test('fim de fase: numa fase sem modo novo, só o Passe aparece', async ({ page }) => {

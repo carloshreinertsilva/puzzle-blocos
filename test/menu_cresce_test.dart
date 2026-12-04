@@ -86,10 +86,22 @@ void main() {
 
   testWidgets('fase 5: o Infinito aparece ao lado do Jogar e o Capi aponta '
       'para ele', (tester) async {
-    final services = await _servicos(5, {'bestScore': 12480});
+    final services = await _servicos(5, {
+      'bestScore': 12480,
+      'seen_news_daily': true,
+      'seen_news_duel': true,
+      'seen_${MenuNews.missoes.key}': true,
+      'seen_${MenuNews.convite.key}': true,
+    });
     await tester.pumpWidget(App(services: services));
     await _passa(tester);
-    _soAparecem(const ['Infinito', 'Modos']);
+    _soAparecem(const [
+      'Infinito',
+      'Modos',
+      'Desafio diário',
+      'Missões Diárias',
+      'Convidar amigos',
+    ]);
     expect(find.textContaining('Liberei o modo Infinito'), findsOneWidget);
     expect(find.text('Recorde 12.480'), findsOneWidget);
     // The spotlight is on the Infinito button, by "Jogar".
@@ -104,7 +116,19 @@ void main() {
     expect(services.store.hasSeen(MenuNews.endless.key), isTrue);
   });
 
-  testWidgets('fase 10: Missões, Passe e Ranking, uma fala por vez', (
+  testWidgets('fase 3: o Desafio diário e o Duelo (em Modos), uma fala por '
+      'vez', (tester) async {
+    final services = await _servicos(3);
+    await tester.pumpWidget(App(services: services));
+    await _passa(tester);
+    _soAparecem(const ['Modos', 'Desafio diário']);
+    expect(find.textContaining('o Desafio diário!'), findsOneWidget);
+    await tester.tap(find.text('Bora!'));
+    await _passa(tester);
+    expect(find.textContaining('Novo modo Duelo'), findsOneWidget);
+  });
+
+  testWidgets('fase 10: Passe e Ranking, depois das Missões e do convite', (
     tester,
   ) async {
     final services = await _servicos(10, {
@@ -120,6 +144,7 @@ void main() {
       'Missões Diárias',
       'Passe do Capi',
       'Ranking',
+      'Convidar amigos',
     ]);
     expect(find.byType(Destaque), findsOneWidget);
     expect(find.textContaining('Chegaram as Missões Diárias'), findsOneWidget);
@@ -127,6 +152,9 @@ void main() {
     await _passa(tester);
     expect(find.textContaining('no Passe do Capi'), findsOneWidget);
     expect(find.textContaining('Chegaram as Missões'), findsNothing);
+    await tester.tap(find.text('Bora!'));
+    await _passa(tester);
+    expect(find.textContaining('Chame os amigos'), findsOneWidget);
     await tester.tap(find.text('Bora!'));
     await _passa(tester);
     expect(find.byType(Destaque), findsNothing);
@@ -171,7 +199,7 @@ void main() {
   });
 
   testWidgets('o que o jogador já abriu continua no menu', (tester) async {
-    final services = await _servicos(3, {
+    final services = await _servicos(2, {
       'seen_opened_passe': true,
       'seen_opened_missions': true,
     });
@@ -182,9 +210,9 @@ void main() {
 
   group('regras', () {
     test('limiares em ordem, depois dos primeiros modos', () {
-      expect(Onboarding.modosAt, Onboarding.endlessAt);
-      expect(Onboarding.missoesAt, greaterThan(Onboarding.towerAt));
-      expect(Onboarding.conviteAt, greaterThan(Onboarding.passeAt));
+      expect(Onboarding.modosAt, Onboarding.duelAt);
+      expect(Onboarding.missoesAt, greaterThan(Onboarding.dailyAt));
+      expect(Onboarding.conviteAt, lessThan(Onboarding.passeAt));
     });
 
     test('um jogador novo ouve cada coisa ao chegar nela', () async {
@@ -195,12 +223,9 @@ void main() {
       for (final n in Onboarding.pendingNews(s)) {
         if (n.fase == 0) await s.markSeen(n.key);
       }
-      expect(Onboarding.pendingNews(s), [
-        MenuNews.missoes,
-        MenuNews.passeRanking,
-      ]);
-      await s.setLevel(Onboarding.conviteAt);
-      expect(Onboarding.pendingNews(s).last, MenuNews.convite);
+      expect(Onboarding.pendingNews(s), [MenuNews.missoes, MenuNews.convite]);
+      await s.setLevel(Onboarding.passeAt);
+      expect(Onboarding.pendingNews(s), contains(MenuNews.passeRanking));
     });
 
     test('a dica do dia não aponta o que ainda não está no menu', () async {
@@ -214,7 +239,7 @@ void main() {
           reason: t.name,
         );
       }
-      await s.setLevel(Onboarding.missoesAt);
+      await s.setLevel(Onboarding.rankingAt);
       expect(
         DicaDoDia.liberado(s, TemaDica.ranking, agora, lojaExiste: true),
         isTrue,
@@ -223,7 +248,7 @@ void main() {
 
     test('novidades que levam a algo escondido ficam de fora', () {
       final todas = Novidades.pendentes(-1);
-      expect(todas.first.destino, DestinoNovidade.convites);
+      expect(todas.map((n) => n.destino), contains(DestinoNovidade.convites));
       final semConvite = Novidades.pendentes(
         -1,
         visivel: (d) => d != DestinoNovidade.convites,

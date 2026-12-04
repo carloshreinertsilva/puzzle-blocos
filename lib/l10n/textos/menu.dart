@@ -419,6 +419,10 @@ const Map<String, String> enMenu = {
   'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
       'After a win, Capi asks if he can let you know when the daily gift '
       'is ready. You can change it in Settings.',
+  'Mais diversão desde o começo': 'More fun from the start',
+  'As primeiras fases ficaram mais curtas e o Capi abre espaço se você travar. O Desafio diário e o Duelo já abrem na fase 3!':
+      'The first levels are shorter and Capi makes room if you get stuck. '
+      'The Daily Challenge and the Duel now open at level 3!',
   'Começo mais rápido': 'A quicker start',
   'O jogo abre mais depressa e o tutorial do Capi agora tem só 2 passos. Bom para chamar um amigo!':
       "The game opens faster and Capi's tutorial now has just 2 steps. "
@@ -867,6 +871,10 @@ const Map<String, String> esMenu = {
   'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
       'Después de una victoria, Capi pregunta si puede avisarte cuando el '
       'regalo diario esté listo. Puedes cambiarlo en Ajustes.',
+  'Mais diversão desde o começo': 'Más diversión desde el inicio',
+  'As primeiras fases ficaram mais curtas e o Capi abre espaço se você travar. O Desafio diário e o Duelo já abrem na fase 3!':
+      'Los primeros niveles son más cortos y Capi abre espacio si te quedas '
+      'sin lugar. ¡El Desafío diario y el Duelo ya se abren en el nivel 3!',
   'Começo mais rápido': 'Un comienzo más rápido',
   'O jogo abre mais depressa e o tutorial do Capi agora tem só 2 passos. Bom para chamar um amigo!':
       'El juego abre más rápido y el tutorial de Capi ahora tiene solo 2 '
