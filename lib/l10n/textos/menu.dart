@@ -419,6 +419,23 @@ const Map<String, String> enMenu = {
   'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
       'After a win, Capi asks if he can let you know when the daily gift '
       'is ready. You can change it in Settings.',
+  "Natal do Capi 🎄": "Capi's Christmas 🎄",
+  "Hoje tem um presente de Natal a mais. Vem abrir!":
+      "There is an extra Christmas gift today. Come open it!",
+  "Volte hoje e ganhe {premios}.": "Come back today and get {premios}.",
+  "Fim de semana: estrelas em dobro!": "Weekend: double stars!",
+  "O Capi sentiu sua falta! Hoje tem mais: {premios}.":
+      "Capi missed you! More for you today: {premios}.",
+  "Fim de semana em dobro: as fases e o Desafio diário dão o dobro de estrelas!":
+      "Double weekend: levels and the Daily Challenge give twice the stars!",
+  "Natal do Capi": "Capi's Christmas",
+  "Abra mais {n} presente até 25/12 e ganhe a pelagem Neve. Faltar um dia não zera nada.": "Open {n} more gift by December 25 and get the Snow fur. Missing a day resets nothing.",
+  "Abra mais {n} presentes até 25/12 e ganhe a pelagem Neve. Faltar um dia não zera nada.": "Open {n} more gifts by December 25 and get the Snow fur. Missing a day resets nothing.",
+  "Um presente a mais por dia, até 25/12. Faltar um dia não zera nada.":
+      "One extra gift a day, until December 25. Missing a day resets nothing.",
+  "De 14 a 25 de dezembro, um presente a mais por dia. Abra 5 e ganhe a pelagem Neve: faltar um dia não zera nada!": "From December 14 to 25, one extra gift a day. Open 5 and get the Snow fur: missing a day resets nothing!",
+  "Fim de semana em dobro": "Double weekend",
+  "Aos sábados e domingos, as fases e o Desafio diário dão o dobro de estrelas.": "On Saturdays and Sundays, levels and the Daily Challenge give twice the stars.",
   'Mais diversão desde o começo': 'More fun from the start',
   'As primeiras fases ficaram mais curtas e o Capi abre espaço se você travar. O Desafio diário e o Duelo já abrem na fase 3!':
       'The first levels are shorter and Capi makes room if you get stuck. '
@@ -871,6 +888,22 @@ const Map<String, String> esMenu = {
   'Depois de uma vitória, o Capi pergunta se pode te avisar quando o presente diário estiver pronto. Dá para mudar nas Configurações.':
       'Después de una victoria, Capi pregunta si puede avisarte cuando el '
       'regalo diario esté listo. Puedes cambiarlo en Ajustes.',
+  "Natal do Capi 🎄": "Navidad del Capi 🎄",
+  "Hoje tem um presente de Natal a mais. Vem abrir!":
+      "Hoy hay un regalo de Navidad más. ¡Ven a abrirlo!",
+  "Volte hoje e ganhe {premios}.": "Vuelve hoy y gana {premios}.",
+  "Fim de semana: estrelas em dobro!": "Fin de semana: ¡estrellas dobles!",
+  "O Capi sentiu sua falta! Hoje tem mais: {premios}.":
+      "¡El Capi te extrañó! Hoy hay más: {premios}.",
+  "Fim de semana em dobro: as fases e o Desafio diário dão o dobro de estrelas!": "Fin de semana doble: ¡los niveles y el Desafío diario dan el doble de estrellas!",
+  "Natal do Capi": "Navidad del Capi",
+  "Abra mais {n} presente até 25/12 e ganhe a pelagem Neve. Faltar um dia não zera nada.": "Abre {n} regalo más hasta el 25/12 y gana el pelaje Nieve. Faltar un día no reinicia nada.",
+  "Abra mais {n} presentes até 25/12 e ganhe a pelagem Neve. Faltar um dia não zera nada.": "Abre {n} regalos más hasta el 25/12 y gana el pelaje Nieve. Faltar un día no reinicia nada.",
+  "Um presente a mais por dia, até 25/12. Faltar um dia não zera nada.":
+      "Un regalo más por día, hasta el 25/12. Faltar un día no reinicia nada.",
+  "De 14 a 25 de dezembro, um presente a mais por dia. Abra 5 e ganhe a pelagem Neve: faltar um dia não zera nada!": "Del 14 al 25 de diciembre, un regalo más por día. Abre 5 y gana el pelaje Nieve: ¡faltar un día no reinicia nada!",
+  "Fim de semana em dobro": "Fin de semana doble",
+  "Aos sábados e domingos, as fases e o Desafio diário dão o dobro de estrelas.": "Los sábados y domingos, los niveles y el Desafío diario dan el doble de estrellas.",
   'Mais diversão desde o começo': 'Más diversión desde el inicio',
   'As primeiras fases ficaram mais curtas e o Capi abre espaço se você travar. O Desafio diário e o Duelo já abrem na fase 3!':
       'Los primeros niveles son más cortos y Capi abre espacio si te quedas '

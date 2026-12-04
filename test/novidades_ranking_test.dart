@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
+        DestinoNovidade.missoes,
         DestinoNovidade.modos,
-        DestinoNovidade.convites,
-        DestinoNovidade.configuracoes,
+        DestinoNovidade.modos,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,9 +46,9 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
+        'Natal do Capi',
+        'Fim de semana em dobro',
         'Mais diversão desde o começo',
-        'Convide e ganhe estrelas',
-        'O Capi avisa do presente',
       ]);
     });
 
@@ -57,18 +57,16 @@ void main() {
       expect(
         Novidades.pendentes(
           10,
-          visivel: (d) => d != DestinoNovidade.convites,
+          visivel: (d) =>
+              d != DestinoNovidade.convites && d != DestinoNovidade.modos,
         ).map((n) => n.titulo),
-        [
-          'Mais diversão desde o começo',
-          'O Capi avisa do presente',
-          'Menu mais limpo',
-        ],
+        ['Natal do Capi', 'O Capi avisa do presente', 'Menu mais limpo'],
       );
     });
 
-    test('quem viu a edição 12 recebe só a da edição 13', () {
-      expect(Novidades.pendentes(12).map((n) => n.destino), [
+    test('quem viu a edição 13 recebe só as da edição 14', () {
+      expect(Novidades.pendentes(13).map((n) => n.destino), [
+        DestinoNovidade.missoes,
         DestinoNovidade.modos,
       ]);
     });
@@ -100,9 +98,9 @@ void main() {
         'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
+        'Natal do Capi',
+        'Fim de semana em dobro',
         'Mais diversão desde o começo',
-        'Convide e ganhe estrelas',
-        'O Capi avisa do presente',
       ]);
     });
 

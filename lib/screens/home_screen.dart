@@ -13,7 +13,7 @@ import '../core/lembretes.dart';
 import '../core/novidades.dart';
 import '../core/ofertas.dart';
 import '../core/passe.dart';
-import '../core/presente_diario.dart';
+import '../core/presentes.dart';
 import '../core/presente_inicial.dart';
 import '../core/wardrobe.dart';
 import '../core/daily_missions.dart';
@@ -127,7 +127,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final viva =
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     if (!viva) return;
-    await widget.services.store.addTempoDeTela(Avaliacao.passo);
+    final store = widget.services.store;
+    await store.addTempoDeTela(Avaliacao.passo);
+    // Also when the game was left open and the player came back to it.
+    await PresenteDeVolta.registrarVisita(store, DateTime.now());
   }
 
   /// Whether the windows of the opening are still on their way.
@@ -140,6 +143,10 @@ class _HomeScreenState extends State<HomeScreen> {
   /// what can't wait (the ranking's name, an update) opens, and no tip.
   Future<void> _abrirFila({int limite = FilaAbertura.limitePadrao}) async {
     _filaRodando = true;
+    await PresenteDeVolta.registrarVisita(
+      widget.services.store,
+      DateTime.now(),
+    );
     final fila = FilaAbertura(limite: limite);
     Future<void> passo(
       DialogoAbertura d,
@@ -677,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
         !mounted ||
         _news.isNotEmpty ||
         !store.hasSeen('menu') ||
-        !PresenteDiario.disponivel(store, agora) ||
+        !Presentes.disponivel(store, agora) ||
         store.giftShownDay == hoje) {
       return false;
     }
@@ -803,7 +810,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _waiting(ProgressStore store, DateTime today) =>
       DailyMissionsManager.unclaimedCount(store, today) +
       PasseDoCapi.prontas(store, today) +
-      (PresenteDiario.disponivel(store, today) ? 1 : 0);
+      (Presentes.disponivel(store, today) ? 1 : 0);
 
   void _dismissCapi() {
     widget.services.feedback.click();

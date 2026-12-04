@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'ads/ad_service.dart';
 import 'ads/admob.dart';
 import 'game/game_controller.dart';
+import 'core/eventos.dart';
 import 'core/convites.dart';
 import 'core/wardrobe.dart';
 import 'l10n/idioma.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
   if (ConvitesServidor.ativo) RankingServidor.atual = RankingFirebase();
+  if (kTestBridge) Eventos.ligados = false;
   if (kTestBridge) RankingServidor.atual = TestBridge.instance.ranking;
   // Duels also on the web: a friend often answers in the browser.
   if (ConvitesServidor.ativo || FirebaseConfig.web != null) {

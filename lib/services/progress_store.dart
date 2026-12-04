@@ -274,6 +274,30 @@ class ProgressStore {
     await _prefs.setInt('giftIndex', index);
   }
 
+  // --- Christmas gifts (see core/natal.dart) ---
+
+  int natalAbertos(int ano) => _prefs.getInt('natal_$ano') ?? 0;
+
+  /// The day the last one was opened.
+  int get natalDia => _prefs.getInt('natalDia') ?? 0;
+
+  Future<void> setNatal(DateTime dia, int abertos) async {
+    await _prefs.setInt('natalDia', dayKey(dia));
+    await _prefs.setInt('natal_${dia.year}', abertos);
+  }
+
+  // --- The gift for coming back (see core/presentes.dart) ---
+
+  int get ultimaVisita => _prefs.getInt('ultimaVisita') ?? 0;
+  Future<void> setUltimaVisita(int dia) => _prefs.setInt('ultimaVisita', dia);
+
+  bool get voltaPendente => _prefs.getBool('voltaPendente') ?? false;
+  Future<void> setVoltaPendente(bool v) => _prefs.setBool('voltaPendente', v);
+
+  /// The day it was last taken.
+  int get voltaDia => _prefs.getInt('voltaDia') ?? 0;
+  Future<void> setVoltaDia(int dia) => _prefs.setInt('voltaDia', dia);
+
   // --- Passe do Capi (see core/passe.dart) ---
 
   int passPoints(int temporada) => _prefs.getInt('passPoints_$temporada') ?? 0;

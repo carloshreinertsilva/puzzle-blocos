@@ -35,11 +35,7 @@ abstract final class PresenteDiario {
     final d = dia(store, agora);
     await store.setGift(ProgressStore.dayKey(agora), d);
     final r = premios[d];
-    if (r.ferramenta case final f?) {
-      await store.addTool(f, r.quantidade);
-    } else {
-      await store.addStars(r.quantidade);
-    }
+    await r.dar(store);
     return r;
   }
 }

@@ -1,7 +1,9 @@
 import '../l10n/idioma.dart';
 import '../services/progress_store.dart';
+import 'natal.dart';
 import 'passe.dart';
 import 'presente_diario.dart';
+import 'presentes.dart';
 import 'village.dart';
 
 /// The days of absence that get a reminder, at [lembretesHora] local time:
@@ -27,6 +29,7 @@ class EstadoLembretes {
     this.passeFaltam,
     this.passePremio = '',
     this.vilaItem,
+    this.volta,
   });
 
   factory EstadoLembretes.doStore(ProgressStore store, DateTime agora) {
@@ -50,6 +53,9 @@ class EstadoLembretes {
       vilaItem: sugestao != null && store.stars >= sugestao.cost
           ? sugestao.nameInline
           : null,
+      volta: (dias) =>
+          dias >= PresenteDeVolta.diasFora &&
+          PresenteDeVolta.liberado(store, quandoLembrete(agora, dias)),
     );
   }
 
@@ -74,6 +80,10 @@ class EstadoLembretes {
   /// A village item the player's stars already pay for (its name inside a
   /// sentence), or null.
   final String? vilaItem;
+
+  /// Whether coming back only after that many days earns the gift for who
+  /// was away ([PresenteDeVolta]).
+  final bool Function(int dias)? volta;
 }
 
 /// One reminder: how many days after [EstadoLembretes.agora] it rings, its
@@ -133,6 +143,32 @@ List<(String, Lembrete? Function())> _candidatos(
       : 0;
   final premio = PresenteDiario.premios[proximoDia].texto;
   return [
+    (
+      'natal',
+      () => !NatalDoCapi.ativo(quando)
+          ? null
+          : Lembrete(
+              dias,
+              'natal',
+              tr('Natal do Capi 🎄'),
+              tr('Hoje tem um presente de Natal a mais. Vem abrir!'),
+            ),
+    ),
+    (
+      'volta',
+      () => e.volta?.call(dias) != true
+          ? null
+          : Lembrete(
+              dias,
+              'volta',
+              tr('O Capi sentiu sua falta 🐹'),
+              tr('Volte hoje e ganhe {premios}.', {
+                'premios': PresenteDeVolta.premios
+                    .map((r) => r.texto)
+                    .join(' + '),
+              }),
+            ),
+    ),
     (
       'presente',
       () {
