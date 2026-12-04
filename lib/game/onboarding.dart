@@ -10,27 +10,30 @@ import '../services/progress_store.dart';
 abstract final class Onboarding {
   static const endlessAt = 5;
   static const obrasAt = 6;
-  static const dailyAt = 7;
+  static const dailyAt = 3;
   static const blitzAt = 8;
-  static const duelAt = 8;
+  static const duelAt = 3;
   static const towerAt = 9;
 
   // The menu grows with the player (home screen): each thing shows once it
   // is useful, never as a locked card. From level 1: Jogar, Vila,
   // Guarda-Roupa, the stars, Loja and Configurações.
 
-  /// Modos: as soon as its first mode opens (the Infinito).
-  static const modosAt = endlessAt;
+  /// Modos: as soon as its first mode opens (the Duelo).
+  static const modosAt = duelAt;
 
-  /// Missões Diárias, Passe do Capi and Ranking: once the levels have a
-  /// rhythm and the player keeps coming back.
-  static const missoesAt = 10;
+  /// Missões Diárias: a reason to come back tomorrow, so early (few new
+  /// players got to level 10, where it used to open).
+  static const missoesAt = 5;
+
+  /// Passe do Capi and Ranking: once the levels have a rhythm and the
+  /// player keeps coming back.
   static const passeAt = 10;
   static const rankingAt = 10;
 
   /// The invite: whoever plays this far likes the game enough to bring a
   /// friend.
-  static const conviteAt = 12;
+  static const conviteAt = 5;
 
   static bool modosNoMenu(ProgressStore s) => s.level >= modosAt;
 

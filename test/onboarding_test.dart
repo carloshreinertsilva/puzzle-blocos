@@ -18,18 +18,14 @@ void main() {
     await s.markSeen('tutorial');
     expect(Onboarding.tutorialDone(s), isTrue);
     expect(Onboarding.guiaPendente(s), isTrue);
-    // Capi's guide tells about the village: no lines left before level 5.
+    // Capi's guide tells about the village: no lines left before level 3.
     expect(Onboarding.pendingNews(s), isEmpty);
     expect(Onboarding.endlessUnlocked(s), isFalse);
 
     await s.setLevel(Onboarding.dailyAt);
-    expect(Onboarding.pendingNews(s), [
-      MenuNews.endless,
-      MenuNews.obras,
-      MenuNews.daily,
-    ]);
-    await s.markSeen(MenuNews.endless.key);
-    expect(Onboarding.pendingNews(s).first, MenuNews.obras);
+    expect(Onboarding.pendingNews(s), [MenuNews.daily, MenuNews.duel]);
+    await s.markSeen(MenuNews.daily.key);
+    expect(Onboarding.pendingNews(s).first, MenuNews.duel);
 
     await s.markSeen(Onboarding.guiaVisto);
     expect(Onboarding.guiaPendente(s), isFalse);

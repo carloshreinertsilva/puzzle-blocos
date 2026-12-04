@@ -308,6 +308,9 @@ class GameController extends ChangeNotifier {
 
   String _pick(List<String> lines) => lines[_rng.nextInt(lines.length)];
 
+  /// Below this level the Daily challenge deals gentler pieces.
+  static const _diarioSuaveAte = 10;
+
   void _start() {
     final config = switch (mode) {
       GameMode.endless || GameMode.tutorial => LevelConfig.endless(),
@@ -329,6 +332,9 @@ class GameController extends ChangeNotifier {
       rng: config.seed != null ? Random(config.seed!) : null,
       failStreak: mode == GameMode.levels
           ? store.failStreakFor(config.number)
+          // The Daily challenge opens early: gentler pieces for who is new.
+          : mode == GameMode.daily && store.level < _diarioSuaveAte
+          ? 3
           : 0,
     );
     bestScore = mode == GameMode.blitz ? store.blitzBestScore : store.bestScore;
@@ -339,6 +345,7 @@ class GameController extends ChangeNotifier {
     blitzExtraUsed = false;
     _blitzStarsGiven = 0;
     _blitzTimer?.cancel();
+    _socorroTimer?.cancel();
     if (mode == GameMode.blitz) {
       _startBlitzTimer();
     }
@@ -547,7 +554,32 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Timer? _socorroTimer;
+
+  /// On the first levels Capi makes room instead of letting the player lose
+  /// ([GameSession.podeSocorrer]), after a moment to see what happened.
+  bool _talvezSocorrer() {
+    if (!session.podeSocorrer) return false;
+    final presa = session;
+    _react(CapiReaction.worried, tr('Ficou sem espaço? Eu abro pra você!'));
+    Analytics.event('socorro', {'level': level.number});
+    _socorroTimer?.cancel();
+    _socorroTimer = Timer(const Duration(milliseconds: 900), () {
+      if (_disposed || !identical(presa, session) || !session.podeSocorrer) {
+        return;
+      }
+      final cleared = session.socorrer();
+      feedback.revive();
+      noteActivity();
+      onRevived?.call(cleared);
+      if (session.status != SessionStatus.playing) _finish();
+      notifyListeners();
+    });
+    return true;
+  }
+
   void _finish() {
+    if (_talvezSocorrer()) return;
     final won = session.status == SessionStatus.won;
     Analytics.event('level_end', {
       'mode': mode.name,
@@ -558,7 +590,7 @@ class GameController extends ChangeNotifier {
       'progress': progressPercent,
       'moves': session.moves,
       'seconds': DateTime.now().difference(_startedAt).inSeconds,
-      'attempt': session.failStreak + 1,
+      'attempt': mode == GameMode.levels ? session.failStreak + 1 : 1,
     });
     if (!_counted) {
       _counted = true;
@@ -943,6 +975,7 @@ class GameController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _socorroTimer?.cancel();
     _outcomeTimer?.cancel();
     _avaliacaoTimer?.cancel();
     _tutorialTimer?.cancel();

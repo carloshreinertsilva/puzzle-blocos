@@ -133,6 +133,18 @@ class LevelGenerator {
   /// on a relief level ("sawtooth"). The relief is what keeps players going.
   static const _cycle = [0.0, 0.06, 0.12, 0.18, 0.28, -0.05];
 
+  /// The first levels are short, and can't be lost ([GameSession.socorrer]):
+  /// half the new players lost level 1 when it asked for the full goal.
+  static const semDerrotaAte = 3;
+
+  /// How much of the usual goal the first levels ask for.
+  static double _comeco(int n) => switch (n) {
+    1 => 0.4,
+    2 => 0.6,
+    4 || 5 => 0.75,
+    _ => 1.0,
+  };
+
   static LevelConfig build(int n) {
     assert(n >= 1);
     final step = (n - 1) % _cycle.length;
@@ -199,7 +211,8 @@ class LevelGenerator {
             ? 1.1
             : isRelief
             ? 0.8
-            : 1.0);
+            : 1.0) *
+        (kind == LevelKind.level ? _comeco(n) : 1.0);
     final cells = <int, Cell>{};
 
     // Most boards start with a drawing (not rock boards, which bring their
