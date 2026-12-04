@@ -1,4 +1,4 @@
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 /** What the game reports through `window.__bb.state()` (test builds only). */
 export type Piece = { id: string; rows: number; cols: number; cells: [number, number][] };
@@ -278,4 +278,19 @@ export async function toparDesafio(page: Page) {
   await expect(topar).toBeVisible({ timeout: 15_000 });
   await topar.click();
   await waitForState(page, (s) => s.paused === false, 'desafio aceito');
+}
+
+/** Escreve num campo de texto, no lugar do que houver nele. Às vezes o campo
+ * fica sem as letras, então confere e tenta de novo. Apaga só as letras que
+ * existem: no CI cada tecla pode levar mais de um segundo, e apagar às cegas
+ * gastava o tempo todo antes de terminar a primeira tentativa. */
+export async function digitar(campo: Locator, texto: string) {
+  await expect(async () => {
+    await campo.click();
+    const antes = await campo.inputValue();
+    if (antes) await campo.press('End');
+    for (let i = 0; i < antes.length; i++) await campo.press('Backspace');
+    await campo.pressSequentially(texto, { delay: 30 });
+    await expect(campo).toHaveValue(new RegExp(`^${texto}$`, 'i'), { timeout: 3000 });
+  }).toPass({ timeout: 60_000 });
 }
