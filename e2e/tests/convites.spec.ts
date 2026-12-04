@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openApp, state, waitForState } from './helpers';
+import { digitar, openApp, state, waitForState } from './helpers';
 
 test.describe('Convidar amigos', () => {
   test('a janela mostra os prêmios, o código e aceita o convite de um amigo', async ({ page }) => {
@@ -23,24 +23,13 @@ test.describe('Convidar amigos', () => {
 
     // One's own code doesn't count.
     const meu = ((await page.getByText(/^Seu código: /).first().textContent()) ?? '').replace('Seu código: ', '');
-    const digitar = async (texto: string) => {
-      const campo = page.getByRole('textbox', { name: 'Código do convite' });
-      // Now and then the field got no letters at all (it ended up empty), so
-      // try again, clearing it letter by letter, like the ranking name does.
-      await expect(async () => {
-        await campo.click();
-        await campo.press('End');
-        for (let i = 0; i < 8; i++) await campo.press('Backspace');
-        await campo.pressSequentially(texto, { delay: 40 });
-        await expect(campo).toHaveValue(new RegExp(`^${texto}$`, 'i'), { timeout: 1500 });
-      }).toPass({ timeout: 20_000 });
-    };
-    await digitar(meu);
+    const campo = page.getByRole('textbox', { name: 'Código do convite' });
+    await digitar(campo, meu);
     await page.getByRole('button', { name: 'Usar código do convite' }).click();
     await expect(page.getByText('Esse é o seu código: mande para um amigo!').first()).toBeVisible();
 
     // A friend's code: the gift, once.
-    await digitar('abc234');
+    await digitar(campo, 'abc234');
     await page.getByRole('button', { name: 'Usar código do convite' }).click();
     await waitForState(page, (s) => s.stars === 65, '+50 estrelas do convite');
     expect((await state(page)).unlockedHats).toContain('laco_amizade');

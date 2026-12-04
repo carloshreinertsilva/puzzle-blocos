@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { VETERAN, openApp, openFresh, snap, state } from './helpers';
+import { VETERAN, digitar, openApp, openFresh, snap, state } from './helpers';
 
 // Nos testes o ranking fica na memória, com três rivais em cada placar
 // (lib/testing/test_bridge.dart); nos celulares ele fica no Firebase.
@@ -19,17 +19,7 @@ const linha = (page: Page, texto: string) =>
   page.getByRole('group', { name: texto, exact: true }).or(page.getByText(texto, { exact: true })).first();
 
 async function digitarNome(page: Page, nome: string) {
-  const campo = page.getByRole('textbox', { name: 'Nome no ranking' });
-  // Apaga letra por letra (o nome tem no máximo 16) e confere o que ficou:
-  // selecionar tudo com o teclado falhava de vez em quando, e o nome novo
-  // ia para o fim do antigo.
-  await expect(async () => {
-    await campo.click();
-    await campo.press('End');
-    for (let i = 0; i < 18; i++) await campo.press('Backspace');
-    await campo.pressSequentially(nome, { delay: 30 });
-    await expect(campo).toHaveValue(nome, { timeout: 1500 });
-  }).toPass({ timeout: 20_000 });
+  await digitar(page.getByRole('textbox', { name: 'Nome no ranking' }), nome);
   await page.getByRole('button', { name: 'Salvar meu nome no ranking' }).click();
 }
 
