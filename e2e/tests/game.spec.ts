@@ -39,7 +39,8 @@ test('fase 1: joga peças de verdade, limpa linhas, vê elogios, vence e vai par
 });
 
 test('perder: "Continuar" (vídeo) devolve o jogo uma vez; na segunda derrota só resta jogar de novo', async ({ page }, testInfo) => {
-  await openApp(page);
+  // Levels 1 to 3 can't be lost.
+  await openApp(page, { level: 4 });
   await startLevel(page);
 
   await loadScenario(page, { board: CHECKER, tray: ['o20', 'o20', 'o20'] });
@@ -57,6 +58,17 @@ test('perder: "Continuar" (vídeo) devolve o jogo uma vez; na segunda derrota s�
   await waitForState(page, (x) => x.status === 'lost' && x.showOutcome === true, 'segunda derrota');
   await expect(page.getByRole('button', { name: 'Jogar de novo' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continuar' })).toHaveCount(0);
+});
+
+test('fases 1 a 3: sem espaço, o Capi abre lugar e a partida continua', async ({ page }, testInfo) => {
+  await openApp(page);
+  await startLevel(page);
+  await loadScenario(page, { board: CHECKER, tray: ['o20', 'o20', 'o20'] });
+  await waitForState(page, (x) => x.status === 'lost', 'sem espaço');
+  await snap(page, testInfo, 'socorro');
+  const s = await waitForState(page, (x) => x.status === 'playing', 'o Capi abriu espaço');
+  expect(s.showOutcome).not.toBe(true);
+  expect(s.revived).not.toBe(true);
 });
 
 test('fase 3 apresenta as pedras uma única vez', async ({ page }) => {
