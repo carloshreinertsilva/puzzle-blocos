@@ -179,6 +179,20 @@ invisível) vence cerca de 90% das fases 1–15 e 40% das fases 76–90; fases
 normais ~60%, difíceis ~40% e de alívio ~75%. Uma fase vencida leva em média
 ~18 jogadas no começo e ~29 no geral.
 
+## Eventos por data
+
+`lib/core/eventos.dart`, desligados nos testes (`Eventos.ligados`):
+
+- **Natal do Capi** (`lib/core/natal.dart`): de 14 a 25 de dezembro, um
+  presente a mais por dia, na janela do presente diário. O quinto dá a pelagem
+  Neve; faltar um dia não zera nada.
+- **Fim de semana em dobro:** sábado e domingo, as fases e o Desafio diário dão
+  o dobro de estrelas. As extras não contam para o Passe nem para o cofrinho, e
+  o vídeo que dobra estrelas só dobra as normais.
+
+**O Capi sentiu sua falta** (`lib/core/presentes.dart`): quem volta depois de 3
+dias ganha 20 estrelas e um martelo, no máximo uma vez a cada 14 dias.
+
 ## Economia de estrelas
 
 Fontes com limite, para os minijogos rápidos não virarem fábrica de

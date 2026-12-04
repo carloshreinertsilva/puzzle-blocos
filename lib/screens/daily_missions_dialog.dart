@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/daily_missions.dart';
 import '../core/passe.dart';
 import '../core/presente_diario.dart';
+import '../core/presentes.dart';
 import '../core/wardrobe.dart';
 import '../l10n/idioma.dart';
 import '../main.dart';
@@ -276,7 +277,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
                   ],
                 ),
                 // The daily gift, if not taken yet today.
-                if (PresenteDiario.disponivel(store, DateTime.now())) ...[
+                if (Presentes.disponivel(store, DateTime.now())) ...[
                   const SizedBox(height: 10),
                   Semantics(
                     button: true,

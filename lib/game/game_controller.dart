@@ -1,3 +1,4 @@
+import '../core/eventos.dart';
 import '../core/daily_missions.dart';
 
 import 'dart:async';
@@ -112,6 +113,22 @@ class GameController extends ChangeNotifier {
 
   int previousStarBits = 0;
   int starsGained = 0;
+
+  /// How many of [starsGained] came from the double weekend (a video doubles
+  /// only the others).
+  int estrelasDoFimDeSemana = 0;
+
+  int get estrelasParaDobrar => starsGained - estrelasDoFimDeSemana;
+
+  /// Saturdays and Sundays: [base] stars more, like bought ones (no pass
+  /// points, no piggy bank). [antes] is the saving of the usual stars.
+  void _dobrarNoFimDeSemana(int base, Future<void> antes) {
+    if (base <= 0 || !Eventos.fimDeSemanaEmDobro(today)) return;
+    estrelasDoFimDeSemana = base;
+    starsGained += base;
+    antes.then((_) => store.addBoughtStars(base));
+  }
+
   int _endlessStarsGiven = 0;
 
   late GameSession session;
@@ -356,6 +373,7 @@ class GameController extends ChangeNotifier {
     _counted = false;
     starBits = 0;
     starsGained = 0;
+    estrelasDoFimDeSemana = 0;
     _endlessStarsGiven = 0;
     previousStarBits = mode == GameMode.levels
         ? store.levelStars(config.number)
@@ -616,16 +634,18 @@ class GameController extends ChangeNotifier {
           final base = store.addStars(starsGained);
           // Passe premium: double stars, the extra ones like bought stars
           // (no pass points, no piggy bank).
+          var salvo = base;
           if (PasseDoCapi.premium(store, today)) {
             final extra =
                 Missions.daily * (PasseDoCapi.multiplicadorDesafio - 1);
             starsGained += extra;
-            base.then((_) => store.addBoughtStars(extra));
+            salvo = base.then((_) => store.addBoughtStars(extra));
             Analytics.event('passe_vantagem', {
               'tipo': 'desafio',
               'estrelas': extra,
             });
           }
+          _dobrarNoFimDeSemana(Missions.daily, salvo);
         }
         store.completeDaily(today);
       case GameMode.blitz:
@@ -706,7 +726,7 @@ class GameController extends ChangeNotifier {
     final all = previousStarBits | starBits;
     starsGained = Missions.count(all) - Missions.count(previousStarBits);
     store.setLevelStars(level.number, all);
-    store.addStars(starsGained);
+    _dobrarNoFimDeSemana(starsGained, store.addStars(starsGained));
   }
 
   /// How close this attempt is, 0 to 100: the share of the level's goals

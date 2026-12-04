@@ -29,6 +29,18 @@ class Recompensa {
       null => trN(n, '{n} estrela', '{n} estrelas'),
     };
   }
+
+  /// Gives it to the player, as a gift earned by playing.
+  Future<void> dar(ProgressStore store) async {
+    if (item case final id?) {
+      await store.unlockHat(id);
+      await Wardrobe.awardCollections(store);
+    } else if (ferramenta case final f?) {
+      await store.addTool(f, quantidade);
+    } else {
+      await store.addStars(quantidade);
+    }
+  }
 }
 
 /// One level of the track: a free reward for everyone and a premium one.

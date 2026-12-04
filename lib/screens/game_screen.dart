@@ -208,7 +208,7 @@ class _GameScreenState extends State<GameScreen> {
   bool get _podeDobrar =>
       !_dobradoNaPartida &&
       _modoDobrar != null &&
-      DobrarEstrelas.pode(widget.services, controller.starsGained);
+      DobrarEstrelas.pode(widget.services, controller.estrelasParaDobrar);
 
   /// Whether the doubling offer on the card on screen was counted.
   bool _ofertaDobrarVista = false;
@@ -385,7 +385,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _dobrarEstrelas() => _guard(() async {
     final modo = _modoDobrar;
-    final ganhas = controller.starsGained;
+    final ganhas = controller.estrelasParaDobrar;
     if (modo == null || !_podeDobrar) return;
     final ok = await DobrarEstrelas.dobrar(
       context,
@@ -402,7 +402,7 @@ class _GameScreenState extends State<GameScreen> {
 
   /// The doubling offer (or what it gave) for the card on screen.
   Widget _botaoDobrar({double espaco = 10}) => BotaoDobrar(
-    estrelas: controller.starsGained,
+    estrelas: controller.estrelasParaDobrar,
     dobradas: _dobradasAgora,
     onDobrar: _podeDobrar ? _dobrarEstrelas : null,
     espaco: espaco,
@@ -1022,6 +1022,7 @@ class _GameScreenState extends State<GameScreen> {
             ? _DailyWinCard(
                 score: s.score,
                 starsGained: controller.starsGained,
+                emDobro: controller.estrelasDoFimDeSemana > 0,
                 streak: widget.services.store.dailyStreak(controller.today),
                 dobrar: _botaoDobrar(),
                 onExit: _exit,
@@ -1032,6 +1033,7 @@ class _GameScreenState extends State<GameScreen> {
                 starBits: controller.starBits | controller.previousStarBits,
                 newBits: controller.starBits & ~controller.previousStarBits,
                 starsGained: controller.starsGained,
+                emDobro: controller.estrelasDoFimDeSemana > 0,
                 dobrar: _botaoDobrar(),
                 replay: controller.isReplay,
                 // Not on the first levels, played back to back: the menu
@@ -2020,6 +2022,7 @@ class _WinCard extends StatelessWidget {
     required this.score,
     required this.starBits,
     required this.newBits,
+    this.emDobro = false,
     required this.starsGained,
     required this.replay,
     required this.onNext,
@@ -2052,6 +2055,9 @@ class _WinCard extends StatelessWidget {
   /// Missions done on this level so far, and the ones this win added.
   final int starBits;
   final int newBits;
+
+  /// Saturday or Sunday: the stars came doubled.
+  final bool emDobro;
   final int starsGained;
 
   /// An earlier level played again: no "next level" from here.
@@ -2095,6 +2101,7 @@ class _WinCard extends StatelessWidget {
                 : tr('{pontos} pontos', {'pontos': formatInt(score)}),
             style: _bodyStyle,
           ),
+          if (emDobro) const _FimDeSemana(),
           ?dobrar,
           if (liberados.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -2300,6 +2307,21 @@ class _AtalhoLinha extends StatelessWidget {
   );
 }
 
+/// On the win card, when the stars came doubled.
+class _FimDeSemana extends StatelessWidget {
+  const _FimDeSemana();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Text(
+      tr('Fim de semana: estrelas em dobro!'),
+      textAlign: TextAlign.center,
+      style: displayText(15, color: Palette.accent),
+    ),
+  );
+}
+
 /// One of the level's three missions, ticked when done.
 class _MissionLine extends StatelessWidget {
   const _MissionLine({
@@ -2351,12 +2373,16 @@ class _MissionLine extends StatelessWidget {
 class _DailyWinCard extends StatelessWidget {
   const _DailyWinCard({
     required this.score,
+    this.emDobro = false,
     required this.starsGained,
     required this.streak,
     required this.onExit,
     this.dobrar,
   });
   final int score;
+
+  /// Saturday or Sunday: the stars came doubled.
+  final bool emDobro;
   final int starsGained;
   final int streak;
   final VoidCallback onExit;
@@ -2399,6 +2425,7 @@ class _DailyWinCard extends StatelessWidget {
               tr('{pontos} pontos', {'pontos': formatInt(score)}),
               style: _bodyStyle,
             ),
+          if (emDobro) const _FimDeSemana(),
           ?dobrar,
           const SizedBox(height: 24),
           ChunkyButton(

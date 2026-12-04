@@ -204,6 +204,20 @@ abstract final class Novidades {
         DestinoNovidade.modos,
       ),
     ],
+    14: [
+      Novidade(
+        'Natal do Capi',
+        'De 14 a 25 de dezembro, um presente a mais por dia. Abra 5 e ganhe '
+            'a pelagem Neve: faltar um dia não zera nada!',
+        DestinoNovidade.missoes,
+      ),
+      Novidade(
+        'Fim de semana em dobro',
+        'Aos sábados e domingos, as fases e o Desafio diário dão o dobro de '
+            'estrelas.',
+        DestinoNovidade.modos,
+      ),
+    ],
   };
 
   /// How many are shown at once.

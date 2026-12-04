@@ -64,13 +64,15 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `primeira_peca` | pôs a primeira peça no tabuleiro, na vida do jogador | modo, segundos desde a primeira abertura |
 | `tutorial_complete` | chegou ao menu pela primeira vez, logo depois do tutorial (até a 1.17 era ao vencer a fase 3, que emendava o tutorial) | — |
 | `guia_menu_passo` | o guia do Capi na primeira vez no menu mostrou um passo: 1 Vila, 2 Guarda-Roupa (com o presente), 3 botão de jogar | passo (1 a 3) |
+| `natal_presente` | abriu um presente do Natal do Capi (14 a 25/12, um por dia) | abertos (quantos já abriu) |
+| `presente_volta` | pegou o presente "O Capi sentiu sua falta" (3 dias ou mais fora, no máximo um a cada 14 dias) | — |
 | `socorro` | ficou sem espaço numa das fases 1 a 3 e o Capi abriu lugar de graça (a partida continua, sem derrota) | fase |
 | `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida; vale também quando o guia é pulado) | item |
 | `guia_menu_pulado` | tocou em "Pular" no guia | passo em que estava (1 a 3) |
 | `guia_menu_fim` | terminou o guia (último passo, ou tocou no botão de jogar iluminado) | — |
 | `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`) |
 | `lembretes` | ligou ou desligou os lembretes | ligado (1/0), permissão do celular (1/0) |
-| `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
+| `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (natal, volta, presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
 | `dica_capi` | o Capi deu a dica do dia no menu (uma por dia, sobre algo liberado e nunca usado) | tema |
 | `dica_capi_ver` | tocou em "Ver agora" na dica do dia | tema |
 | `convite_cartao` | o Capi mostrou o cartão chamando amigos, na volta ao menu depois de uma vitória ou de um recorde (fase 5 em diante, no máximo a cada 3 dias) | arte (`premios`, `presente`, `vila`) |
