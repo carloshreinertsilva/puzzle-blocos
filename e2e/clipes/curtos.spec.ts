@@ -8,7 +8,7 @@ import { montar, type Roteiro } from './montagem';
 
 /**
  * Vídeos curtos (7 a 10 s): o Capi desafia no primeiro quadro, a resposta
- * vem rápido e o convite fecha. `npm run curtos` grava e monta os três.
+ * vem rápido e o convite fecha. `npm run curtos` grava e monta todos.
  * Para mexer só nos textos, sem regravar o jogo: MONTAR=1 npm run curtos.
  */
 test.setTimeout(20 * 60_000);
@@ -18,7 +18,9 @@ const TAGS = '#capivara #jogodecapivara #capiblocks #jogosmobile';
 
 type Cena = { total: number; marcas: Record<string, number>; pontos: { x: number; y: number }[] };
 type Curto = {
-  tabuleiro: { board: string[]; tray: string[] };
+  tabuleiro: { board: string[]; tray: (string | null)[] };
+  /** Letras no tabuleiro (linha e coluna do meio de cada lugar), e não nas peças. */
+  lugares?: { linha: number; coluna: number }[];
   cena: (g: Gravador, page: Page, marcar: (nome: string) => void) => Promise<void>;
   roteiro: (m: Record<string, number>, c: Cena) => Roteiro;
   post: string;
@@ -38,6 +40,22 @@ const FILHOTES = {
     '.bb..b..',
   ],
   tray: ['o20', 'i30', 'r60'],
+};
+
+// Uma peça só e três lugares onde ela cabe: no canto de baixo ela fecha 2
+// linhas e 3 colunas.
+const LUGARES = {
+  board: [
+    'bbb.....',
+    'bbb.....',
+    'bgbb..b.',
+    'bbb.b..b',
+    'bbg.....',
+    'bbb.....',
+    '...bbbbb',
+    '...bbgbb',
+  ],
+  tray: [null, 'r60', null],
 };
 
 const CURTOS: Record<string, Curto> = {
@@ -123,6 +141,38 @@ const CURTOS: Record<string, Curto> = {
     }),
     post: `Marca quem consegue fazer esse combo 👇🧩🦫 E chama pro Duelo! Grátis no Android: link na bio. ${TAGS} #combo`,
   },
+  'curto-4-bom-dia': {
+    tabuleiro: LUGARES,
+    lugares: [
+      { linha: 1, coluna: 5.5 },
+      { linha: 7, coluna: 1.5 },
+      { linha: 5, coluna: 5.5 },
+    ],
+    cena: async (g, page, marcar) => {
+      await g.esperar(3500);
+      marcar('pega');
+      await jogar(g, page, { slot: 1, row: 6, col: 0 }, 0, 480);
+      marcar('limpa');
+      await g.esperar(1700);
+    },
+    roteiro: (m, c) => ({
+      falas: [
+        { de: 0, texto: 'Bom dia! Onde|<b>limpa mais?</b>', pose: 'feliz' },
+        { de: 1.7, texto: 'A, B ou C?', pose: 'aponta' },
+        { de: m.limpa, texto: 'Era no <b>B!</b>|Acertou?', pose: 'comemora' },
+      ],
+      contagem: { de: 1.7, passo: 0.6 },
+      letras: { ate: m.pega, pontos: c.pontos },
+      sons: [
+        ...[1.7, 2.3, 2.9].map((em) => ({ em, arquivo: 'click.wav' })),
+        { em: m.pega, arquivo: 'pick.wav' },
+        { em: m.limpa, arquivo: 'clear5.wav' },
+        { em: m.limpa + 0.25, arquivo: 'praise4.wav' },
+      ],
+      fim: { convite: 'Bom sábado|com o <b>Capi!</b>', dura: 1.8 },
+    }),
+    post: `Bom dia! ☕🦫 Onde você encaixa a peça: A, B ou C? Responde aí antes do zero! Grátis no Android: link na bio. ${TAGS} #desafio`,
+  },
 };
 
 for (const [nome, c] of Object.entries(CURTOS)) {
@@ -138,7 +188,12 @@ for (const [nome, c] of Object.entries(CURTOS)) {
       await page.clock.runFor(4000);
       await page.waitForTimeout(400);
       // As letras ficam logo acima de cada peça.
-      const pontos = (await state(page)).geometry!.slots.map((s) => ({ x: s.x + s.w / 2, y: s.y - 6 }));
+      const geo = (await state(page)).geometry!;
+      const pontos =
+        c.lugares?.map((l) => ({
+          x: geo.board.left + l.coluna * geo.board.cell,
+          y: geo.board.top + l.linha * geo.board.cell,
+        })) ?? geo.slots.map((s) => ({ x: s.x + s.w / 2, y: s.y - 6 }));
       const marcas: Record<string, number> = {};
       await g.comecar();
       await c.cena(g, page, (n) => (marcas[n] = g.agora / FPS));

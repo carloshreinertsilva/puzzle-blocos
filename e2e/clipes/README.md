@@ -31,9 +31,9 @@ navegador de testes não desenha 60 qps sozinho), então cada clipe leva uns
 
 ## Vídeos curtos (7 a 10 s)
 
-`npm run curtos` grava e monta três vídeos em que o Capi faz um desafio já no
-primeiro quadro: `curto-1-qual-peca`, `curto-2-salve-os-filhotes` e
-`curto-3-te-desafio` (roteiros e textos dos posts em `curtos.spec.ts`). O jogo
+`npm run curtos` grava e monta quatro vídeos em que o Capi faz um desafio já no
+primeiro quadro: `curto-1-qual-peca`, `curto-2-salve-os-filhotes`,
+`curto-3-te-desafio` e `curto-4-bom-dia` (roteiros e textos dos posts em `curtos.spec.ts`). O jogo
 fica no meio da tela, longe dos botões do TikTok e do Instagram, com os sons
 do próprio jogo. Quem monta o MP4 é o Chrome instalado (`montagem.ts` e
 `mp4.ts`), sem `ffmpeg`. Para mudar só os textos, sem regravar o jogo:
