@@ -237,20 +237,32 @@ const DESENHO = String.raw`async (o) => {
   const volume = R.musica === 'menu' ? 0.32 : 0.22;
   trilha.buffer = await abrir('/assets/audio/musica/' + R.musica + '.mp3');
   volTrilha.gain.setValueAtTime(volume, 0);
+  // A música abaixa um pouco enquanto a voz fala.
+  for (const s of R.voz ?? []) {
+    volTrilha.gain.setTargetAtTime(volume * 0.6, s.em - 0.1, 0.06);
+    volTrilha.gain.setTargetAtTime(volume, s.em + 1.6, 0.25);
+  }
   volTrilha.gain.setValueAtTime(volume, fimS - 0.8);
   volTrilha.gain.linearRampToValueAtTime(0, fimS);
   trilha.connect(volTrilha).connect(teto); trilha.start(0);
   for (const s of R.sons) {
     const fonteSom = ctx.createBufferSource(), vol = ctx.createGain();
     fonteSom.buffer = await abrir('/assets/audio/' + s.arquivo);
-    vol.gain.value = (s.volume ?? 0.8) * (R.voz ? 0.45 : 1);
+    vol.gain.value = (s.volume ?? 0.8) * (R.voz ? 0.6 : 1);
     fonteSom.connect(vol).connect(teto); fonteSom.start(s.em);
   }
+  // A voz passa por uma sala pequena (um pouco de eco), para não soar colada por cima.
+  const sala = ctx.createConvolver(), eco = ctx.createGain(), ir = ctx.createBuffer(2, 48000 * 0.35, 48000);
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (48000 * 0.07));
+  }
+  sala.buffer = ir; eco.gain.value = 0.16; sala.connect(eco).connect(teto);
   for (const s of R.voz ?? []) {
     const fala = ctx.createBufferSource(), vol = ctx.createGain();
     fala.buffer = await abrir('/e2e/clipes/voz/' + s.arquivo);
-    vol.gain.value = 1.4;
-    fala.connect(vol).connect(teto); fala.start(s.em);
+    vol.gain.value = 1.25;
+    fala.connect(vol); vol.connect(teto); vol.connect(sala); fala.start(s.em);
   }
   const som = await ctx.startRendering();
   const a = { p: [], t: [], c: null };

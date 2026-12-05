@@ -156,7 +156,7 @@ const CURTOS: Record<string, Curto> = {
     ],
     cena: async (g, page, marcar) => {
       // Tempo de sobra para achar os três lugares e responder.
-      await g.esperar(8200);
+      await g.esperar(8700);
       marcar('pega');
       await jogar(g, page, { slot: 1, row: 6, col: 0 }, 0, 480);
       marcar('limpa');
@@ -165,7 +165,7 @@ const CURTOS: Record<string, Curto> = {
     roteiro: (m, c) => ({
       falas: [
         { de: 0, texto: 'Bom dia! Onde|<b>limpa mais?</b>', pose: 'feliz' },
-        { de: 2.6, texto: 'A, B ou C?', pose: 'aponta' },
+        { de: 3.4, texto: 'A, B ou C?', pose: 'aponta' },
         { de: m.limpa, texto: 'Era no <b>B!</b>|Acertou?', pose: 'comemora' },
       ],
       contagem: { de: 5, passo: 1 },
@@ -179,7 +179,7 @@ const CURTOS: Record<string, Curto> = {
       musica: 'menu',
       voz: VOZ && [
         { em: 0.1, arquivo: `${VOZ}-1.wav` },
-        { em: 2.75, arquivo: `${VOZ}-2.wav` },
+        { em: 3.5, arquivo: `${VOZ}-2.wav` },
         { em: m.limpa + 0.4, arquivo: `${VOZ}-3.wav` },
         { em: c.total / FPS + 0.3, arquivo: `${VOZ}-4.wav` },
       ],
