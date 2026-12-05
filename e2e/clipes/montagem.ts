@@ -224,8 +224,8 @@ const DESENHO = String.raw`async (o) => {
   teto.connect(ctx.destination);
   const abrir = async (u) => ctx.decodeAudioData(await (await fetch(u)).arrayBuffer());
   const trilha = ctx.createBufferSource(), volTrilha = ctx.createGain(), fimS = N / fps;
-  // O ukulele do menu é mais suave que as outras duas.
-  const volume = R.musica === 'menu' ? 1 : 0.7;
+  // Bem baixinho, só de fundo. O ukulele do menu é mais suave que as outras duas.
+  const volume = R.musica === 'menu' ? 0.32 : 0.22;
   trilha.buffer = await abrir('/assets/audio/musica/' + R.musica + '.mp3');
   volTrilha.gain.setValueAtTime(volume, 0);
   volTrilha.gain.setValueAtTime(volume, fimS - 0.8);
