@@ -4,10 +4,10 @@ import { test, type Page } from '@playwright/test';
 import { loadScenario, openApp, state } from '../tests/helpers';
 import { abrirInfinito, COLUNA, COMBO, JOGADAS_COMBO, jogar } from './cenas';
 import { FPS, Gravador } from './gravador';
-import { montar, type Roteiro } from './montagem';
+import { montar, type Ponto, type Roteiro } from './montagem';
 
 /**
- * Vídeos curtos (7 a 10 s): o Capi desafia no primeiro quadro, a resposta
+ * Vídeos curtos (7 a 14 s): o Capi desafia no primeiro quadro, a resposta
  * vem rápido e o convite fecha. `npm run curtos` grava e monta todos.
  * Para mexer só nos textos, sem regravar o jogo: MONTAR=1 npm run curtos.
  */
@@ -16,7 +16,10 @@ test.setTimeout(20 * 60_000);
 const SAIDA = join(__dirname, 'saida');
 const TAGS = '#capivara #jogodecapivara #capiblocks #jogosmobile';
 
-type Cena = { total: number; marcas: Record<string, number>; pontos: { x: number; y: number }[] };
+// Narração: VOZ=nome usa os arquivos nome-1.wav, nome-2.wav… de clipes/voz.
+const VOZ = process.env.VOZ || undefined;
+
+type Cena = { total: number; marcas: Record<string, number>; pontos: Ponto[] };
 type Curto = {
   tabuleiro: { board: string[]; tray: (string | null)[] };
   /** Letras no tabuleiro (linha e coluna do meio de cada lugar), e não nas peças. */
@@ -152,28 +155,35 @@ const CURTOS: Record<string, Curto> = {
       { linha: 5, coluna: 5.5 },
     ],
     cena: async (g, page, marcar) => {
-      await g.esperar(3500);
+      // Tempo de sobra para achar os três lugares e responder.
+      await g.esperar(8200);
       marcar('pega');
       await jogar(g, page, { slot: 1, row: 6, col: 0 }, 0, 480);
       marcar('limpa');
-      await g.esperar(1700);
+      await g.esperar(2300);
     },
     roteiro: (m, c) => ({
       falas: [
         { de: 0, texto: 'Bom dia! Onde|<b>limpa mais?</b>', pose: 'feliz' },
-        { de: 1.7, texto: 'A, B ou C?', pose: 'aponta' },
+        { de: 2.6, texto: 'A, B ou C?', pose: 'aponta' },
         { de: m.limpa, texto: 'Era no <b>B!</b>|Acertou?', pose: 'comemora' },
       ],
-      contagem: { de: 1.7, passo: 0.6 },
+      contagem: { de: 5, passo: 1 },
       letras: { ate: m.pega, pontos: c.pontos },
       sons: [
-        ...[1.7, 2.3, 2.9].map((em) => ({ em, arquivo: 'click.wav' })),
+        ...[5, 6, 7].map((em) => ({ em, arquivo: 'click.wav' })),
         { em: m.pega, arquivo: 'pick.wav' },
         { em: m.limpa, arquivo: 'clear5.wav' },
         { em: m.limpa + 0.25, arquivo: 'praise4.wav' },
       ],
       musica: 'menu',
-      fim: { convite: 'Bom sábado|com o <b>Capi!</b>', dura: 1.8 },
+      voz: VOZ && [
+        { em: 0.1, arquivo: `${VOZ}-1.wav` },
+        { em: 2.75, arquivo: `${VOZ}-2.wav` },
+        { em: m.limpa + 0.4, arquivo: `${VOZ}-3.wav` },
+        { em: c.total / FPS + 0.3, arquivo: `${VOZ}-4.wav` },
+      ],
+      fim: { convite: 'Bom sábado|com o <b>Capi!</b>', dura: 2.8 },
     }),
     post: `Bom dia! ☕🦫 Onde você encaixa a peça: A, B ou C? Responde aí antes do zero! Grátis no Android: link na bio. ${TAGS} #desafio`,
   },
@@ -193,10 +203,13 @@ for (const [nome, c] of Object.entries(CURTOS)) {
       await page.waitForTimeout(400);
       // As letras ficam logo acima de cada peça.
       const geo = (await state(page)).geometry!;
-      const pontos =
+      const pontos: Ponto[] =
         c.lugares?.map((l) => ({
           x: geo.board.left + l.coluna * geo.board.cell,
           y: geo.board.top + l.linha * geo.board.cell,
+          // O contorno da peça (retângulo de 3 por 2 casas).
+          w: 3 * geo.board.cell,
+          h: 2 * geo.board.cell,
         })) ?? geo.slots.map((s) => ({ x: s.x + s.w / 2, y: s.y - 6 }));
       const marcas: Record<string, number> = {};
       await g.comecar();

@@ -4,21 +4,25 @@ import { chromium } from '@playwright/test';
 import { montarMp4 } from './mp4';
 
 /**
- * Montagem dos vídeos curtos (7 a 10 s): o jogo no meio da tela, longe dos
+ * Montagem dos vídeos curtos (7 a 14 s): o jogo no meio da tela, longe dos
  * botões do TikTok e do Instagram, e o Capi no alto fazendo um desafio desde
  * o primeiro quadro. O Chrome instalado desenha, mistura os sons do jogo e
  * codifica (H.264 + AAC): não precisa do ffmpeg.
  */
 export type Pose = 'aponta' | 'preocupado' | 'comemora' | 'feliz' | 'triste';
+/** Lugar de uma letra; com [w] e [h], mostra também o contorno da peça. */
+export type Ponto = { x: number; y: number; w?: number; h?: number };
 export type Roteiro = {
   /** Falas do Capi, em segundos ("|" quebra a linha, <b>destaque</b>). */
   falas: { de: number; texto: string; pose: Pose }[];
   /** Contagem 3-2-1: quando começa e quanto dura cada número. */
   contagem?: { de: number; passo: number };
   /** Letras A, B, C sobre as peças (posições na tela do jogo), até [ate]. */
-  letras?: { ate: number; pontos: { x: number; y: number }[] };
+  letras?: { ate: number; pontos: Ponto[] };
   /** Sons do jogo (assets/audio). */
   sons: { em: number; arquivo: string; volume?: number }[];
+  /** Narração (e2e/clipes/voz). Com ela, os sons do jogo ficam mais baixos. */
+  voz?: { em: number; arquivo: string }[];
   /** Música de fundo (assets/audio/musica; a licença permite, veja CREDITOS.md). */
   musica: 'menu' | 'fases' | 'blitz';
   /** Cartão final: convite e duração. */
@@ -120,6 +124,11 @@ const DESENHO = String.raw`async (o) => {
     if (R.letras && t < R.letras.ate) R.letras.pontos.forEach((p, i) => {
       const q = pt(p), e = pulo(t + 0.3 - i * 0.05) * entre((R.letras.ate - t) / 0.12);
       g.save(); g.translate(q.x, q.y); g.scale(e, e);
+      if (p.w) {
+        const w = p.w * ESC - 12, h = p.h * ESC - 12;
+        g.fillStyle = 'rgba(255,201,77,.22)'; g.strokeStyle = '#ffc94d'; g.lineWidth = 7;
+        g.setLineDash([26, 16]); ret(-w / 2, -h / 2, w, h, 18); g.fill(); g.stroke(); g.setLineDash([]);
+      }
       g.fillStyle = '#ffc94d'; g.strokeStyle = '#14163a'; g.lineWidth = 8;
       g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.stroke();
       escrever('ABC'[i], 0, 3, 52, 99, '#14163a', '#14163a');
@@ -234,8 +243,14 @@ const DESENHO = String.raw`async (o) => {
   for (const s of R.sons) {
     const fonteSom = ctx.createBufferSource(), vol = ctx.createGain();
     fonteSom.buffer = await abrir('/assets/audio/' + s.arquivo);
-    vol.gain.value = s.volume ?? 0.8;
+    vol.gain.value = (s.volume ?? 0.8) * (R.voz ? 0.45 : 1);
     fonteSom.connect(vol).connect(teto); fonteSom.start(s.em);
+  }
+  for (const s of R.voz ?? []) {
+    const fala = ctx.createBufferSource(), vol = ctx.createGain();
+    fala.buffer = await abrir('/e2e/clipes/voz/' + s.arquivo);
+    vol.gain.value = 1.4;
+    fala.connect(vol).connect(teto); fala.start(s.em);
   }
   const som = await ctx.startRendering();
   const a = { p: [], t: [], c: null };
