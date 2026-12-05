@@ -29,6 +29,18 @@ navegador de testes não desenha 60 qps sozinho), então cada clipe leva uns
 | `blitz-10s.mp4` | O tempo do Blitz acaba, o "+10 segundos" salva a partida (1.12.0; o anúncio de teste fica fora) |
 | `dica.mp4` | A lâmpada da dica pisca quando o jogador trava e mostra a jogada |
 
+## Vídeos curtos (7 a 10 s)
+
+`npm run curtos` grava e monta três vídeos em que o Capi faz um desafio já no
+primeiro quadro: `curto-1-qual-peca`, `curto-2-salve-os-filhotes` e
+`curto-3-te-desafio` (roteiros e textos dos posts em `curtos.spec.ts`). O jogo
+fica no meio da tela, longe dos botões do TikTok e do Instagram, com os sons
+do próprio jogo. Quem monta o MP4 é o Chrome instalado (`montagem.ts` e
+`mp4.ts`), sem `ffmpeg`. Para mudar só os textos, sem regravar o jogo:
+`MONTAR=1 npm run curtos`.
+
+## Os clipes longos
+
 **Marca em todos os clipes.** No primeiro segundo a logo do CapiBlocks entra
 no meio da tela com um pulo e um brilho e sobe sumindo; o jogo já aparece
 por trás, então o gancho não espera a marca. No fim, um cartão de convite de
