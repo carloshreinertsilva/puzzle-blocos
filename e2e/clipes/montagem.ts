@@ -19,6 +19,8 @@ export type Roteiro = {
   letras?: { ate: number; pontos: { x: number; y: number }[] };
   /** Sons do jogo (assets/audio). */
   sons: { em: number; arquivo: string; volume?: number }[];
+  /** Música de fundo (assets/audio/musica; a licença permite, veja CREDITOS.md). */
+  musica: 'menu' | 'fases' | 'blitz';
   /** Cartão final: convite e duração. */
   fim: { convite: string; dura: number };
 };
@@ -30,7 +32,7 @@ export async function montar(o: { quadros: string; total: number; fps: number; r
   try {
     const page = await navegador.newPage();
     const tipos: Record<string, string> = {
-      jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', wav: 'audio/wav', ttf: 'font/ttf',
+      jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', wav: 'audio/wav', mp3: 'audio/mpeg', ttf: 'font/ttf',
     };
     // Um endereço local só desta página: os arquivos saem direto do disco.
     await page.route('**/*', (r) => {
@@ -215,11 +217,25 @@ const DESENHO = String.raw`async (o) => {
 
   // Os sons do jogo, cada um no seu momento.
   const ctx = new OfflineAudioContext(2, Math.ceil((N / fps) * 48000), 48000);
+  // Segura os picos quando a música e os sons se somam.
+  const teto = ctx.createDynamicsCompressor();
+  teto.threshold.value = -6; teto.knee.value = 4; teto.ratio.value = 16;
+  teto.attack.value = 0.002; teto.release.value = 0.12;
+  teto.connect(ctx.destination);
+  const abrir = async (u) => ctx.decodeAudioData(await (await fetch(u)).arrayBuffer());
+  const trilha = ctx.createBufferSource(), volTrilha = ctx.createGain(), fimS = N / fps;
+  // O ukulele do menu é mais suave que as outras duas.
+  const volume = R.musica === 'menu' ? 1 : 0.7;
+  trilha.buffer = await abrir('/assets/audio/musica/' + R.musica + '.mp3');
+  volTrilha.gain.setValueAtTime(volume, 0);
+  volTrilha.gain.setValueAtTime(volume, fimS - 0.8);
+  volTrilha.gain.linearRampToValueAtTime(0, fimS);
+  trilha.connect(volTrilha).connect(teto); trilha.start(0);
   for (const s of R.sons) {
     const fonteSom = ctx.createBufferSource(), vol = ctx.createGain();
-    fonteSom.buffer = await ctx.decodeAudioData(await (await fetch('/assets/audio/' + s.arquivo)).arrayBuffer());
+    fonteSom.buffer = await abrir('/assets/audio/' + s.arquivo);
     vol.gain.value = s.volume ?? 0.8;
-    fonteSom.connect(vol).connect(ctx.destination); fonteSom.start(s.em);
+    fonteSom.connect(vol).connect(teto); fonteSom.start(s.em);
   }
   const som = await ctx.startRendering();
   const a = { p: [], t: [], c: null };
