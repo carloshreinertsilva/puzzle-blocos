@@ -180,7 +180,7 @@ const CURTOS: Record<string, Curto> = {
       voz: VOZ && [
         { em: 0.1, arquivo: `${VOZ}-1.wav` },
         { em: 3.5, arquivo: `${VOZ}-2.wav` },
-        { em: m.limpa + 0.4, arquivo: `${VOZ}-3.wav` },
+        { em: m.limpa + 0.3, arquivo: `${VOZ}-3.wav` },
         { em: c.total / FPS + 0.3, arquivo: `${VOZ}-4.wav` },
       ],
       fim: { convite: 'Bom sábado|com o <b>Capi!</b>', dura: 2.8 },
