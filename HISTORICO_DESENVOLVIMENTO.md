@@ -164,8 +164,9 @@ Todos os ativos de marketing foram produzidos sob medida para atender rigorosame
    - **Anúncios:** Declarado "Sim, contém anúncios".
    - **Classificação de Conteúdo (IARC):** Questionário preenchido resultando em selo **Livre / Todos os Públicos** (PEGI 3, ESRB E).
    - **Público-Alvo:** 13 anos ou mais (protegendo a monetização futura e evitando amarras burocráticas infantis).
-   - **Segurança dos Dados (Data Safety):** Declarado que não há coleta nem compartilhamento externo de dados.
-   - **ID de Publicidade:** Selecionado "Não" para o build de lançamento v1.0.0.
+   - **Recusa de 07/12/2026 ("Inaccurate Target Audience"):** com o app marcado 13+, a ficha parecia feita para crianças (filhotes em destaque, guarda-roupa, ícone de desenho). Mantido o 13+ e a ficha refeita para adultos (PR 144): nada de "filhotes" na descrição curta, no banner ou nas capturas. Se voltar a ser recusada, o próximo passo é o ícone.
+   - **Segurança dos Dados (Data Safety):** no lançamento (v1.0.0) "sem coleta"; desde a 1.1.0 (AdMob e Firebase) declara local aproximado, falhas e diagnóstico, interações no app, IDs do aparelho, nome e IDs de usuário e histórico de compras (revisado em 10/11/2026).
+   - **ID de Publicidade:** "Não" na v1.0.0; desde nov/2026 "Sim", para análise e publicidade.
 4. **Ficha da Loja Principal:**
    - Nome, breve descrição (70 caracteres) e descrição completa estruturada com emojis.
    - Upload do ícone de 512px, banner de 1024x500 e os 6 screenshots de 1080x1920.
