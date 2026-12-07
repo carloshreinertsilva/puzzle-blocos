@@ -114,7 +114,20 @@ def main():
             _imagem(s, edit, idioma, "featureGraphic", banner)
             _imagem(s, edit, idioma, "icon", icone)
             print(f"{idioma}: enviado")
-        _ok(s.post(f"{API}/edits/{edit}:commit", timeout=60), "confirmar edição")
+        r = s.post(f"{API}/edits/{edit}:commit", timeout=60)
+        if r.status_code == 400 and "changesNotSentForReview" in r.text:
+            # Com mudanças recusadas ou pendentes, a Play não envia sozinha:
+            # grava a edição e o envio para revisão é feito no Console.
+            r = s.post(
+                f"{API}/edits/{edit}:commit",
+                params={"changesNotSentForReview": "true"},
+                timeout=60,
+            )
+            _ok(r, "confirmar edição")
+            edit = None
+            print("Ficha gravada. Envie para revisão no Play Console (Visão geral da publicação).")
+            return
+        _ok(r, "confirmar edição")
         edit = None
         print("Ficha atualizada na Play Store.")
     finally:
