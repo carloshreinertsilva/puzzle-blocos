@@ -13,6 +13,16 @@ simpático e descontraído. A referência é `art/voz/capi-voz-padrao.wav`.
 - Não usar o OmniVoice (padrão do VoiceStudio): os pesos são só para uso não
   comercial. Modelos sem licença comercial servem só para teste.
 
+## Voz de locutor (dez/2026, em teste)
+
+O Carlos achou a primeira voz aguda e forçada e pediu um **locutor de rádio**:
+grave, firme, sem forçar. Ela fica em `e2e/clipes/voz/locutor-*.wav`
+(`VOZ=locutor`). Cada fala é gerada sozinha (`tool/voz/pedacos.py`), com a
+descrição `Deep-voiced Brazilian male narrator, low and resonant, calm and
+friendly` mais uma direção por fala (pergunta que sobe, revelação animada).
+Letras soletradas vão escritas como se fala ("No á, no bê, ou no cê?"); com
+"A, B, C" o modelo fala em inglês ("ei, bi").
+
 ## O que deixa a voz natural (testado às cegas em dez/2026)
 
 - **Falar o texto inteiro de uma vez**, em tom de conversa. Frase por frase
