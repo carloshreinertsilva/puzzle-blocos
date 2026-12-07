@@ -14,8 +14,6 @@ const SAIDA = path.join(RAIZ, 'docs/loja/play');
 const FRASES = {
   pt: [
     ['1-combo', 'Encaixe blocos e faça *COMBOS!*'],
-    ['2-filhotes', 'Salve os *filhotes* de capivara'],
-    ['3-guarda-roupa', 'Vista o Capi do *seu jeito*'],
     ['4-vila', 'Construa a *Vila* do Capi'],
     ['5-natal', 'Itens novos *todo mês*'],
     ['6-modos', '*5 modos* de jogo'],
@@ -23,8 +21,6 @@ const FRASES = {
   ],
   en: [
     ['1-combo', 'Fit blocks, make *COMBOS!*'],
-    ['2-filhotes', 'Rescue the *baby* capybaras'],
-    ['3-guarda-roupa', 'Dress Capi *your way*'],
     ['4-vila', "Build Capi's *Village*"],
     ['5-natal', 'New items *every month*'],
     ['6-modos', '*5 game* modes'],
@@ -32,8 +28,6 @@ const FRASES = {
   ],
   es: [
     ['1-combo', '¡Encaja bloques y haz *COMBOS!*'],
-    ['2-filhotes', 'Salva a los *bebés* capibara'],
-    ['3-guarda-roupa', 'Viste a Capi *a tu manera*'],
     ['4-vila', 'Construye la *Aldea* de Capi'],
     ['5-natal', 'Objetos nuevos *cada mes*'],
     ['6-modos', '*5 modos* de juego'],
@@ -80,9 +74,9 @@ body {
 
 // O banner da Play (1024x500): o Capi comemorando, o nome e uma frase.
 const BANNER = {
-  pt: 'Encaixe blocos, salve filhotes e construa a Vila!',
-  en: 'Fit blocks, rescue baby capybaras and build the Village!',
-  es: '¡Encaja bloques, salva bebés capibara y construye la Aldea!',
+  pt: 'Encaixe blocos, faça combos e desafie a sua mente!',
+  en: 'Fit blocks, chain combos and challenge your mind!',
+  es: '¡Encaja bloques, haz combos y desafía tu mente!',
 };
 
 function banner(frase) {
