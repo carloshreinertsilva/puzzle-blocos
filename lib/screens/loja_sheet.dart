@@ -10,6 +10,7 @@ import '../services/analytics.dart';
 import '../services/progress_store.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
+import '../ui/aviso_flutuante.dart';
 import '../ui/capi.dart';
 import '../ui/ofertas_do_dia.dart';
 import '../ui/palette.dart';
@@ -106,10 +107,8 @@ class _LojaState extends State<_Loja> {
       ResultadoCompra.cancelada => null,
     };
     if (resultado == ResultadoCompra.ok) widget.services.feedback.praise(3);
-    if (aviso != null) {
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(aviso)));
-    }
+    // Above the sheet: a snack bar would stay hidden behind it.
+    if (aviso != null) avisoFlutuante(context, aviso);
   }
 
   Future<void> _restaurar() async {

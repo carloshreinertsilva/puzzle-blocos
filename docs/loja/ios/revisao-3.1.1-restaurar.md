@@ -97,11 +97,49 @@ consumíveis daquela conta e mostra quantas voltaram. Nada é restaurado
 sozinho ao abrir. No build anterior o botão era discreto e o aviso ficava
 escondido atrás da Loja; as duas coisas foram corrigidas.
 
+## Revisão completa das compras (08/12/2026)
+
+Todos os caminhos de compra foram relidos (Loja, Passe, Guarda-roupa,
+Ofertas do dia, Vila, Restaurar, e o serviço `LojaPlay` com o StoreKit 2 do
+plugin `in_app_purchase_storekit` 0.4.16). Corrigido junto, na 1.20.1:
+
+- **Aviso escondido também nas compras da Loja.** O "Pronto! … é seu." saía
+  na mesma barra escondida atrás da Loja. Agora aparece num aviso flutuante
+  por cima de tudo (`lib/ui/aviso_flutuante.dart`). Passe, Ofertas do dia e
+  Guarda-roupa já mostravam o aviso dentro da própria tela.
+- **Vila calada em caso de falha.** "Ou complete agora: … ★" não dizia nada
+  se a App Store não respondesse ou a compra falhasse; agora o Capi avisa.
+- **Botão girando para sempre.** No iPhone, se a App Store fechasse a janela
+  de pagamento sem mandar a resposta, o botão ficava em "Abrindo…" e
+  travava as outras compras da Loja. Agora, 20 s depois, a compra termina
+  como erro (`LojaPlay.esperaAppStore`). Se a resposta chegar depois, a
+  entrega acontece mesmo assim.
+
+Conferido e sem problema:
+
+- Toda transação do iPhone é finalizada (comprada, cancelada, com erro).
+  As que ficaram sem finalizar (o app fechou no meio) voltam na abertura
+  seguinte pelo `Transaction.updates` e são entregues uma vez só.
+- Compra "Ask to Buy" (pendente) avisa e entrega quando aprovada.
+- Nada no iPhone restaura sozinho ao abrir; só o botão.
+- Nenhuma compra é sorteio, nem as feitas com estrelas. Nenhum texto fala
+  em Pix, site ou outra forma de pagar.
+- As não consumíveis (Remover anúncios, Pacote Inicial, Oferta de
+  boas-vindas, 6 lendários) voltam com Restaurar; na mesma instalação, as
+  estrelas que vêm com elas não são pagas duas vezes.
+
 ## Outros pontos revistos (sem mudança)
 
-- **Passe premium** é consumível que vale 30 dias. A Apple pode entendê-lo
-  como "assinatura não renovável" (3.1.2), que também exigiria restauração
-  entre aparelhos. Até agora ela não citou isso.
+- **Passe premium** é consumível que vale a temporada (o mês). É o modelo de
+  passes de temporada de outros jogos, mas a Apple pode entendê-lo como
+  "assinatura não renovável" (3.1.2). Ele não volta com Restaurar (o
+  consumível some ao reinstalar). Até agora ela não citou isso.
+- **Preço antes de a App Store responder**: os botões mostram o preço de
+  referência em reais (`precoBase`) até a App Store mandar os preços. No
+  aparelho do revisor ela costuma responder antes de a Loja abrir.
+- **Nomes e descrições das 15 compras no App Store Connect** precisam bater
+  com o que o app entrega (`lib/shop/produtos.dart`). Não dá para conferir
+  pelo código.
 - **ATT**: o `Info.plist` tem `NSUserTrackingUsageDescription`, e o pedido de
   rastreamento só aparece pela mensagem de IDFA do AdMob. A "Privacidade do
   app" no App Store Connect precisa bater com isso.

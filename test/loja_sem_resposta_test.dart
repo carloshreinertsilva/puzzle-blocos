@@ -394,7 +394,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(appStore.compras, 1);
-      await tester.pump(const Duration(seconds: 1));
+      // The App Store never answers this purchase: it ends as an error, and
+      // the button stops spinning.
+      await tester.pump(LojaPlay.esperaAppStore);
+      await tester.pump();
+      expect(
+        find.text('Não deu para comprar agora. Tente de novo mais tarde.'),
+        findsOneWidget,
+      );
       semantics.dispose();
     },
     variant: _iPhone,

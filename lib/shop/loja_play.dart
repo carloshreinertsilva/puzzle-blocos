@@ -31,11 +31,16 @@ class LojaPlay extends LojaService {
   final bool _android;
   final Future<void> Function()? _sincronizar;
 
+  /// How long the App Store's answer may take after the purchase sheet
+  /// closed before the purchase is given up as failed.
+  static const esperaAppStore = Duration(seconds: 20);
+
   /// One-time products that came back during a restore (null otherwise).
   Set<String>? _restauradas;
   final _iap = InAppPurchase.instance;
   final _detalhes = <String, ProductDetails>{};
   final _esperando = <String, Completer<ResultadoCompra>>{};
+  final _limites = <String, Timer>{};
   StreamSubscription<List<PurchaseDetails>>? _assinatura;
   Future<void> _fila = Future.value();
   Future<void>? _consulta;
@@ -118,7 +123,19 @@ class LojaPlay extends LojaService {
               autoConsume: !_android,
             )
           : await _iap.buyNonConsumable(purchaseParam: param);
-      if (!iniciou) _terminar(produto.id, ResultadoCompra.erro);
+      if (!iniciou) {
+        _terminar(produto.id, ResultadoCompra.erro);
+      } else if (!_android && !espera.isCompleted) {
+        // With StoreKit 2 the purchase is over when buy returns, and its
+        // answer is already on the stream. If it never comes, the button
+        // must not keep spinning (and blocking the other purchases).
+        _limites[produto.id]?.cancel();
+        _limites[produto.id] = Timer(esperaAppStore, () {
+          if (identical(_esperando[produto.id], espera)) {
+            _terminar(produto.id, ResultadoCompra.erro);
+          }
+        });
+      }
     } catch (_) {
       _terminar(produto.id, ResultadoCompra.erro);
     }
@@ -260,6 +277,7 @@ class LojaPlay extends LojaService {
   }
 
   void _terminar(String id, ResultadoCompra resultado) {
+    _limites.remove(id)?.cancel();
     final espera = _esperando.remove(id);
     if (espera != null && !espera.isCompleted) espera.complete(resultado);
   }
@@ -273,6 +291,9 @@ class LojaPlay extends LojaService {
   @override
   void dispose() {
     _assinatura?.cancel();
+    for (final t in _limites.values) {
+      t.cancel();
+    }
     super.dispose();
   }
 }
