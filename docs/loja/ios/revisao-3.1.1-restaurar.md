@@ -49,9 +49,24 @@ teste de navegador `restaurar compras` em `e2e/tests/loja.spec.ts`.
 3. **Informações da revisão de apps → Notas**: acrescentar no começo o
    parágrafo "Restore purchases" abaixo (o resto das notas continua valendo).
 4. **Revisão de apps → envio → Mensagens**: responder com o texto abaixo,
-   trocando `NN` pelo número do build.
+   (build 35, execução do workflow em 08/12/2026).
 5. Clicar em **"Atualizar revisão"** e depois em **"Reenviar para Revisão do
    app"**.
+
+## Reenvio (feito em 08/12/2026)
+
+- Versão trocada para **1.20.1**, build **35**.
+- **Anexo** das Notas trocado por `capiblocks-iap-steps-1.20.1-35.png`
+  (as 11 capturas de `passo-a-passo/` numa imagem só, já com o botão
+  Restaurar na 05).
+- **Notas**: a referência ao build virou "build 1.20.1 (35)" e entrou no
+  começo uma versão curta do parágrafo abaixo. Para caber nos 4.000
+  caracteres, saíram a tabela dos lendários de dezembro e a frase final da
+  nota D ("After buying it, setting the date back…"). Ficaram 3.976.
+- **Resposta à Apple** enviada com o texto abaixo, com as imagens 05 e a
+  montagem anexadas.
+- "Atualizar revisão" → "Reenviar para Revisão do app": o app e as 15
+  compras ficaram em **Aguardando revisão**.
 
 ## Parágrafo para as Notas
 
@@ -66,7 +81,7 @@ teste de navegador `restaurar compras` em `e2e/tests/loja.spec.ts`.
 
 > Hello App Review team,
 >
-> Thank you for the review. We have submitted **build 1.20.1 (NN)**, which
+> Thank you for the review. We have submitted **build 1.20.1 (35)**, which
 > provides a distinct **"Restore purchases"** button that starts the restore
 > process only when the user taps it:
 >
