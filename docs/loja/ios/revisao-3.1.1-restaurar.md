@@ -53,6 +53,21 @@ teste de navegador `restaurar compras` em `e2e/tests/loja.spec.ts`.
 5. Clicar em **"Atualizar revisão"** e depois em **"Reenviar para Revisão do
    app"**.
 
+## Reenvio (feito em 08/12/2026)
+
+- Versão trocada para **1.20.1**, build **35**.
+- **Anexo** das Notas trocado por `capiblocks-iap-steps-1.20.1-35.png`
+  (as 11 capturas de `passo-a-passo/` numa imagem só, já com o botão
+  Restaurar na 05).
+- **Notas**: a referência ao build virou "build 1.20.1 (35)" e entrou no
+  começo uma versão curta do parágrafo abaixo. Para caber nos 4.000
+  caracteres, saíram a tabela dos lendários de dezembro e a frase final da
+  nota D ("After buying it, setting the date back…"). Ficaram 3.976.
+- **Resposta à Apple** enviada com o texto abaixo, com as imagens 05 e a
+  montagem anexadas.
+- "Atualizar revisão" → "Reenviar para Revisão do app": o app e as 15
+  compras ficaram em **Aguardando revisão**.
+
 ## Parágrafo para as Notas
 
 > **Restore purchases:** Capi's Shop (storefront icon in the top bar of the
