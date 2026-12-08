@@ -49,7 +49,7 @@ teste de navegador `restaurar compras` em `e2e/tests/loja.spec.ts`.
 3. **Informações da revisão de apps → Notas**: acrescentar no começo o
    parágrafo "Restore purchases" abaixo (o resto das notas continua valendo).
 4. **Revisão de apps → envio → Mensagens**: responder com o texto abaixo,
-   trocando `NN` pelo número do build.
+   (build 35, execução do workflow em 08/12/2026).
 5. Clicar em **"Atualizar revisão"** e depois em **"Reenviar para Revisão do
    app"**.
 
@@ -66,7 +66,7 @@ teste de navegador `restaurar compras` em `e2e/tests/loja.spec.ts`.
 
 > Hello App Review team,
 >
-> Thank you for the review. We have submitted **build 1.20.1 (NN)**, which
+> Thank you for the review. We have submitted **build 1.20.1 (35)**, which
 > provides a distinct **"Restore purchases"** button that starts the restore
 > process only when the user taps it:
 >
