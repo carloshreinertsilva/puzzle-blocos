@@ -279,6 +279,17 @@ void main() {
     expect(adicao.consumidas, isEmpty);
   });
 
+  testWidgets('on iPhone, a purchase whose answer never comes ends as an '
+      'error instead of spinning forever', (tester) async {
+    final loja = (await tester.runAsync(() => abrir(android: false)))!;
+    ResultadoCompra? resultado;
+    unawaited(loja.comprar(Produto.estrelas150).then((r) => resultado = r));
+    await tester.pump();
+    expect(resultado, isNull);
+    await tester.pump(LojaPlay.esperaAppStore + const Duration(seconds: 1));
+    expect(resultado, ResultadoCompra.erro);
+  });
+
   test('the same purchase reported at once pays only once', () async {
     await abrir();
     final compra = _compra(Produto.estrelas1000);

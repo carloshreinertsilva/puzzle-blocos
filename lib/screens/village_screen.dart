@@ -486,6 +486,9 @@ class _VillageScreenState extends State<VillageScreen>
       _say(
         tr('Pagamento pendente. Assim que for aprovado, entregamos na hora.'),
       );
+    } else if (r != ResultadoCompra.cancelada) {
+      // Never a silent tap: the store did not answer or the purchase failed.
+      _say(tr('Não deu para comprar agora. Tente de novo mais tarde.'));
     }
   }
 

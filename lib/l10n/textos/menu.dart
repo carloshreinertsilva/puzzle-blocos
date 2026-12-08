@@ -373,6 +373,10 @@ const Map<String, String> enMenu = {
   'Você {v} × {d} {rival}': 'You {v} × {d} {rival}',
   'Placar: {placar}': 'Score: {placar}',
   'Placar dos duelos': 'Duel scoreboard',
+  'Trocou de celular? Em Configurações (ou na Loja), toque em '
+          'Restaurar compras e recupere o que já comprou.':
+      'New phone? In Settings (or the Shop), tap Restore purchases to get '
+      "back what you've already bought.",
   'Ao abrir o link de um amigo, você vê quem desafiou e quantos pontos precisa bater antes de começar.': "When you open a friend's link, you see who challenged you and the score to beat before you start.",
   'Revanche com aviso': 'Rematch with a heads-up',
   'Duelo de 30 peças': '30-piece Duel',
@@ -841,6 +845,10 @@ const Map<String, String> esMenu = {
   'Você {v} × {d} {rival}': 'Tú {v} × {d} {rival}',
   'Placar: {placar}': 'Marcador: {placar}',
   'Placar dos duelos': 'Marcador de duelos',
+  'Trocou de celular? Em Configurações (ou na Loja), toque em '
+          'Restaurar compras e recupere o que já comprou.':
+      '¿Cambiaste de celular? En Ajustes (o en la Tienda), toca Restaurar '
+      'compras y recupera lo que ya compraste.',
   'Ao abrir o link de um amigo, você vê quem desafiou e quantos pontos precisa bater antes de começar.': 'Al abrir el enlace de un amigo, ves quién te desafió y cuántos puntos debes superar antes de empezar.',
   'Revanche com aviso': 'Revancha con aviso',
   'Duelo de 30 peças': 'Duelo de 30 piezas',

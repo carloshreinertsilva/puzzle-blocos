@@ -11,6 +11,7 @@ import '../services/web_url.dart';
 import '../ui/palette.dart';
 import '../ui/oferta_nuvem.dart';
 import '../ui/privacy_dialog.dart';
+import '../ui/restaurar_compras.dart';
 import '../ui/typography.dart';
 import '../ui/widgets.dart';
 import 'stats_sheet.dart';
@@ -332,6 +333,31 @@ class _SettingsState extends State<_Settings> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
+
+              // Restore purchases also here, where App Review and players
+              // look for it, not only in the Shop.
+              if (widget.services.loja.existe)
+                Semantics(
+                  button: true,
+                  label: tr('Restaurar compras'),
+                  excludeSemantics: true,
+                  onTap: () => restaurarCompras(context, widget.services),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.restore_rounded,
+                      color: Palette.accent,
+                    ),
+                    title: Text(tr('Restaurar compras'), style: bodyText(16)),
+                    subtitle: Text(
+                      tr('Recupere o que você já comprou'),
+                      style: bodyText(13, color: Palette.textDim),
+                    ),
+                    onTap: () => restaurarCompras(context, widget.services),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
 
               // Rate the game (the Play Store page)
               if (Avaliacao.temPaginaDaLoja)

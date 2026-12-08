@@ -35,9 +35,10 @@ abstract class LojaService extends ChangeNotifier {
 
   Future<ResultadoCompra> comprar(Produto produto);
 
-  /// Brings back one-time purchases (a new phone, the app reinstalled).
-  /// False when the store could not be asked (no connection, not signed in).
-  Future<bool> restaurar();
+  /// Brings back one-time purchases (a new phone, the app reinstalled):
+  /// how many this account owns, or null when the store could not be asked
+  /// (no connection, sign-in cancelled).
+  Future<int?> restaurar();
 
   /// Google Play on Android when the store answers; null elsewhere.
   static LojaService? play(ProgressStore store) => impl.criarLojaPlay(store);
@@ -58,7 +59,7 @@ class SemLoja extends LojaService {
       ResultadoCompra.indisponivel;
 
   @override
-  Future<bool> restaurar() async => false;
+  Future<int?> restaurar() async => null;
 }
 
 /// Browser tests and web debug: every purchase goes through at once.
@@ -80,6 +81,10 @@ class LojaSimulada extends LojaService {
     return ResultadoCompra.ok;
   }
 
+  /// What this install bought once, as the real store would report it.
   @override
-  Future<bool> restaurar() async => true;
+  Future<int?> restaurar() async => [
+    for (final p in Produto.values)
+      if (!p.consumivel && store.owns(p.id)) p,
+  ].length;
 }

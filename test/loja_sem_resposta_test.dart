@@ -90,8 +90,13 @@ class _AppStore extends InAppPurchasePlatform {
     return true;
   }
 
+  /// What this Apple ID bought before (sent back by a restore).
+  List<PurchaseDetails> restauraveis = [];
+
   @override
-  Future<void> restorePurchases({String? applicationUserName}) async {}
+  Future<void> restorePurchases({String? applicationUserName}) async {
+    if (restauraveis.isNotEmpty) fluxo.add(restauraveis);
+  }
 
   @override
   Future<void> completePurchase(PurchaseDetails purchase) async {
@@ -121,6 +126,7 @@ void main() {
   late ProgressStore store;
   late _AppStore appStore;
   late AppServices services;
+  late int sincronizacoes;
 
   setUpAll(() {
     // Keeps the first InAppPurchase.instance from registering the real
@@ -140,12 +146,17 @@ void main() {
     });
     store = await ProgressStore.load();
     appStore = _AppStore(resposta);
+    sincronizacoes = 0;
     InAppPurchasePlatform.instance = appStore;
     services = AppServices(
       store,
       GameFeedback(store),
       AdCoordinator(NoAdService(), store),
-      loja: LojaPlay(store, android: false),
+      loja: LojaPlay(
+        store,
+        android: false,
+        sincronizarAppStore: () async => sincronizacoes++,
+      ),
     );
   }
 
@@ -383,7 +394,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(appStore.compras, 1);
-      await tester.pump(const Duration(seconds: 1));
+      // The App Store never answers this purchase: it ends as an error, and
+      // the button stops spinning.
+      await tester.pump(LojaPlay.esperaAppStore);
+      await tester.pump();
+      expect(
+        find.text('Não deu para comprar agora. Tente de novo mais tarde.'),
+        findsOneWidget,
+      );
       semantics.dispose();
     },
     variant: _iPhone,
@@ -445,7 +463,46 @@ void main() {
 
   test('restoring asks the store, and says when it could not', () async {
     await preparar(_Resposta.parte);
-    expect(await services.loja.restaurar(), isTrue);
+    expect(await services.loja.restaurar(), 0);
     expect(appStore.consultas, 1);
+    // On iPhone the App Store itself is asked (it may ask to sign in).
+    expect(sincronizacoes, 1);
   });
+
+  test(
+    'restoring brings back what this Apple ID bought, and says how many',
+    () async {
+      await preparar(_Resposta.parte);
+      appStore.restauraveis = [
+        _transacao(
+          Produto.removerAnuncios,
+          'r1',
+          status: PurchaseStatus.restored,
+        ),
+        // A consumable is not a one-time purchase: it does not count.
+        _transacao(Produto.estrelas150, 'r2', status: PurchaseStatus.restored),
+      ];
+      expect(await services.loja.restaurar(), 1);
+      expect(store.adsRemoved, isTrue);
+      expect(appStore.finalizadas, contains('r1'));
+    },
+  );
+
+  test(
+    'restoring says it could not when the App Store sign-in fails',
+    () async {
+      await preparar(_Resposta.parte);
+      services = AppServices(
+        store,
+        GameFeedback(store),
+        AdCoordinator(NoAdService(), store),
+        loja: LojaPlay(
+          store,
+          android: false,
+          sincronizarAppStore: () async => throw Exception('cancelled'),
+        ),
+      );
+      expect(await services.loja.restaurar(), isNull);
+    },
+  );
 }

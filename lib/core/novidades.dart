@@ -218,6 +218,14 @@ abstract final class Novidades {
         DestinoNovidade.modos,
       ),
     ],
+    15: [
+      Novidade(
+        'Restaurar compras',
+        'Trocou de celular? Em Configurações (ou na Loja), toque em '
+            'Restaurar compras e recupere o que já comprou.',
+        DestinoNovidade.configuracoes,
+      ),
+    ],
   };
 
   /// How many are shown at once.
