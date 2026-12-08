@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 
 import '../services/analytics.dart';
 import '../services/progress_store.dart';
@@ -20,10 +21,18 @@ LojaService? criarLojaPlay(ProgressStore store) =>
 /// back and the ones the store finished while the game was closed. Purchases
 /// are checked by the store on the phone; there is no server of ours yet.
 class LojaPlay extends LojaService {
-  LojaPlay(super.store, {@visibleForTesting bool? android})
-    : _android = android ?? Platform.isAndroid;
+  LojaPlay(
+    super.store, {
+    @visibleForTesting bool? android,
+    @visibleForTesting Future<void> Function()? sincronizarAppStore,
+  }) : _android = android ?? Platform.isAndroid,
+       _sincronizar = sincronizarAppStore;
 
   final bool _android;
+  final Future<void> Function()? _sincronizar;
+
+  /// One-time products that came back during a restore (null otherwise).
+  Set<String>? _restauradas;
   final _iap = InAppPurchase.instance;
   final _detalhes = <String, ProductDetails>{};
   final _esperando = <String, Completer<ResultadoCompra>>{};
@@ -118,14 +127,35 @@ class LojaPlay extends LojaService {
 
   /// The purchases come back through the purchase stream, so it must be
   /// listened to first (it is, once the store was asked for the products).
+  ///
+  /// On iPhone the App Store is asked first (AppStore.sync): it may ask the
+  /// player to sign in with the Apple ID, and brings this account's
+  /// purchases from Apple, not only the ones the phone remembers. That is
+  /// what App Review expects from "Restore purchases" (guideline 3.1.1).
   @override
-  Future<bool> restaurar() async {
+  Future<int?> restaurar() async {
     try {
       if (_assinatura == null) await iniciar();
+      _restauradas = <String>{};
+      if (!_android) {
+        await (_sincronizar ??
+            () => _iap
+                .getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>()
+                .sync())();
+      }
       await _iap.restorePurchases();
-      return true;
+      // The restored purchases arrive on the stream right after.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      Future<void> fila;
+      do {
+        fila = _fila;
+        await fila;
+      } while (!identical(fila, _fila));
+      return _restauradas!.length;
     } catch (_) {
-      return false;
+      return null;
+    } finally {
+      _restauradas = null;
     }
   }
 
@@ -170,6 +200,7 @@ class LojaPlay extends LojaService {
     switch (compra.status) {
       case PurchaseStatus.purchased || PurchaseStatus.restored:
         final produto = Produto.porId(id);
+        if (produto != null && !produto.consumivel) _restauradas?.add(id);
         if (produto != null) {
           final compraId = _idDaCompra(compra);
           final nova = !_jaEntregue(produto, compraId);

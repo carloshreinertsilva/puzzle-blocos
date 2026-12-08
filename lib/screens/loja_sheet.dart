@@ -13,6 +13,7 @@ import '../shop/produtos.dart';
 import '../ui/capi.dart';
 import '../ui/ofertas_do_dia.dart';
 import '../ui/palette.dart';
+import '../ui/restaurar_compras.dart';
 import '../ui/typography.dart';
 import '../ui/widgets.dart';
 import 'passe_sheet.dart';
@@ -113,20 +114,9 @@ class _LojaState extends State<_Loja> {
 
   Future<void> _restaurar() async {
     if (_restaurando) return;
-    widget.services.feedback.click();
     setState(() => _restaurando = true);
-    final ok = await _loja.restaurar();
-    if (!mounted) return;
-    setState(() => _restaurando = false);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? tr('Pronto! Suas compras foram verificadas.')
-              : tr('Não deu para verificar suas compras agora. Tente de novo.'),
-        ),
-      ),
-    );
+    await restaurarCompras(context, widget.services);
+    if (mounted) setState(() => _restaurando = false);
   }
 
   @override
@@ -167,16 +157,30 @@ class _LojaState extends State<_Loja> {
                 label: tr('Restaurar compras'),
                 excludeSemantics: true,
                 onTap: _restaurando ? null : _restaurar,
-                child: TextButton.icon(
-                  onPressed: _restaurando ? null : _restaurar,
-                  icon: const Icon(
-                    Icons.restore_rounded,
-                    size: 18,
-                    color: Palette.textDim,
-                  ),
-                  label: Text(
-                    _restaurando ? tr('Abrindo…') : tr('Restaurar compras'),
-                    style: displayText(15, color: Palette.textDim),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: OutlinedButton.icon(
+                    onPressed: _restaurando ? null : _restaurar,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Palette.text,
+                      side: const BorderSide(color: Palette.accent, width: 1.5),
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.restore_rounded,
+                      size: 20,
+                      color: Palette.accent,
+                    ),
+                    label: Text(
+                      _restaurando
+                          ? tr('Verificando…')
+                          : tr('Restaurar compras'),
+                      style: displayText(16, color: Palette.text),
+                    ),
                   ),
                 ),
               ),

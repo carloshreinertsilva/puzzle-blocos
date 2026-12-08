@@ -24,6 +24,30 @@ test.describe('Loja do Capi', () => {
     await expect(page.getByRole('button', { name: /^Comprar Remover anúncios por/ })).toHaveCount(0);
   });
 
+  test('restaurar compras: na Loja e nas Configurações, com aviso do que voltou', async ({ page }) => {
+    // App Review (guideline 3.1.1) looks for a distinct "Restore" button.
+    await openApp(page, { stars: 5 });
+    await page.getByRole('button', { name: 'Loja' }).click();
+    await expect(page.getByText('Loja do Capi')).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Restaurar compras' }).click();
+    await expect(page.getByText(/^Nenhuma compra para restaurar nesta conta/)).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: 'Ok' }).click();
+
+    await page.getByRole('button', { name: /^Comprar Remover anúncios por/ }).click();
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('flutter.adsRemoved')), { timeout: 15_000 })
+      .toBe('true');
+    await page.getByRole('button', { name: 'Restaurar compras' }).click();
+    await expect(page.getByText('Pronto! 1 compra restaurada.')).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: 'Ok' }).click();
+    await page.getByRole('button', { name: 'Fechar' }).click();
+    await expect(page.getByText('Loja do Capi')).toHaveCount(0, { timeout: 10_000 });
+
+    await page.getByRole('button', { name: 'Configurações' }).click();
+    await page.getByRole('button', { name: 'Restaurar compras' }).click({ timeout: 30_000 });
+    await expect(page.getByText('Pronto! 1 compra restaurada.')).toBeVisible({ timeout: 10_000 });
+  });
+
   test('a loja fecha pelo botão Fechar', async ({ page }) => {
     await openApp(page, { stars: 5 });
     await page.getByRole('button', { name: 'Loja' }).click();

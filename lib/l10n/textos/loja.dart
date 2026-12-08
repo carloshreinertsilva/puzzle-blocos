@@ -451,6 +451,14 @@ const Map<String, String> enLoja = {
       'Today: {item} (legendary). New deals every day.',
   'Estrelas': 'Stars',
   'Restaurar compras': 'Restore purchases',
+  'Verificando…': 'Checking…',
+  'Recupere o que você já comprou': "Get back what you've already bought",
+  'Nenhuma compra para restaurar nesta conta. Estrelas, Kit, Cofrinho '
+          'e Passe são usados na hora e não voltam.':
+      'No purchases to restore on this account. Stars, the Tool kit, the '
+      'Piggy Bank and the Pass are used right away and do not come back.',
+  'Pronto! {n} compra restaurada.': 'Done! {n} purchase restored.',
+  'Pronto! {n} compras restauradas.': 'Done! {n} purchases restored.',
   'O pagamento é feito pelo Google Play. Nada aqui é sorteio: '
           'você sempre sabe o que está comprando.':
       'Payment is handled by Google Play. Nothing here is random: '
@@ -977,6 +985,14 @@ const Map<String, String> esLoja = {
       'Hoy: {item} (legendario). Ofertas nuevas cada día.',
   'Estrelas': 'Estrellas',
   'Restaurar compras': 'Restaurar compras',
+  'Verificando…': 'Verificando…',
+  'Recupere o que você já comprou': 'Recupera lo que ya compraste',
+  'Nenhuma compra para restaurar nesta conta. Estrelas, Kit, Cofrinho '
+          'e Passe são usados na hora e não voltam.':
+      'No hay compras para restaurar en esta cuenta. Las estrellas, el Kit, '
+      'la Alcancía y el Pase se usan al momento y no vuelven.',
+  'Pronto! {n} compra restaurada.': '¡Listo! {n} compra restaurada.',
+  'Pronto! {n} compras restauradas.': '¡Listo! {n} compras restauradas.',
   'O pagamento é feito pelo Google Play. Nada aqui é sorteio: '
           'você sempre sabe o que está comprando.':
       'El pago se hace con Google Play. Nada aquí es al azar: '
