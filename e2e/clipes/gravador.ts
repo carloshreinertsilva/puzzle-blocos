@@ -75,7 +75,11 @@ export class Gravador {
     private nome: string,
     private saida = join(__dirname, 'saida'),
     /** Tamanho do MP4 e se o cartão final mostra as lojas. */
-    private formato = { largura: 1080, altura: 1920, semLojas: false },
+    private formato: { largura: number; altura: number; semLojas: boolean; semAbertura?: boolean } = {
+      largura: 1080,
+      altura: 1920,
+      semLojas: false,
+    },
   ) {
     this.pasta = join(this.saida, `.quadros-${nome}`);
   }
@@ -142,6 +146,16 @@ export class Gravador {
   private async foto() {
     await this.page.waitForTimeout(40);
     return this.page.screenshot({ type: 'jpeg', quality: 92 });
+  }
+
+  /** O número do próximo quadro (para marcar momentos do vídeo). */
+  get agora() {
+    return this.n;
+  }
+
+  /** Para os vídeos curtos: a gravação crua, montada depois (montagem.ts). */
+  get quadros() {
+    return this.pasta;
   }
 
   /** [ms] milissegundos de vídeo. */
@@ -243,7 +257,7 @@ export class Gravador {
       const saida = Math.max(0, Math.min(1, seg(ate - this.n) / 0.3));
       legenda = Math.min(entrada, saida);
     }
-    const intro = seg(this.n - this.inicio);
+    const intro = this.formato.semAbertura ? -1 : seg(this.n - this.inicio);
     const fim = this.fim.de >= 0 ? seg(this.n - this.fim.de) : -1;
     await this.page.evaluate((c) => (window as any).__clipe.desenhar(c), {
       x, y, dedo, escala, html, legenda: fim >= 0 ? 0 : legenda, topo: this.texto.topo,
