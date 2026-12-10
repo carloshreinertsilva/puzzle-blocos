@@ -37,6 +37,19 @@ campanha continua pausada até o Carlos decidir.
 | @capijogos | não confirmei | ❌ ocupado (locadora de jogos) | ❌ ocupado |
 | @chstech | não verifiquei (descartado: soa como consultoria) | | |
 
+**Segunda rodada (10/12, depois de o Carlos preferir "games"):** a ideia é
+ter um nome global, porque os jogos saem em vários idiomas.
+
+| Nome | Instagram | TikTok | YouTube |
+|---|---|---|---|
+| **@capigamesapp** | ✅ | ✅ | ✅ |
+| **@playcapigames** | ✅ | ✅ | ✅ |
+| @capi.games.app | ✅ | ✅ | ✅ |
+| @playcapi.games | ✅ | ✅ | ✅ |
+| @capi.games.official | ✅ | ✅ | ✅ |
+| @capi_games | | ❌ ocupado | |
+| @thecapigames | | ❌ ocupado | |
+
 "Parece livre" quer dizer que a página dá "não disponível". Também pode ser
 uma conta desativada ou suspensa. Só dá para ter certeza na hora de trocar o
 nome, porque a própria rede avisa se o nome está ocupado.
@@ -44,7 +57,16 @@ nome, porque a própria rede avisa se o nome está ocupado.
 **Correção do ponto de partida:** o Instagram é **@capiblocks**, sem o
 sublinhado. O **@_capiblocks** é o TikTok.
 
-### Recomendação: @jogosdocapi nas três redes
+### Preferência do Carlos (10/12): "capi games"
+
+O Carlos prefere "games" a "jogos", por soar global, já que os jogos saem em
+vários idiomas. Não gosta do ponto no meio. Sem ponto e livre nas três
+redes, a recomendação passa a ser **@capigamesapp**. A alternativa é
+**@playcapigames**. O nome de exibição fica **"Capi Games"**, e é esse nome
+que aparece em negrito e entra na busca. Onde o texto abaixo diz
+@jogosdocapi, leia o nome escolhido.
+
+### Primeira recomendação: @jogosdocapi nas três redes
 
 - **@capigames está ocupado em todas as redes.** Nome diferente em cada uma
   confunde quem procura.
@@ -344,9 +366,11 @@ criativo. Só com o OK dele.
 
 ## Decisões para o Carlos
 
-1. **Nome do perfil:** @jogosdocapi nas três redes (recomendado), @capi.games
-   (só no Instagram e no YouTube), ou manter @capiblocks e @_capiblocks.
-2. **Nome de exibição:** "Jogos do Capi" ou "Capi Games".
+1. **Nome do perfil:** "games", como o Carlos prefere. **@capigamesapp**
+   (recomendado, sem ponto) ou @playcapigames, os dois livres nas três
+   redes. Outra opção é @capi.games no Instagram e no YouTube, com
+   @capi.games.app no TikTok.
+2. **Nome de exibição:** "Capi Games".
 3. **Contas reserva** @capiblocks e @_capiblocks depois da troca (você cria;
    senha e código ficam com você).
 4. **Canal do YouTube** para os Shorts: criar @jogosdocapi?
