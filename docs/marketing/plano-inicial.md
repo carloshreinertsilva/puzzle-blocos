@@ -61,38 +61,30 @@ nome, porque a própria rede avisa se o nome está ocupado.
 **Correção do ponto de partida:** o Instagram é **@capiblocks**, sem o
 sublinhado. O **@_capiblocks** é o TikTok.
 
-### Preferência do Carlos (10/12): "capi games"
+### Escolhido (10/12): @playcapigames nas três redes
 
 O Carlos prefere "games" a "jogos", por soar global, já que os jogos saem em
-vários idiomas. Não gosta do ponto no meio. Sem ponto e livre nas três
-redes, a recomendação passa a ser **@capigamesapp**. A alternativa é
-**@playcapigames**. O nome de exibição fica **"Capi Games"**, e é esse nome
-que aparece em negrito e entra na busca. Onde o texto abaixo diz
-@jogosdocapi, leia o nome escolhido.
+vários idiomas, e não gosta do ponto no meio. Escolheu **@playcapigames**:
 
-### Primeira recomendação: @jogosdocapi nas três redes
-
-- **@capigames está ocupado em todas as redes.** Nome diferente em cada uma
-  confunde quem procura.
-- **@jogosdocapi** está livre nas três. É português claro e diz o que o perfil
-  é: um lugar com vários jogos, todos com o Capi.
-- **Nome de exibição:** "Jogos do Capi 🦫". É o que aparece em negrito e entra
-  na busca. Também pode ficar "Capi Games" se o Carlos preferir o som em
-  inglês: o nome de exibição pode repetir o de outras contas.
+- **Livre nas três redes** (Instagram, TikTok e YouTube), conferido em 10/12.
+  O mesmo nome em todas evita confusão para quem procura.
+- **Sem ponto** e lê como um convite: "play Capi games".
+- **Nome de exibição:** "Capi Games 🦫". É o que aparece em negrito e entra
+  na busca, então o "play" do @ quase não pesa.
 - O Wisp! entra como "jogo convidado". O nome do perfil continua verdadeiro.
 
-**Alternativa:** @capi.games no Instagram e no YouTube, com outro nome no
-TikTok. Fica pior, porque os nomes não batem.
+O @capigames está ocupado em todas as redes, e @playcapi, @capiplay,
+@capistudios e @capistudio também têm dono (veja as tabelas acima).
 
 ### Bio (Instagram, até 150 caracteres)
 
 ```
-Jogos do Capi 🦫 Jogos leves pra jogar e desafiar os amigos
+Capi Games 🦫 Jogos leves pra jogar e desafiar os amigos
 🧱 CapiBlocks · 🔎 CapiFind · 🌊 CapiHard · 👻 Wisp!
 ⬇️ Todos grátis, links aqui
 ```
 
-- **TikTok (80 caracteres):** `Jogos do Capi 🦫 CapiBlocks, CapiFind, CapiHard e +. Grátis, link aqui ⬇️`
+- **TikTok (80 caracteres):** `Capi Games 🦫 CapiBlocks, CapiFind, CapiHard e +. Grátis, link aqui ⬇️`
 - **YouTube:** a mesma frase, com os links nas "Links" do canal.
 - **Link da bio:** hoje vai direto para a Play do CapiBlocks. Com vários
   jogos, é melhor uma página de links. Pode ser uma página nossa (por exemplo
@@ -132,7 +124,7 @@ Os vídeos dizem "link na bio", sem o nome do perfil. O que muda é pouco:
 |---|---|---|
 | Instagram @capiblocks | nome, bio, link | Trocar nome, bio e foto. Criar os destaques |
 | TikTok @_capiblocks | nome, bio "Jogo de blocos da capivara…" | Trocar nome e bio. O TikTok só deixa trocar o nome a cada 30 dias |
-| YouTube | não há canal | Criar o canal @jogosdocapi (precisa do OK) |
+| YouTube | não há canal | Criar o canal @playcapigames (precisa do OK) |
 | ManyChat (comentário CAPI → Direct) | está ligado à **conta** do Instagram, não ao nome | Deve continuar funcionando. Conferir depois da troca se os textos das mensagens citam "@capiblocks" e testar um comentário |
 | Meta Business Suite | mesma conta | Nada; conferir se continua ligado |
 | App do TikTok (Sandbox, `tool/tiktok.py`) | autorizado pela conta @_capiblocks | O token é da conta, não do nome. Testar um rascunho depois da troca |
@@ -140,7 +132,7 @@ Os vídeos dizem "link na bio", sem o nome do perfil. O que muda é pouco:
 | `docs/redes/instagram-diagnostico-2026-11-17.md` (só na pasta principal, fora do git) | cita @capiblocks | Atualizar |
 | Memórias do Claude (`tiktok-envio`, `manychat-capi`, `instagram-*`) | citam os nomes | Atualizar |
 | Site chstech.dev.br | sem redes | Oportunidade: pôr os ícones das redes no rodapé |
-| Fichas da Play e da App Store dos jogos | sem redes | Opcional: citar "@jogosdocapi" no fim da descrição |
+| Fichas da Play e da App Store dos jogos | sem redes | Opcional: citar "@playcapigames" no fim da descrição |
 
 ### Guardar o nome antigo
 
@@ -148,7 +140,7 @@ Quando um nome é trocado, o antigo fica livre. Qualquer pessoa pode pegá-lo e
 se passar pelo jogo. Por isso, **logo depois da troca**:
 
 1. Criar uma conta reserva **@capiblocks** no Instagram e **@_capiblocks** no
-   TikTok. Bio: "Agora somos @jogosdocapi 👉" e link para o perfil novo. Sem
+   TikTok. Bio: "Agora somos @playcapigames 👉" e link para o perfil novo. Sem
    posts.
 2. Também vale reservar **@capiblocks** no YouTube.
 
@@ -217,13 +209,13 @@ senha e o código de verificação ficam com ele.
 - **Divisão:** CapiBlocks 6, CapiFind 1, CapiHard 1, Wisp! 1, perfil novo 1.
 - **Duração:** 15 a 25 s. O jogo aparece já no primeiro segundo (hoje a
   retenção média é de 2 a 6 s).
-- **Hashtags base:** `#jogosdocapi #capivara #jogosmobile #jogogratis`, mais 1
+- **Hashtags base:** `#playcapigames #capivara #jogosmobile #jogogratis`, mais 1
   ou 2 de cada jogo.
 - **Isca de comentário:** "comenta CAPI que eu te mando o link" só nos posts
   do CapiBlocks, porque o ManyChat grátis vale para um post por vez.
 
-Se o nome novo não for aprovado até 14/12, o calendário vale igual, com "o
-perfil do CapiBlocks" no lugar de "Jogos do Capi". Nesse caso o post 1 vira
+Se a troca para @playcapigames não for feita até 14/12, o calendário vale igual, com "o
+perfil do CapiBlocks" no lugar de "Capi Games". Nesse caso o post 1 vira
 um CapiBlocks.
 
 ### Semana 1 (14 a 20/12)
@@ -370,14 +362,12 @@ criativo. Só com o OK dele.
 
 ## Decisões para o Carlos
 
-1. **Nome do perfil:** "games", como o Carlos prefere. **@capigamesapp**
-   (recomendado, sem ponto) ou @playcapigames, os dois livres nas três
-   redes. Outra opção é @capi.games no Instagram e no YouTube, com
-   @capi.games.app no TikTok.
+1. **Nome do perfil:** ✅ decidido em 10/12: **@playcapigames** nas três
+   redes. A troca em si só acontece com o seu OK.
 2. **Nome de exibição:** "Capi Games".
 3. **Contas reserva** @capiblocks e @_capiblocks depois da troca (você cria;
    senha e código ficam com você).
-4. **Canal do YouTube** para os Shorts: criar @jogosdocapi?
+4. **Canal do YouTube** para os Shorts: criar @playcapigames?
 5. **CapiMatch!:** onde está o projeto e se ele entra na divulgação.
 6. **Calendário de 14 a 27/12:** aprovar os 10 posts como estão, ou pedir
    ajustes.
