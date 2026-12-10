@@ -363,7 +363,8 @@ criativo. Só com o OK dele.
 ## Decisões para o Carlos
 
 1. **Nome do perfil:** ✅ decidido em 10/12: **@playcapigames** nas três
-   redes. A troca em si só acontece com o seu OK.
+   redes. **Instagram trocado em 10/12** (@playcapigames, "Capi Games 🦫").
+   Falta o TikTok, que precisa estar logado no Chrome.
 2. **Nome de exibição:** "Capi Games".
 3. **Contas reserva** @capiblocks e @_capiblocks depois da troca (você cria;
    senha e código ficam com você).
