@@ -364,7 +364,8 @@ criativo. Só com o OK dele.
 
 1. **Nome do perfil:** ✅ decidido em 10/12: **@playcapigames** nas três
    redes. **Instagram trocado em 10/12** (@playcapigames, "Capi Games 🦫").
-   Falta o TikTok, que precisa estar logado no Chrome.
+   **TikTok trocado em 10/12** (@playcapigames). O apelido ainda é
+   "CapiBlocks!": o TikTok só libera a troca para "Capi Games 🦫" em 17/12.
 2. **Nome de exibição:** "Capi Games".
 3. **Contas reserva** @capiblocks e @_capiblocks depois da troca (você cria;
    senha e código ficam com você).
