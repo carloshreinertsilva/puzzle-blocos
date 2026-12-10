@@ -49,6 +49,10 @@ ter um nome global, porque os jogos saem em vários idiomas.
 | @capi.games.official | ✅ | ✅ | ✅ |
 | @capi_games | | ❌ ocupado | |
 | @thecapigames | | ❌ ocupado | |
+| @playcapi | ❌ ocupado ("capi play", 8 seguidores) | não verificado | não verificado |
+| @capiplay | ✅ | ❌ ocupado (privada, 29 seguidores) | ❌ ocupado ("CapiPlay_", Minecraft, 1,3 mil inscritos) |
+| @capistudios | ❌ ocupado (roupas, Berlim) | não verificado | não verificado |
+| @capistudio | ❌ ocupado | ❌ ocupado (98 seguidores) | ❌ ocupado ("Capi Studio", design) |
 
 "Parece livre" quer dizer que a página dá "não disponível". Também pode ser
 uma conta desativada ou suspensa. Só dá para ter certeza na hora de trocar o
