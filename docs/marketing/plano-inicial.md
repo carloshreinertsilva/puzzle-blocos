@@ -209,7 +209,8 @@ visualização é o meme com o jogo ou o mascote como personagem. Anúncio de
 novidade rende pouco até para os grandes.
 
 - **Ritmo:**
-  - **TikTok:** 1 vídeo por dia (14 posts).
+  - **TikTok:** 2 vídeos por dia desde o pedido de 11/12: um do CapiBlocks ou
+    do perfil e um dos outros jogos, em rodízio.
   - **Instagram:** 3 reels por semana, só os que melhor se encaixam lá
     (marcados com **IG**). Todo post do Instagram também vai para os Shorts.
 - **Divisão dos 14:**
@@ -239,43 +240,41 @@ novidade rende pouco até para os grandes.
   cima. As reações do Capi saem das artes que já existem (`art/`), sem mexer
   no Capi 3D. A voz é a VoxCPM2, só onde ajudar.
 
-### Semana 1 (14 a 20/12)
+### Semana 1 (14 a 20/12): produzida em 11/12, esperando aprovação
 
-**1. Seg 14/12 · Meme · Perfil · IG**
-- **Na tela:** "o Capi quando descobre que agora tem 4 jogos". O Capi
-  dramático (zoom no rosto, som de suspense) e cortes de 1 s de cada jogo.
-- **Pergunta:** "Qual você joga primeiro? 1, 2, 3 ou 4?"
+Pedido do Carlos em 11/12: vídeos também do CapiHard, do Wisp! e do
+CapiFind!. Por isso a semana tem **2 vídeos por dia**:
+- **19h30:** um do CapiBlocks ou do perfil.
+- **12h:** um de outro jogo, em rodízio entre CapiFind!, CapiHard e Wisp!.
 
-**2. Ter 15/12 · Desafio · CapiBlocks · IG (isca CAPI)**
-- **Na tela:** "Onde você colocaria esta peça? A, B ou C". O tabuleiro quase
-  cheio fica parado 3 s com as letras. Sem resposta no vídeo.
-- **Pergunta:** "Responde antes de ver o próximo vídeo 👀"
+Ficam 13 vídeos. Domingo tem só um.
 
-**3. Qua 16/12 · Meme · CapiBlocks**
-- **Na tela:** "eu: só preciso de uma peça reta / o CapiBlocks:". Aparecem
-  3 peças em L, e corta para o Capi chorando.
-- **Pergunta:** "Acontece só comigo?"
+- **Arquivos:** `D:\Claude\midia\semana-2026-12-14\videos\`, em
+  1080x1920 a 60 fps e sem som (a música entra no app).
+- **Legendas:** em `legendas.md`, na mesma pasta.
+- **Montagem:** pelo `tool/redes/montagem.py`. As cenas saem do
+  `e2e/clipes/redes.spec.ts` e dos gravadores do CapiHard, do CapiFind! e do
+  Wisp!.
 
-**4. Qui 17/12 · Desafio (resposta) · CapiBlocks**
-- **Na tela:** "Resposta de ontem: era a ___". A jogada e as 3 linhas
-  explodindo em câmera lenta.
-- **Pergunta:** "Quem acertou? Novo desafio amanhã."
+| # | Dia | Jogo | Vídeo | IG |
+|---|---|---|---|---|
+| 1 | Seg 14, 19h30 | Perfil | "o Capi quando descobre que agora tem 4 jogos" + 1 s de cada jogo | IG |
+| 2 | Seg 14, 12h | CapiFind! | "Acha as 5 capivaras em 5 segundos?" com contagem | |
+| 3 | Ter 15, 19h30 | CapiBlocks | "Onde o quadradão limpa mais linhas? A, B ou C" | IG (isca CAPI) |
+| 4 | Ter 15, 12h | CapiHard | "eu na fase 1 / eu na fase 200" | IG |
+| 5 | Qua 16, 19h30 | CapiBlocks | "eu: só preciso de uma peça reta / o CapiBlocks:" | |
+| 6 | Qua 16, 12h | Wisp! | "uma caverna nova por dia" e os rastros de quem já jogou | |
+| 7 | Qui 17, 19h30 | CapiBlocks | resposta do A/B/C: era a B, 4 linhas de uma vez | |
+| 8 | Qui 17, 12h | CapiFind! | "Nível 2: 6 capivaras", contagem de 8 s | |
+| 9 | Sex 18, 19h30 | CapiBlocks | "POV: são 3 da manhã e você disse 'só mais uma'" | IG |
+| 10 | Sex 18, 12h | CapiHard | "olha o contador de mortes" na fase do chefe | |
+| 11 | Sáb 19, 12h | CapiBlocks | "3 dicas que ninguém te conta" | |
+| 12 | Sáb 19, 18h | Wisp! | "você voa junto com os fantasmas de hoje" | |
+| 13 | Dom 20, 12h | CapiBlocks | "nota de 0 a 10 pra esse combo?" | |
 
-**5. Sex 18/12 · Em breve · CapiHard · IG**
-- **Na tela:** "fase 1 vs fase 200". Corte seco do fácil para o impossível,
-  com o jacaré e os espinhos.
-- **Pergunta:** "Até qual fase você chegaria? Sai em breve."
-
-**6. Sáb 19/12, 12h · Meme · CapiBlocks**
-- **Na tela:** "POV: são 3 da manhã e você disse 'só mais uma partida'". Tela
-  escura, o combo, o placar e o Capi com olheira.
-- **Pergunta:** "Que horas você parou ontem?"
-
-**7. Dom 20/12, 12h · Dica · CapiBlocks**
-- **Na tela:** "3 dicas que ninguém te conta no CapiBlocks". Os cantos
-  primeiro, o espaço para a 3x3 e guardar o martelo para a hora certa
-  (1 dica a cada 3 s).
-- **Pergunta:** "Qual você não sabia?"
+Os vídeos de jogo que ainda não saiu (CapiFind! e CapiHard) terminam com
+"chega em breve". O Wisp! já roda no navegador, então o link na bio leva a
+ele.
 
 ### Semana 2 (21 a 27/12)
 
