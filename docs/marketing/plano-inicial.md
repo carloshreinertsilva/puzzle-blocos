@@ -203,113 +203,136 @@ senha e o código de verificação ficam com ele.
 
 ## 3. Calendário das 2 primeiras semanas (14 a 27/12)
 
-- **Ritmo:** 5 posts por semana. O mesmo vídeo vertical vai para Reels,
-  TikTok e Shorts.
-- **Horário:** 19h30 (o horário em que já postamos). Nos fins de semana, 12h.
-- **Divisão:** CapiBlocks 6, CapiFind 1, CapiHard 1, Wisp! 1, perfil novo 1.
-- **Duração:** 15 a 25 s. O jogo aparece já no primeiro segundo (hoje a
-  retenção média é de 2 a 6 s).
-- **Hashtags base:** `#playcapigames #capivara #jogosmobile #jogogratis`, mais 1
-  ou 2 de cada jogo.
-- **Isca de comentário:** "comenta CAPI que eu te mando o link" só nos posts
-  do CapiBlocks, porque o ManyChat grátis vale para um post por vez.
+Refeito em 11/12 com base no estudo
+[`estudo-conteudo.md`](estudo-conteudo.md). Nos jogos do gênero, quem dá
+visualização é o meme com o jogo ou o mascote como personagem. Anúncio de
+novidade rende pouco até para os grandes.
 
-Se a troca para @playcapigames não for feita até 14/12, o calendário vale igual, com "o
-perfil do CapiBlocks" no lugar de "Capi Games". Nesse caso o post 1 vira
-um CapiBlocks.
+- **Ritmo:**
+  - **TikTok:** 1 vídeo por dia (14 posts).
+  - **Instagram:** 3 reels por semana, só os que melhor se encaixam lá
+    (marcados com **IG**). Todo post do Instagram também vai para os Shorts.
+- **Divisão dos 14:**
+  - 6 memes com o Capi
+  - 3 desafios ou recordes
+  - 1 dica
+  - 3 de jogo novo, "em breve" ou convidado
+  - 1 do Capi no mundo real
+- **Por jogo:**
+  - CapiBlocks: 8
+  - perfil ou mascote: 2
+  - CapiFind: 1
+  - CapiHard: 2
+  - Wisp!: 1
+- **Duração:** de 7 a 15 s. A frase na tela aparece já no **primeiro segundo**
+  e fica até o fim, para o vídeo ser assistido de novo.
+- **Som:** música em alta do TikTok, colocada no app na hora de publicar (o
+  rascunho vai sem som, pelo `tool/tiktok.py`). No Instagram, áudio em alta
+  dos Reels.
+- **Horário:** 19h30 nos dias úteis e 12h nos fins de semana.
+- **Fim de todo vídeo:** uma pergunta para comentar. A isca "comenta CAPI que
+  eu te mando o link" (ManyChat) fica só no post do Instagram da semana com
+  mais chance de rodar.
+- **Hashtags:** `#capiblocks #capivara #jogosmobile #puzzle` mais 1 do momento
+  (#natal, #fyp). Poucas e específicas.
+- **Produção:** os clipes saem do Playwright (`e2e/clipes/`), com o texto por
+  cima. As reações do Capi saem das artes que já existem (`art/`), sem mexer
+  no Capi 3D. A voz é a VoxCPM2, só onde ajudar.
 
 ### Semana 1 (14 a 20/12)
 
-**1. Seg 14/12, 19h30 · Reels + TikTok + Shorts · Perfil novo · Apresentação**
-- **Roteiro (20 s):** o Capi diz, na voz dele: "Agora a gente tem mais jogo!".
-  Depois, cortes de 3 s de cada jogo, com o nome na tela: CapiBlocks,
-  CapiFind (em breve), CapiHard (em breve) e Wisp! (convidado). Fecha com
-  "Qual você quer jogar primeiro?".
-- **Legenda:** "O CapiBlocks ganhou irmãos 🦫 Agora aqui é a casa de todos os
-  jogos do Capi. Qual você quer ver primeiro? 1, 2, 3 ou 4?"
-- **Chamada:** "Segue pra ver cada um nascer."
+**1. Seg 14/12 · Meme · Perfil · IG**
+- **Na tela:** "o Capi quando descobre que agora tem 4 jogos". O Capi
+  dramático (zoom no rosto, som de suspense) e cortes de 1 s de cada jogo.
+- **Pergunta:** "Qual você joga primeiro? 1, 2, 3 ou 4?"
 
-**2. Ter 15/12, 19h30 · TikTok + Reels + Shorts · CapiBlocks · Desafio**
-- **Roteiro:** o clipe `desafio` regravado, com o gancho no primeiro segundo:
-  tabuleiro quase cheio, "Onde você coloca essa peça?", 3 s parado, a jogada
-  e a limpeza.
-- **Legenda:** "Pensa rápido: onde essa peça limpa TUDO? Responde antes de ver
-  😏 Comenta CAPI que eu te mando o link do jogo."
-- **Chamada:** comentar CAPI (ManyChat).
+**2. Ter 15/12 · Desafio · CapiBlocks · IG (isca CAPI)**
+- **Na tela:** "Onde você colocaria esta peça? A, B ou C". O tabuleiro quase
+  cheio fica parado 3 s com as letras. Sem resposta no vídeo.
+- **Pergunta:** "Responde antes de ver o próximo vídeo 👀"
 
-**3. Qua 16/12, 19h30 · Reels + TikTok · CapiHard · Bastidor, "em breve"**
-- **Roteiro (15 s):** compilação de 5 mortes rápidas (espinho, jacaré,
-  correnteza), contador "Mortes: 37", depois a vitória e "Fase 20 de 200".
-- **Legenda:** "Estou fazendo o jogo mais difícil do Capi. Ele morreu 37
-  vezes nessa fase 😅 Você passaria? Em breve."
-- **Chamada:** "Segue pra saber quando sai."
+**3. Qua 16/12 · Meme · CapiBlocks**
+- **Na tela:** "eu: só preciso de uma peça reta / o CapiBlocks:". Aparecem
+  3 peças em L, e corta para o Capi chorando.
+- **Pergunta:** "Acontece só comigo?"
 
-**4. Qui 17/12, 19h30 · TikTok + Reels + Shorts · CapiBlocks · Satisfatório**
-- **Roteiro:** o clipe `combos` (três tabuleiros, "1, 2 ou 3?"), com música
-  em alta no app.
-- **Legenda:** "Só combos satisfatórios 🧱 Qual foi o melhor: 1, 2 ou 3?
-  CapiBlocks é grátis, link na bio."
-- **Chamada:** instalar (link na bio).
+**4. Qui 17/12 · Desafio (resposta) · CapiBlocks**
+- **Na tela:** "Resposta de ontem: era a ___". A jogada e as 3 linhas
+  explodindo em câmera lenta.
+- **Pergunta:** "Quem acertou? Novo desafio amanhã."
 
-**5. Sáb 19/12, 12h · Reels + TikTok + Shorts · Wisp! · Jogo convidado**
-- **Roteiro (15 s):** "O Capi trouxe um amigo." A caverna do dia, os
-  fantasmas de todo mundo explodindo no mesmo ponto, e o jogador passando.
-  Na tela: "Meu recorde de hoje: X m. Bate aí."
-- **Legenda:** "Jogo convidado 👻 Wisp! tem uma caverna nova por dia, igual
-  pra todo mundo. Você voa com os fantasmas de quem já jogou. Joga no
-  navegador e me conta seu recorde: fase-do-dia.vercel.app"
-- **Chamada:** jogar hoje e comentar o recorde.
+**5. Sex 18/12 · Em breve · CapiHard · IG**
+- **Na tela:** "fase 1 vs fase 200". Corte seco do fácil para o impossível,
+  com o jacaré e os espinhos.
+- **Pergunta:** "Até qual fase você chegaria? Sai em breve."
+
+**6. Sáb 19/12, 12h · Meme · CapiBlocks**
+- **Na tela:** "POV: são 3 da manhã e você disse 'só mais uma partida'". Tela
+  escura, o combo, o placar e o Capi com olheira.
+- **Pergunta:** "Que horas você parou ontem?"
+
+**7. Dom 20/12, 12h · Dica · CapiBlocks**
+- **Na tela:** "3 dicas que ninguém te conta no CapiBlocks". Os cantos
+  primeiro, o espaço para a 3x3 e guardar o martelo para a hora certa
+  (1 dica a cada 3 s).
+- **Pergunta:** "Qual você não sabia?"
 
 ### Semana 2 (21 a 27/12)
 
-**6. Seg 21/12, 19h30 · Reels + TikTok + Shorts · CapiBlocks · Natal**
-- **Roteiro:** o clipe `natal`. O Capi de gorro no menu e um combo no
-  Infinito. Fecha com o Capi falando "Feliz Natal!" (voz VoxCPM2).
-- **Legenda:** "O Capi já entrou no clima 🎄 Bora fechar o ano com um combo?
-  Comenta CAPI que eu te mando o link."
-- **Chamada:** comentar CAPI.
+**8. Seg 21/12 · Meme · CapiBlocks · IG**
+- **Na tela:** "o Capi pedindo presente de Natal / o Papai Noel:". Ele ganha
+  uma peça 1x1. Gorro de Natal no Capi.
+- **Pergunta:** "Que peça você queria ganhar? 🎄"
 
-**7. Ter 22/12, 19h30 · Carrossel no Instagram + vídeo no TikTok · CapiFind! · Desafio**
-- **Roteiro:** página 1, "Ache as 4 capivaras. Só 2% acertam" (tabuleiro
-  5x5). Página 2, as regras em uma linha. Página 3, a dica. Página 4, a
-  resposta, com "volta e confere". No TikTok, o mesmo em vídeo: tabuleiro
-  parado por 5 s e a resolução.
-- **Legenda:** "Uma capivara em cada linha, coluna e cor, e nenhuma
-  encostada na outra. Achou? Responde com as casas 👇 CapiFind!, em breve."
-- **Chamada:** comentar a resposta e seguir.
+**9. Ter 22/12 · Desafio · CapiFind!**
+- **Na tela:** "Acha as 4 capivaras em 5 segundos?". O tabuleiro parado com
+  um cronômetro, e a resposta só no fim.
+- **Pergunta:** "Achou em quantos segundos? CapiFind!, em breve."
 
-**8. Qua 23/12, 19h30 · TikTok + Reels + Shorts · CapiBlocks · Duelo**
-- **Roteiro:** tela dividida, dois jogadores no Duelo, placar subindo e um
-  combo no fim.
-- **Legenda:** "Marca aquele amigo que acha que te ganha no CapiBlocks 😤
-  Comenta DUELO que eu te mando o link."
-- **Chamada:** marcar um amigo e comentar.
+**10. Qua 23/12 · Recorde · CapiBlocks · IG**
+- **Na tela:** "Recorde do Capi no Blitz: X. Duvido você bater". Os últimos
+  10 s com o `+10s` piscando.
+- **Pergunta:** "Manda print do seu recorde. Os melhores vão pro story 🏆"
 
-**9. Qui 24/12, 12h · Reels + TikTok · CapiBlocks · Vila / filhotes**
-- **Roteiro:** os filhotes do Capi na Vila, a obra subindo, o guarda-roupa de
-  Natal. Mais calmo, para a véspera.
-- **Legenda:** "Enquanto a ceia não sai, o Capi cuida da vila 🏡🦫 Grátis na
-  Play, link na bio."
-- **Chamada:** instalar.
+**11. Qui 24/12, 12h · Mundo real · Perfil**
+- **Na tela:** "fizemos o CapiBlocks de papel". Peças recortadas no papel
+  colorido, montando um combo em cima da mesa, e o mesmo combo no jogo.
+  Precisa de 10 min de gravação com o celular; se não der, troca pelo
+  clipe `natal`.
+- **Pergunta:** "Ficou melhor que o jogo?"
 
-**10. Sáb 26/12, 12h · TikTok + Reels + Shorts · CapiBlocks · Recorde**
-- **Roteiro:** os últimos 10 s de uma partida no Blitz, o relógio piscando e
-  o `+10s`. Na tela: "Recorde do Capi: X pontos. Bate e manda print."
-- **Legenda:** "Desafio de fim de ano: bate o recorde do Capi no Blitz e
-  manda o print. Os melhores vão pro story 🏆"
-- **Chamada:** instalar e mandar o print (gera conteúdo para os stories).
+**12. Sex 25/12, 12h · Meme · CapiBlocks**
+- **Na tela:** "a família na ceia / eu no banheiro jogando CapiBlocks". O
+  Capi escondido com o celular.
+- **Pergunta:** "Marca quem faz isso 😂"
 
-**Stories (sem calendário fixo):** repostar cada post, fazer enquetes ("qual
-jogo sai primeiro?") e mostrar os prints dos jogadores. São mais leves e não
-precisam de aprovação um a um. A semana aprovada já os inclui.
+**13. Sáb 26/12, 12h · Convidado · Wisp!**
+- **Na tela:** "uma caverna por dia, igual pra todo mundo". Os fantasmas de
+  todo mundo explodindo no mesmo ponto, e o jogador passando.
+- **Pergunta:** "Bate meu recorde de hoje: X m? Joga no navegador:
+  fase-do-dia.vercel.app"
+
+**14. Dom 27/12, 12h · Meme · CapiHard · IG**
+- **Na tela:** "eu na fase 1 / eu na fase 37". O Capi calmo e depois
+  descabelado, com o contador "Mortes: 37" na tela.
+- **Pergunta:** "Quantas vezes você morreria aqui?"
+
+**Stories (sem calendário fixo):** repostar os posts, fazer enquetes ("A, B
+ou C?", "qual jogo sai primeiro?") e mostrar os prints de recorde dos
+jogadores. Não precisam de aprovação um a um.
+
+**Como saber o que funcionou:** no dia 28/12, ordenar os 14 vídeos por
+visualizações e por tempo assistido. Os 3 melhores formatos ganham 2 versões
+novas na semana seguinte, e os 3 piores saem.
 
 ---
+
 
 ## 4. Rotina semanal do gestor
 
 | Quando | O quê | Quem |
 |---|---|---|
-| **Segunda de manhã** | Relatório da semana anterior e plano da próxima: 5 posts, com roteiro, legenda e horário | Claude |
+| **Segunda de manhã** | Relatório da semana anterior e plano da próxima: 7 vídeos no TikTok (3 a 4 vão para o Instagram), com roteiro, legenda e horário | Claude |
 | **Segunda e terça** | Produção: gravar os clipes (Playwright), a voz do Capi (VoxCPM2), capas e textos. Arquivos em `D:\`, fora do git | Claude |
 | **Terça à noite** | **Aprovação da semana de uma vez:** o Carlos vê os vídeos e as legendas num lugar só e responde "ok" ou pede ajustes | Carlos |
 | **Quarta** | Agendar o que foi aprovado: Reels pelo Meta Business Suite, TikTok como rascunho via `tool/tiktok.py` (a música e o "publicar" ficam no app, com o Carlos), Shorts pelo YouTube Studio | Claude, com o OK no chat |
@@ -343,7 +366,7 @@ por dia sem anúncio.
 | Seguidores no TikTok | 50 | 150 |
 | Inscritos no YouTube | 20 | 50 |
 | Tempo médio assistido | 6 s ou mais | 8 s ou mais |
-| Posts com mais de 1.000 views | 3 | 8 |
+| Posts com mais de 1.000 views | 4 | 10 |
 | Pelo menos 1 vídeo com mais de 10 mil views | — | sim |
 | Comentários por post (média) | 5 | 10 |
 | Novos jogadores orgânicos por dia (CapiBlocks) | 10 | 15 |
@@ -370,6 +393,6 @@ criativo. Só com o OK dele.
    senha e código ficam com você).
 4. **Canal do YouTube** para os Shorts: criar @playcapigames?
 5. **CapiMatch!:** onde está o projeto e se ele entra na divulgação.
-6. **Calendário de 14 a 27/12:** aprovar os 10 posts como estão, ou pedir
-   ajustes.
+6. **Calendário de 14 a 27/12:** refeito em 11/12 com o estudo de conteúdo
+   (14 vídeos no TikTok, 6 no Instagram). Aprovar ou pedir ajustes.
 7. **Página de links da bio:** fazemos uma nossa, com um botão por jogo?
