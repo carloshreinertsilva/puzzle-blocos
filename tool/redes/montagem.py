@@ -1,20 +1,24 @@
 """Monta vídeos verticais (1080x1920, 60 qps) para TikTok, Reels e Shorts.
 
-Junta trechos de cenas gravadas (e2e/clipes/redes.spec.ts e os gravadores
-dos outros jogos) e põe por cima textos no estilo de meme e as animações do
-Capi. Sem som: a música em alta entra no app, na hora de publicar.
+Layout: o jogo fica um pouco menor, na parte de baixo (ESCALA), e o texto vai
+numa faixa própria no alto, numa caixa branca opaca. Assim o texto nunca
+cobre o placar nem os botões do jogo. O fundo atrás do jogo é o próprio vídeo
+desfocado e escurecido.
+
+Sem som: a música em alta entra no app, na hora de publicar.
 
 Uso (de um roteiro em Python):
 
-    from montagem import Video, Trecho, Texto, Capi
-    v = Video('saida.mp4')
+    from montagem import Video, Trecho, Texto, Capi, jogo, ROSA
+    v = Video('saida.mp4', acento=ROSA)
     v.trecho(Trecho('cena.mp4', de=2.0, dura=4.0))
-    v.texto(Texto(['eu: só preciso de uma peça reta'], de=0, ate=3))
-    v.capi(Capi('capi_triste', de=3, ate=6, x=540, y=1500))
+    v.texto(Texto(['Eu: só preciso de *uma peça reta*'], de=0, ate=3))
+    v.capi(Capi('capi_triste', de=3, x=900, y=1700))
     v.montar()
 
-Precisa do ffmpeg e do Pillow. As animações do Capi (MOV com fundo
-transparente) ficam em CAPI_ANIM; a fonte é a do jogo.
+Em Texto, *palavra* sai na cor de destaque do vídeo. jogo(x, y) converte um
+ponto da gravação (1080x1920) para a tela final. Precisa do ffmpeg e do
+Pillow. As animações do Capi (MOV com fundo transparente) ficam em CAPI_ANIM.
 """
 
 from __future__ import annotations
@@ -31,14 +35,33 @@ RAIZ = Path(__file__).resolve().parents[2]
 FONTE = RAIZ / 'assets' / 'fonts' / 'LilitaOne-Regular.ttf'
 CAPI_ANIM = Path(os.environ.get('CAPI_ANIM', 'D:/Claude/midia/capi-anim'))
 W, H, FPS = 1080, 1920, 60
-AMARELO = (255, 214, 64)
+
+# o jogo ocupa 80% da tela, encostado embaixo; a faixa do texto fica em cima
+ESCALA = 0.8
+JW, JH = int(W * ESCALA), int(H * ESCALA)
+JX, JY = (W - JW) // 2, H - JH
+FAIXA = JY  # 384 px
+
+ESCURO = (24, 24, 40)
+# cores de destaque, tiradas de cada jogo
+ROSA = (226, 72, 96)      # blocos do CapiBlocks
+LARANJA = (226, 104, 36)  # botões do CapiFind!
+VERMELHO = (214, 48, 72)  # contador de mortes do CapiHard
+ROXO = (112, 72, 230)     # Wisp!
+AMARELO = (255, 206, 48)
+
+
+def jogo(x: float, y: float) -> tuple[int, int]:
+    """Ponto da gravação original (1080x1920) -> ponto na tela final."""
+    return int(JX + x * ESCALA), int(JY + y * ESCALA)
 
 
 @dataclass
 class Trecho:
     """Um pedaço de uma cena: [de, de+dura) do arquivo. congelar: segura o
     último quadro por mais N segundos. escuro: 0..1 (noite). zoom: aproxima
-    devagar até esse fator. vel: velocidade (0.5 = câmera lenta)."""
+    devagar até esse fator. vel: velocidade (0.5 = câmera lenta). recorte:
+    (x, y, largura) de um pedaço 9:16 da gravação para aproximar."""
 
     arquivo: str
     de: float = 0.0
@@ -47,24 +70,28 @@ class Trecho:
     escuro: float = 0.0
     zoom: float = 1.0
     vel: float = 1.0
+    recorte: tuple | None = None
 
 
 @dataclass
 class Texto:
-    """Linhas de texto. *palavra* fica amarela. estilo 'meme' = faixa branca
-    com letra preta no alto; 'grande' = letra branca com contorno."""
+    """Linhas de texto. estilo 'faixa' (padrão) = caixa branca na faixa do
+    alto; 'grande' = letra branca com contorno, em y; 'contador' = número num
+    círculo amarelo centrado em (x, y)."""
 
     linhas: list[str]
     de: float = 0.0
     ate: float = 999.0
-    estilo: str = 'grande'
+    estilo: str = 'faixa'
     y: int = 300
-    tamanho: int = 86
+    x: int = W // 2
+    tamanho: int = 0  # 0 = automático
 
 
 @dataclass
 class Capi:
-    """Uma animação do Capi (pasta CAPI_ANIM/<nome>.mov), em loop."""
+    """Uma animação do Capi (pasta CAPI_ANIM/<nome>.mov), em loop, centrada
+    em (x, y) da tela final."""
 
     nome: str
     de: float = 0.0
@@ -76,18 +103,17 @@ class Capi:
 
 @dataclass
 class Imagem:
-    """Uma imagem PNG qualquer por cima (já no tamanho certo)."""
+    """Uma imagem PNG do tamanho da tela por cima."""
 
     arquivo: str
     de: float = 0.0
     ate: float = 999.0
-    x: int = 0
-    y: int = 0
 
 
 @dataclass
 class Video:
     saida: str
+    acento: tuple = ROSA
     trechos: list[Trecho] = field(default_factory=list)
     camadas: list = field(default_factory=list)
 
@@ -111,7 +137,7 @@ class Video:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp) / 'base.mp4'
             _juntar(self.trechos, base, Path(tmp))
-            _sobrepor(base, self.camadas, Path(self.saida), Path(tmp))
+            _sobrepor(base, self.camadas, Path(self.saida), Path(tmp), self.acento)
         print(self.saida)
 
 
@@ -131,20 +157,30 @@ def _juntar(trechos: list[Trecho], saida: Path, tmp: Path):
     partes = []
     for i, t in enumerate(trechos):
         dura = t.dura if t.dura is not None else _duracao(t.arquivo) - t.de
-        filtros = [f'scale={W}:{H}:force_original_aspect_ratio=decrease', f'pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x1b2440', f'fps={FPS}']
+        src = [f'scale={W}:{H}:force_original_aspect_ratio=decrease',
+               f'pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x1b2440', f'fps={FPS}']
+        if t.recorte:
+            rx, ry, rw = t.recorte
+            src.append(f'crop={rw}:{rw * 16 // 9}:{rx}:{ry},scale={W}:{H}')
         if t.vel != 1.0:
-            filtros.append(f'setpts=PTS/{t.vel}')
+            src.append(f'setpts=PTS/{t.vel}')
+        if t.congelar > 0:
+            src.append(f'tpad=stop_mode=clone:stop_duration={t.congelar}')
         if t.zoom != 1.0:
             total = dura / t.vel + t.congelar
             z = f'(1+{t.zoom - 1}*min(t/{total},1))'
-            filtros.append(f"scale=w='{W}*{z}':h='{H}*{z}':eval=frame,crop={W}:{H}")
+            src.append(f"scale=w='{W}*{z}':h='{H}*{z}':eval=frame,crop={W}:{H}")
+        fim = 'format=yuv420p'
         if t.escuro > 0:
-            filtros.append(f'eq=brightness={-0.35 * t.escuro}:saturation={1 - 0.4 * t.escuro}')
-        if t.congelar > 0:
-            filtros.append(f'tpad=stop_mode=clone:stop_duration={t.congelar}')
-        filtros.append('format=yuv420p')
+            fim = f'eq=brightness={-0.3 * t.escuro}:saturation={1 - 0.4 * t.escuro},' + fim
+        filtro = (
+            f"[0:v]{','.join(src)},split[a][b];"
+            f'[a]scale={W // 8}:{H // 8},boxblur=6:2,scale={W}:{H},eq=brightness=-0.22:saturation=0.8[fundo];'
+            f'[b]scale={JW}:{JH}[jogo];'
+            f'[fundo][jogo]overlay={JX}:{JY},{fim}'
+        )
         p = tmp / f'parte{i}.mp4'
-        _ff(['-ss', str(t.de), '-t', str(dura), '-i', t.arquivo, '-vf', ','.join(filtros), '-an',
+        _ff(['-ss', str(t.de), '-t', str(dura), '-i', t.arquivo, '-filter_complex', filtro, '-an',
              '-c:v', 'libx264', '-crf', '16', '-preset', 'fast', str(p)])
         partes.append(p)
     lista = tmp / 'lista.txt'
@@ -157,46 +193,71 @@ def _fonte(tam):
 
 
 def _partes(linha: str):
-    """'eu: *só* isso' -> [('eu: ', branco), ('só', amarelo), (' isso', branco)]."""
+    """'Eu: *só* isso' -> [('Eu: ', False), ('só', True), (' isso', False)]."""
     out, dest = [], False
-    for k, pedaco in enumerate(linha.split('*')):
+    for pedaco in linha.split('*'):
         if pedaco:
             out.append((pedaco, dest))
         dest = not dest
     return out
 
 
-def _png_texto(t: Texto, arq: Path):
+def _largura(d, linha, f):
+    return sum(d.textlength(p, font=f) for p, _ in _partes(linha))
+
+
+def _png_texto(t: Texto, arq: Path, acento):
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    f = _fonte(t.tamanho)
-    alt = int(t.tamanho * 1.12)
-    larguras = [sum(d.textlength(p, font=f) for p, _ in _partes(l)) for l in t.linhas]
-    if t.estilo == 'meme':
-        caixa_w = min(W - 60, int(max(larguras) + 90))
-        caixa_h = alt * len(t.linhas) + 70
-        x0 = (W - caixa_w) // 2
-        d.rounded_rectangle((x0, t.y, x0 + caixa_w, t.y + caixa_h), radius=36, fill=(255, 255, 255, 245))
-        y = t.y + 35
-        for l, lw in zip(t.linhas, larguras):
+    if t.estilo == 'faixa':
+        # o maior tamanho que cabe na faixa: até 92 px
+        tam = t.tamanho or 92
+        while tam > 52:
+            f = _fonte(tam)
+            cabe_larg = max(_largura(d, l, f) for l in t.linhas) <= W - 2 * 56 - 2 * 48
+            cabe_alt = len(t.linhas) * tam * 1.15 + 56 <= FAIXA - 60
+            if cabe_larg and cabe_alt:
+                break
+            tam -= 2
+        f = _fonte(tam)
+        alt = int(tam * 1.15)
+        larg = [_largura(d, l, f) for l in t.linhas]
+        cw = int(max(larg)) + 2 * 48
+        ch = alt * len(t.linhas) + 56
+        x0, y0 = (W - cw) // 2, (FAIXA - ch) // 2 + 4
+        d.rounded_rectangle((x0 + 6, y0 + 10, x0 + cw + 6, y0 + ch + 10), radius=40, fill=(0, 0, 0, 90))
+        d.rounded_rectangle((x0, y0, x0 + cw, y0 + ch), radius=40, fill=(255, 255, 255, 255))
+        y = y0 + 22
+        for l, lw in zip(t.linhas, larg):
             x = (W - lw) / 2
             for p, dest in _partes(l):
-                d.text((x, y), p, font=f, fill=(214, 60, 60) if dest else (20, 20, 30))
+                d.text((x, y), p, font=f, fill=acento if dest else ESCURO)
                 x += d.textlength(p, font=f)
             y += alt
-    else:
+    elif t.estilo == 'contador':
+        tam = t.tamanho or 120
+        f = _fonte(tam)
+        r = int(tam * 0.78)
+        d.ellipse((t.x - r, t.y - r, t.x + r, t.y + r), fill=AMARELO, outline=ESCURO, width=8)
+        txt = t.linhas[0]
+        caixa = d.textbbox((0, 0), txt, font=f)
+        d.text((t.x - (caixa[0] + caixa[2]) / 2, t.y - (caixa[1] + caixa[3]) / 2), txt, font=f, fill=ESCURO)
+    else:  # grande
+        tam = t.tamanho or 96
+        f = _fonte(tam)
+        alt = int(tam * 1.12)
         y = t.y
-        for l, lw in zip(t.linhas, larguras):
-            x = (W - lw) / 2
+        for l in t.linhas:
+            x = (W - _largura(d, l, f)) / 2
             for p, dest in _partes(l):
                 d.text((x, y), p, font=f, fill=AMARELO if dest else (255, 255, 255),
-                       stroke_width=max(6, t.tamanho // 9), stroke_fill=(20, 22, 58))
+                       stroke_width=max(6, tam // 9), stroke_fill=ESCURO)
                 x += d.textlength(p, font=f)
             y += alt
     img.save(arq)
 
 
-def _sobrepor(base: Path, camadas, saida: Path, tmp: Path):
+def _sobrepor(base: Path, camadas, saida: Path, tmp: Path, acento):
     entradas = ['-i', str(base)]
     filtros = []
     atual = '0:v'
@@ -206,7 +267,7 @@ def _sobrepor(base: Path, camadas, saida: Path, tmp: Path):
         ate = min(c.ate, dur)
         if isinstance(c, Texto):
             png = tmp / f'texto{i}.png'
-            _png_texto(c, png)
+            _png_texto(c, png, acento)
             entradas += ['-loop', '1', '-t', str(dur), '-i', str(png)]
             filtros.append(f"[{atual}][{i}:v]overlay=0:0:enable='between(t,{c.de},{ate})'[{rotulo}]")
         elif isinstance(c, Capi):
@@ -214,11 +275,12 @@ def _sobrepor(base: Path, camadas, saida: Path, tmp: Path):
             entradas += ['-stream_loop', '-1', '-i', str(mov)]
             filtros.append(
                 f'[{i}:v]scale={c.tamanho}:{c.tamanho},setpts=PTS-STARTPTS+{c.de}/TB[c{i}];'
-                f"[{atual}][c{i}]overlay={c.x - c.tamanho // 2}:{c.y - c.tamanho // 2}:enable='between(t,{c.de},{ate})':eof_action=pass[{rotulo}]"
+                f"[{atual}][c{i}]overlay={c.x - c.tamanho // 2}:{c.y - c.tamanho // 2}"
+                f":enable='between(t,{c.de},{ate})':eof_action=pass[{rotulo}]"
             )
         elif isinstance(c, Imagem):
             entradas += ['-loop', '1', '-t', str(dur), '-i', c.arquivo]
-            filtros.append(f"[{atual}][{i}:v]overlay={c.x}:{c.y}:enable='between(t,{c.de},{ate})'[{rotulo}]")
+            filtros.append(f"[{atual}][{i}:v]overlay=0:0:enable='between(t,{c.de},{ate})'[{rotulo}]")
         atual = rotulo
     args = entradas
     if filtros:

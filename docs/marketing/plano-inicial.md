@@ -157,7 +157,7 @@ senha e o código de verificação ficam com ele.
 | **CapiBlocks** | `D:\Claude\Capiblocks` | Na Play (produção). iOS: 1.20.1 (35) reenviada à Apple depois da recusa 4.3 | **Estrela**: 6 de 10 posts |
 | **CapiFind!** | `D:\Claude\CapiFind-idiomas` (repo `capitermas`; o site ainda é capitermas.vercel.app) | 0.2.0, indo para TestFlight e teste interno. Web funciona | "Em breve", desafio |
 | **CapiHard** | `D:\Claude\CapiHard` (repo `capihard`) | Base pronta hoje (10/12): 200 fases, anúncios, loja e testes. Ainda não está nas lojas | "Em breve", bastidores |
-| **Wisp!** (convidado) | `D:\Claude\Wordle` (repo `wisp`) | No ar na web (fase-do-dia.vercel.app). Android 1.5 com loja e poderes. App criado na App Store | Convidado, "joga hoje no navegador" |
+| **Wisp!** (convidado) | `D:\Claude\Wordle` (repo `wisp`) | Em produção na Play Store (Android 1.5, com loja e poderes). App criado na App Store | Convidado, "baixe grátis na Play Store" |
 | **CapiMatch!** | **não achei a pasta.** Havia `capimatch-wt` e `capimatch-envio` em `D:\Claude`, que sumiram (talvez na migração do OneDrive). O app existe na App Store Connect, e a Apple pediu para esperar a aprovação do CapiBlocks antes de enviá-lo (`docs/loja/ios/revisao-4.3.md`) | **Pergunta ao Carlos:** onde está o projeto e se ele ainda vai sair | Fora do calendário até a resposta |
 
 ### O que já dá para gravar e o gancho de cada um
@@ -189,8 +189,11 @@ senha e o código de verificação ficam com ele.
   primeiro chefe.
 
 **Wisp!** (jogo convidado)
-- **Dá para gravar:** está no ar, em fase-do-dia.vercel.app. Gravar a tela
-  com os fantasmas de todo mundo explodindo nos mesmos lugares.
+- **Dá para gravar:** sim, pelo gravador em `D:\Claude\midia\gravadores\wisp`,
+  que grava a versão atual do app (em pé) com um piloto de ritmo humano. Os
+  apelidos dos líderes saem da gravação, e nada vai para o ranking.
+- **Foco:** o app. Nada de "jogue no navegador": o fim de todo vídeo é
+  "Baixe o Wisp! grátis na Play Store".
 - **Gancho:** "Uma caverna nova por dia, igual pra todo mundo. Você voa com os
   fantasmas de quem já jogou." Funciona como desafio do dia: "postei meu
   recorde, bate aí".
@@ -263,18 +266,26 @@ Ficam 13 vídeos. Domingo tem só um.
 | 3 | Ter 15, 19h30 | CapiBlocks | "Onde o quadradão limpa mais linhas? A, B ou C" | IG (isca CAPI) |
 | 4 | Ter 15, 12h | CapiHard | "eu na fase 1 / eu na fase 200" | IG |
 | 5 | Qua 16, 19h30 | CapiBlocks | "eu: só preciso de uma peça reta / o CapiBlocks:" | |
-| 6 | Qua 16, 12h | Wisp! | "uma caverna nova por dia" e os rastros de quem já jogou | |
+| 6 | Qua 16, 12h | Wisp! | "Fase 1, Fase 2, Fase 3: você chega na Fenda de Lava?" | |
 | 7 | Qui 17, 19h30 | CapiBlocks | resposta do A/B/C: era a B, 4 linhas de uma vez | |
 | 8 | Qui 17, 12h | CapiFind! | "Nível 2: 6 capivaras", contagem de 8 s | |
 | 9 | Sex 18, 19h30 | CapiBlocks | "POV: são 3 da manhã e você disse 'só mais uma'" | IG |
 | 10 | Sex 18, 12h | CapiHard | "olha o contador de mortes" na fase do chefe | |
 | 11 | Sáb 19, 12h | CapiBlocks | "3 dicas que ninguém te conta" | |
-| 12 | Sáb 19, 18h | Wisp! | "você voa junto com os fantasmas de hoje" | |
+| 12 | Sáb 19, 18h | Wisp! | "Cada moeda que você pega vira skin e rastro na loja" | |
 | 13 | Dom 20, 12h | CapiBlocks | "nota de 0 a 10 pra esse combo?" | |
 
 Os vídeos de jogo que ainda não saiu (CapiFind! e CapiHard) terminam com
-"chega em breve". O Wisp! já roda no navegador, então o link na bio leva a
-ele.
+"chega em breve". Os do Wisp! terminam com "Baixe o Wisp! grátis na Play
+Store".
+
+Antes da semana, o Wisp! ganha dois vídeos de lançamento, porque o app já
+está em produção na Play Store:
+- **Sex 11/12:** "Segure para ir à direita, solte para voltar".
+- **Sáb 12/12:** "Esse é você / E esses são os fantasmas de quem já jogou
+  hoje".
+
+Os arquivos e as legendas ficam em `legendas-wisp.md`, na pasta da semana.
 
 ### Semana 2 (21 a 27/12)
 
@@ -308,8 +319,8 @@ ele.
 **13. Sáb 26/12, 12h · Convidado · Wisp!**
 - **Na tela:** "uma caverna por dia, igual pra todo mundo". Os fantasmas de
   todo mundo explodindo no mesmo ponto, e o jogador passando.
-- **Pergunta:** "Bate meu recorde de hoje: X m? Joga no navegador:
-  fase-do-dia.vercel.app"
+- **Pergunta:** "Bate meu recorde de hoje: X m? Baixe o Wisp! grátis na
+  Play Store, link na bio."
 
 **14. Dom 27/12, 12h · Meme · CapiHard · IG**
 - **Na tela:** "eu na fase 1 / eu na fase 37". O Capi calmo e depois
