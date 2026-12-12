@@ -5,7 +5,9 @@ numa faixa própria no alto, numa caixa branca opaca. Assim o texto nunca
 cobre o placar nem os botões do jogo. O fundo atrás do jogo é o próprio vídeo
 desfocado e escurecido.
 
-Sem som: a música em alta entra no app, na hora de publicar.
+Som: Video(musica='trilha.mp3', musica_de=12) põe a trilha do próprio jogo,
+com entrada e saída suaves e volume normalizado para as redes; efeitos
+sonoros pontuais entram com v.som(Som('clear.wav', em=3.2)).
 
 Uso (de um roteiro em Python):
 
@@ -111,11 +113,29 @@ class Imagem:
 
 
 @dataclass
+class Som:
+    """Um efeito sonoro que toca no segundo `em` do vídeo final."""
+
+    arquivo: str
+    em: float = 0.0
+    volume: float = 1.0
+
+
+@dataclass
 class Video:
     saida: str
     acento: tuple = ROSA
+    musica: str | None = None
+    musica_de: float = 0.0  # de que segundo da trilha começar
+    musica_vol: float = 1.0
+    musica_ate: float | None = None  # corta a trilha nesse segundo (ex.: para trocar de música)
     trechos: list[Trecho] = field(default_factory=list)
     camadas: list = field(default_factory=list)
+    sons: list[Som] = field(default_factory=list)
+
+    def som(self, s: Som):
+        self.sons.append(s)
+        return self
 
     def trecho(self, t: Trecho):
         self.trechos.append(t)
@@ -137,7 +157,12 @@ class Video:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp) / 'base.mp4'
             _juntar(self.trechos, base, Path(tmp))
-            _sobrepor(base, self.camadas, Path(self.saida), Path(tmp), self.acento)
+            if not (self.musica or self.sons):
+                _sobrepor(base, self.camadas, Path(self.saida), Path(tmp), self.acento)
+            else:
+                mudo = Path(tmp) / 'mudo.mp4'
+                _sobrepor(base, self.camadas, mudo, Path(tmp), self.acento)
+                _sonorizar(mudo, self, Path(self.saida))
         print(self.saida)
 
 
@@ -255,6 +280,40 @@ def _png_texto(t: Texto, arq: Path, acento):
                 x += d.textlength(p, font=f)
             y += alt
     img.save(arq)
+
+
+def _sonorizar(mudo: Path, v: Video, saida: Path):
+    """Trilha (com fade de entrada e saída) + efeitos, normalizado em -14 LUFS."""
+    dur = _duracao(mudo)
+    entradas = ['-i', str(mudo)]
+    filtros, mistura = [], []
+    n = 1
+    if v.musica:
+        ate = min(v.musica_ate or dur, dur)
+        corte = f',afade=t=out:st={max(ate - 0.06, 0)}:d=0.06' if ate < dur else ''
+        entradas += ['-stream_loop', '-1', '-ss', str(v.musica_de), '-i', v.musica]
+        filtros.append(
+            f'[{n}:a]atrim=0:{ate},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,'
+            f'volume={v.musica_vol},afade=t=in:d=0.15{corte}[m]'
+        )
+        mistura.append('[m]')
+        n += 1
+    for s in v.sons:
+        ms = int(s.em * 1000)
+        entradas += ['-i', s.arquivo]
+        filtros.append(
+            f'[{n}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={s.volume},'
+            f'adelay={ms}|{ms}[s{n}]'
+        )
+        mistura.append(f'[s{n}]')
+        n += 1
+    filtros.append(
+        f"{''.join(mistura)}amix=inputs={len(mistura)}:normalize=0:duration=longest,"
+        f'atrim=0:{dur},afade=t=out:st={max(dur - 0.6, 0)}:d=0.6,loudnorm=I=-14:TP=-1.5:LRA=11[a]'
+    )
+    _ff([*entradas, '-filter_complex', ';'.join(filtros), '-map', '0:v', '-map', '[a]',
+         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(dur),
+         '-movflags', '+faststart', str(saida)])
 
 
 def _sobrepor(base: Path, camadas, saida: Path, tmp: Path, acento):
