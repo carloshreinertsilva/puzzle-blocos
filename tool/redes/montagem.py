@@ -43,6 +43,8 @@ ESCALA = 0.8
 JW, JH = int(W * ESCALA), int(H * ESCALA)
 JX, JY = (W - JW) // 2, H - JH
 FAIXA = JY  # 384 px
+# cena deitada (gravada em 4:5, 1080x1350): usa a largura toda, logo abaixo da faixa
+DW, DH = 1080, 1350
 
 ESCURO = (24, 24, 40)
 # cores de destaque, tiradas de cada jogo
@@ -63,7 +65,8 @@ class Trecho:
     """Um pedaço de uma cena: [de, de+dura) do arquivo. congelar: segura o
     último quadro por mais N segundos. escuro: 0..1 (noite). zoom: aproxima
     devagar até esse fator. vel: velocidade (0.5 = câmera lenta). recorte:
-    (x, y, largura) de um pedaço 9:16 da gravação para aproximar."""
+    (x, y, largura) de um pedaço da gravação para aproximar, 9:16 (4:5 se
+    deitado). deitado: a gravação é 1080x1350 e ocupa a largura toda."""
 
     arquivo: str
     de: float = 0.0
@@ -73,6 +76,7 @@ class Trecho:
     zoom: float = 1.0
     vel: float = 1.0
     recorte: tuple | None = None
+    deitado: bool = False
 
 
 @dataclass
@@ -182,11 +186,14 @@ def _juntar(trechos: list[Trecho], saida: Path, tmp: Path):
     partes = []
     for i, t in enumerate(trechos):
         dura = t.dura if t.dura is not None else _duracao(t.arquivo) - t.de
-        src = [f'scale={W}:{H}:force_original_aspect_ratio=decrease',
-               f'pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x1b2440', f'fps={FPS}']
+        # tamanho da cena (sw x sh) e a caixa dela na tela final
+        sw, sh = (DW, DH) if t.deitado else (W, H)
+        jw, jh, jx, jy = (DW, DH, 0, FAIXA) if t.deitado else (JW, JH, JX, JY)
+        src = [f'scale={sw}:{sh}:force_original_aspect_ratio=decrease',
+               f'pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2:color=0x1b2440', f'fps={FPS}']
         if t.recorte:
             rx, ry, rw = t.recorte
-            src.append(f'crop={rw}:{rw * 16 // 9}:{rx}:{ry},scale={W}:{H}')
+            src.append(f'crop={rw}:{rw * sh // sw}:{rx}:{ry},scale={sw}:{sh}')
         if t.vel != 1.0:
             src.append(f'setpts=PTS/{t.vel}')
         if t.congelar > 0:
@@ -194,15 +201,15 @@ def _juntar(trechos: list[Trecho], saida: Path, tmp: Path):
         if t.zoom != 1.0:
             total = dura / t.vel + t.congelar
             z = f'(1+{t.zoom - 1}*min(t/{total},1))'
-            src.append(f"scale=w='{W}*{z}':h='{H}*{z}':eval=frame,crop={W}:{H}")
+            src.append(f"scale=w='{sw}*{z}':h='{sh}*{z}':eval=frame,crop={sw}:{sh}")
         fim = 'format=yuv420p'
         if t.escuro > 0:
             fim = f'eq=brightness={-0.3 * t.escuro}:saturation={1 - 0.4 * t.escuro},' + fim
         filtro = (
             f"[0:v]{','.join(src)},split[a][b];"
             f'[a]scale={W // 8}:{H // 8},boxblur=6:2,scale={W}:{H},eq=brightness=-0.22:saturation=0.8[fundo];'
-            f'[b]scale={JW}:{JH}[jogo];'
-            f'[fundo][jogo]overlay={JX}:{JY},{fim}'
+            f'[b]scale={jw}:{jh}[jogo];'
+            f'[fundo][jogo]overlay={jx}:{jy},{fim}'
         )
         p = tmp / f'parte{i}.mp4'
         _ff(['-ss', str(t.de), '-t', str(dura), '-i', t.arquivo, '-filter_complex', filtro, '-an',
