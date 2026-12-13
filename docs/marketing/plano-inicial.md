@@ -25,6 +25,24 @@ campanha continua pausada até o Carlos decidir.
 
 ---
 
+## Revisão do diagnóstico (13/12/2026)
+
+O que mais falta não é vídeo: é o caminho entre ver o vídeo e continuar
+jogando.
+
+| Ponto | Número | O que foi feito em 13/12 |
+|---|---|---|
+| Perfis só falavam do CapiBlocks | Instagram 39, TikTok 5 seguidores | Bios novas nas duas redes; página `/jogos` (PR #150). O link da bio do Instagram só muda pelo celular |
+| CapiFind! já estava na Play Store | 2 vídeos diziam "em breve" | Vídeos e legendas corrigidos e reagendados nas duas redes |
+| Retenção do CapiBlocks | D1 de 2 em 21 (6 a 11/12); 66% terminam o tutorial | Com a sessão de desenvolvimento |
+| Busca da Play Store | 6º em "blocos capivara"; fora da lista em "jogo de blocos" e "capivara" | Texto novo em `docs/loja/play/textos.json`, ainda não enviado |
+| Um jogo não levava ao outro | nenhum link nos apps | Pedido em [`divulgacao-nos-jogos.md`](divulgacao-nos-jogos.md), enviado às quatro sessões |
+| Quem gosta do jogo não compartilha | 1 jogador dividiu Duelo em 14 dias | Proposta em [`desafio-da-semana.md`](desafio-da-semana.md) |
+| Origem das instalações | sem marcação | Os links de `/jogos?de=instagram` levam a origem |
+
+Capas do Instagram: escolher sempre o quadro do gancho ao agendar. Depois de
+agendado, a capa não muda mais pelo Business Suite.
+
 ## 1. Perfil unificado
 
 ### Verificação dos nomes (10/12, pelo Chrome, só olhei)
