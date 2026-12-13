@@ -3,15 +3,10 @@
 
 const Map<String, String> enMenu = {
   // Guia do menu (a primeira vez no menu) e a novidade dele.
-  'Com as estrelas das fases você constrói a minha vila!':
-      'With the stars from levels you build my village!',
   'Um presente pra você: {item}! No Guarda-Roupa você me veste do seu jeito.':
       'A gift for you: {item}! In the Wardrobe you dress me your way.',
   'No Guarda-Roupa você me veste do seu jeito!':
       'In the Wardrobe you dress me your way!',
-  'Vamos para a fase {n}?': 'Shall we go to level {n}?',
-  'Presente do Capi no Guarda-Roupa: {item}!':
-      "Capi's gift in the Wardrobe: {item}!",
   'O Capi mostra o caminho': 'Capi shows the way',
   'Quando um modo novo libera, o Capi aponta no menu onde ele fica. E quem chega ganha um passeio pelo menu e um presente!':
       'When a new mode unlocks, Capi points to where it is on the menu. And '
@@ -70,7 +65,6 @@ const Map<String, String> enMenu = {
   'A subida agora vai até a Lua, com o Capi torcendo por você.':
       'The climb now goes all the way to the Moon, with Capi cheering you on.',
   '{n}º na semana': '#{n} this week',
-  'Entre na disputa!': 'Join the race!',
   'subiu': 'went up',
   'caiu': 'went down',
   'novidade': 'new',
@@ -97,8 +91,11 @@ const Map<String, String> enMenu = {
   'Ninguém por aqui ainda. Seja o primeiro!': 'Nobody here yet. Be the first!',
   'Ver os placares do {servico}': 'See the {servico} leaderboards',
   'Escolher meu nome': 'Choose my name',
-  'Escolher meu nome para entrar no ranking':
-      'Choose my name to join the ranking',
+  'Escolher meu nome no ranking': 'Choose my ranking name',
+  'Escolha o seu nome no ranking': 'Choose your ranking name',
+  'Ninguém mais precisa digitar um nome para jogar. Para trocar o seu, toque no lápis do Ranking.':
+      'No one has to type a name to play anymore. To change yours, tap the '
+      'pencil in the Ranking.',
   'Jogue esta semana para entrar na lista!':
       'Play this week to get on the list!',
   'Jogue para entrar na lista!': 'Play to get on the list!',
@@ -252,12 +249,12 @@ const Map<String, String> enMenu = {
   'Toque onde quer abrir espaço 3x3': 'Tap where you want to clear a 3x3 space',
   'Privacidade': 'Privacy',
   'CapiBlocks: Blocos e Capivaras': 'CapiBlocks: Blocks and Capybaras',
-  'Desenvolvido por CHS TECNOLOGIA\nÚltima atualização: Novembro de 2026':
-      'Developed by CHS TECNOLOGIA\nLast updated: November 2026',
+  'Desenvolvido por CHS TECNOLOGIA\nÚltima atualização: Dezembro de 2026':
+      'Developed by CHS TECNOLOGIA\nLast updated: December 2026',
   '1. Compromisso e Jogo Offline': '1. Our Commitment and Offline Play',
-  'O CapiBlocks foi feito para respeitar sua privacidade. O jogo funciona sem internet e não pede cadastro, senha nem e-mail: só um apelido para o ranking, que pode ser inventado.': 'CapiBlocks was made to respect your privacy. The game works without internet and never asks for a sign-up, a password or an email: only a nickname for the ranking, which can be made up.',
+  'O CapiBlocks foi feito para respeitar sua privacidade. O jogo funciona sem internet e não pede cadastro, senha nem e-mail. No ranking você aparece com um nome automático, que pode trocar por um apelido.': 'CapiBlocks was made to respect your privacy. The game works without internet and never asks for a sign-up, a password or an email. In the ranking you appear with an automatic name, which you can change to a nickname.',
   '2. Dados Pessoais': '2. Personal Data',
-  'Não coletamos nem vendemos dados pessoais identificáveis (como nome completo, CPF, e-mail ou localização física). O apelido que você escolhe e as suas pontuações ficam no ranking do jogo (Google Firebase), visíveis aos outros jogadores e ligados a um identificador anônimo.': 'We do not collect or sell personally identifiable data (such as your full name, national ID number (CPF), email or physical location). The nickname you choose and your scores are kept in the game\'s ranking (Google Firebase), visible to other players and tied to an anonymous identifier.',
+  'Não coletamos nem vendemos dados pessoais identificáveis (como nome completo, CPF, e-mail ou localização física). O nome automático (ou o apelido que você escolher) e as suas pontuações ficam no ranking do jogo (Google Firebase), visíveis aos outros jogadores e ligados a um identificador anônimo.': 'We do not collect or sell personally identifiable data (such as your full name, national ID number (CPF), email or physical location). The automatic name (or the nickname you choose) and your scores are kept in the game\'s ranking (Google Firebase), visible to other players and tied to an anonymous identifier.',
   '3. Onde Fica seu Progresso': '3. Where Your Progress Is Kept',
   'Seu progresso (fases, estrelas, itens da Vila do Capi, recordes e preferências) fica no armazenamento do seu aparelho. Se você entrar no Google Play Games, uma cópia também fica nos Jogos salvos da sua conta Google, numa pasta oculta do Google Drive que só o CapiBlocks usa, para você recuperar o progresso em outro celular.': "Your progress (levels, stars, Capi's Village items, records and preferences) is kept in your device's storage. If you sign in to Google Play Games, a copy is also kept in your Google account's Saved Games, in a hidden Google Drive folder used only by CapiBlocks, so you can restore it on another phone.",
   '4. Serviços Opcionais': '4. Optional Services',
@@ -471,15 +468,10 @@ const Map<String, String> enMenu = {
 
 const Map<String, String> esMenu = {
   // Guia do menu (a primeira vez no menu) e a novidade dele.
-  'Com as estrelas das fases você constrói a minha vila!':
-      '¡Con las estrellas de los niveles construyes mi aldea!',
   'Um presente pra você: {item}! No Guarda-Roupa você me veste do seu jeito.':
       '¡Un regalo para ti: {item}! En el Armario me vistes a tu manera.',
   'No Guarda-Roupa você me veste do seu jeito!':
       '¡En el Armario me vistes a tu manera!',
-  'Vamos para a fase {n}?': '¿Vamos al nivel {n}?',
-  'Presente do Capi no Guarda-Roupa: {item}!':
-      '¡Regalo de Capi en el Armario: {item}!',
   'O Capi mostra o caminho': 'Capi te muestra el camino',
   'Quando um modo novo libera, o Capi aponta no menu onde ele fica. E quem chega ganha um passeio pelo menu e um presente!':
       'Cuando se desbloquea un modo nuevo, Capi señala en el menú dónde está. '
@@ -535,7 +527,6 @@ const Map<String, String> esMenu = {
   'A subida agora vai até a Lua, com o Capi torcendo por você.':
       'La subida ahora llega hasta la Luna, con Capi animándote.',
   '{n}º na semana': '{n}.º en la semana',
-  'Entre na disputa!': '¡Entra en la competencia!',
   'subiu': 'subió',
   'caiu': 'bajó',
   'novidade': 'novedad',
@@ -569,8 +560,11 @@ const Map<String, String> esMenu = {
       'Nadie por aquí todavía. ¡Sé el primero!',
   'Ver os placares do {servico}': 'Ver las clasificaciones de {servico}',
   'Escolher meu nome': 'Elegir mi nombre',
-  'Escolher meu nome para entrar no ranking':
-      'Elegir mi nombre para entrar al ranking',
+  'Escolher meu nome no ranking': 'Elegir mi nombre en el ranking',
+  'Escolha o seu nome no ranking': 'Elige tu nombre en el ranking',
+  'Ninguém mais precisa digitar um nome para jogar. Para trocar o seu, toque no lápis do Ranking.':
+      'Ya nadie tiene que escribir un nombre para jugar. Para cambiar el '
+      'tuyo, toca el lápiz del Ranking.',
   'Jogue esta semana para entrar na lista!':
       '¡Juega esta semana para entrar en la lista!',
   'Jogue para entrar na lista!': '¡Juega para entrar en la lista!',
@@ -722,11 +716,11 @@ const Map<String, String> esMenu = {
       'Toca donde quieras abrir un espacio de 3x3',
   'Privacidade': 'Privacidad',
   'CapiBlocks: Blocos e Capivaras': 'CapiBlocks: Bloques y Capibaras',
-  'Desenvolvido por CHS TECNOLOGIA\nÚltima atualização: Novembro de 2026': 'Desarrollado por CHS TECNOLOGIA\nÚltima actualización: noviembre de 2026',
+  'Desenvolvido por CHS TECNOLOGIA\nÚltima atualização: Dezembro de 2026': 'Desarrollado por CHS TECNOLOGIA\nÚltima actualización: diciembre de 2026',
   '1. Compromisso e Jogo Offline': '1. Compromiso y juego sin conexión',
-  'O CapiBlocks foi feito para respeitar sua privacidade. O jogo funciona sem internet e não pede cadastro, senha nem e-mail: só um apelido para o ranking, que pode ser inventado.': 'CapiBlocks fue hecho para respetar tu privacidad. El juego funciona sin internet y no pide registro, contraseña ni correo electrónico: solo un apodo para el ranking, que puede ser inventado.',
+  'O CapiBlocks foi feito para respeitar sua privacidade. O jogo funciona sem internet e não pede cadastro, senha nem e-mail. No ranking você aparece com um nome automático, que pode trocar por um apelido.': 'CapiBlocks fue hecho para respetar tu privacidad. El juego funciona sin internet y no pide registro, contraseña ni correo electrónico. En el ranking apareces con un nombre automático, que puedes cambiar por un apodo.',
   '2. Dados Pessoais': '2. Datos personales',
-  'Não coletamos nem vendemos dados pessoais identificáveis (como nome completo, CPF, e-mail ou localização física). O apelido que você escolhe e as suas pontuações ficam no ranking do jogo (Google Firebase), visíveis aos outros jogadores e ligados a um identificador anônimo.': 'No recopilamos ni vendemos datos personales identificables (como nombre completo, número de identificación (CPF), correo electrónico o ubicación física). El apodo que eliges y tus puntuaciones se guardan en el ranking del juego (Google Firebase), visibles para los demás jugadores y vinculados a un identificador anónimo.',
+  'Não coletamos nem vendemos dados pessoais identificáveis (como nome completo, CPF, e-mail ou localização física). O nome automático (ou o apelido que você escolher) e as suas pontuações ficam no ranking do jogo (Google Firebase), visíveis aos outros jogadores e ligados a um identificador anônimo.': 'No recopilamos ni vendemos datos personales identificables (como nombre completo, número de identificación (CPF), correo electrónico o ubicación física). El nombre automático (o el apodo que elijas) y tus puntuaciones se guardan en el ranking del juego (Google Firebase), visibles para los demás jugadores y vinculados a un identificador anónimo.',
   '3. Onde Fica seu Progresso': '3. Dónde se guarda tu progreso',
   'Seu progresso (fases, estrelas, itens da Vila do Capi, recordes e preferências) fica no armazenamento do seu aparelho. Se você entrar no Google Play Games, uma cópia também fica nos Jogos salvos da sua conta Google, numa pasta oculta do Google Drive que só o CapiBlocks usa, para você recuperar o progresso em outro celular.': 'Tu progreso (niveles, estrellas, objetos de la Aldea de Capi, récords y preferencias) se guarda en el almacenamiento de tu dispositivo. Si entras en Google Play Juegos, también se guarda una copia en los Juegos guardados de tu cuenta de Google, en una carpeta oculta de Google Drive que solo usa CapiBlocks, para que puedas recuperarlo en otro teléfono.',
   '4. Serviços Opcionais': '4. Servicios opcionales',

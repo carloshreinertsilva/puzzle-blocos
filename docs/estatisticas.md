@@ -62,14 +62,14 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `tutorial_fim` | terminou todos os passos do tutorial | segundos |
 | `tutorial_pulado` | tocou em "Pular" no tutorial | passo em que estava |
 | `primeira_peca` | pôs a primeira peça no tabuleiro, na vida do jogador | modo, segundos desde a primeira abertura |
-| `tutorial_complete` | chegou ao menu pela primeira vez, logo depois do tutorial (até a 1.17 era ao vencer a fase 3, que emendava o tutorial) | — |
-| `guia_menu_passo` | o guia do Capi na primeira vez no menu mostrou um passo: 1 Vila, 2 Guarda-Roupa (com o presente), 3 botão de jogar | passo (1 a 3) |
+| `tutorial_complete` | chegou ao menu pela primeira vez, depois de vencer a fase 1 ou de sair dela pela pausa (da 1.18 à 1.20.1 era logo depois do tutorial; até a 1.17, ao vencer a fase 3) | — |
+| `guia_menu_passo` | o Capi deu o presente do Guarda-Roupa na primeira vez no menu (até a 1.20.1 eram 3 passos: Vila, Guarda-Roupa e botão de jogar) | passo (1) |
 | `natal_presente` | abriu um presente do Natal do Capi (14 a 25/12, um por dia) | abertos (quantos já abriu) |
 | `presente_volta` | pegou o presente "O Capi sentiu sua falta" (3 dias ou mais fora, no máximo um a cada 14 dias) | — |
 | `socorro` | ficou sem espaço numa das fases 1 a 3 e o Capi abriu lugar de graça (a partida continua, sem derrota) | fase |
-| `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida; vale também quando o guia é pulado) | item |
-| `guia_menu_pulado` | tocou em "Pular" no guia | passo em que estava (1 a 3) |
-| `guia_menu_fim` | terminou o guia (último passo, ou tocou no botão de jogar iluminado) | — |
+| `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida) | item |
+| `guia_menu_pulado` | tocou em "Pular" no guia (só até a 1.20.1) | passo em que estava (1 a 3) |
+| `guia_menu_fim` | fechou o guia (ou tocou no Guarda-Roupa iluminado) | — |
 | `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`) |
 | `lembretes` | ligou ou desligou os lembretes | ligado (1/0), permissão do celular (1/0) |
 | `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (natal, volta, presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
@@ -80,8 +80,8 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `convite_cartao_recusa` | fechou o cartão sem convidar ("Agora não" ou tocando fora); depois de 3, o cartão não volta | arte |
 | `convite_recompensa` | ganhou as estrelas do dia por compartilhar o convite (uma vez por dia) | estrelas |
 | `menu_abertura` | o menu abriu janelas sozinho (no máximo 2 por abertura) | dialogos (quantas abriram) |
-| `ranking_nome_pergunta` | o menu pediu o nome do ranking (obrigatório, enquanto o jogador não tem um) | |
-| `ranking_nome` | o jogador salvou o nome do ranking | origem (`menu`, `ranking`) |
+| `ranking_nome_pergunta` | o menu pediu o nome do ranking (só até a 1.20.1, quando era obrigatório) | |
+| `ranking_nome` | o jogador escolheu o nome do ranking (o automático não conta) | origem (`ranking`; até a 1.20.1 também `menu`) |
 
 ## Ver os números no terminal
 

@@ -10,8 +10,9 @@ import '../ui/palette.dart';
 import 'game_screen.dart';
 import 'home_screen.dart';
 
-/// Picks where the app opens: the tutorial for a new player, and the menu
-/// once it is done (or skipped), where Capi's guide shows the way. A challenge link
+/// Picks where the app opens: the tutorial for a new player, then level 1
+/// straight away, and the menu once it is won (or left from the pause),
+/// where Capi gives his gift. A challenge link
 /// (`?duelo=<seed>&p=<points>[&m=blitz]`) opens that match on top, once;
 /// leaving it goes back to wherever the player would normally be.
 class Root extends StatefulWidget {
@@ -24,6 +25,9 @@ class Root extends StatefulWidget {
 
 class _RootState extends State<Root> {
   void _advance() => setState(() {});
+
+  /// Level 1 is over (won, or left from the pause): the menu from now on.
+  bool _primeiraFaseFeita = false;
 
   /// While a challenge from a link is open, nothing runs underneath it.
   bool _challengeOpen = false;
@@ -74,6 +78,13 @@ class _RootState extends State<Root> {
         services: widget.services,
         mode: GameMode.tutorial,
         onDone: _advance,
+      );
+    } else if (!_primeiraFaseFeita && Onboarding.primeiraFase(store)) {
+      child = GameScreen(
+        key: const ValueKey('primeira-fase'),
+        services: widget.services,
+        mode: GameMode.levels,
+        onDone: () => setState(() => _primeiraFaseFeita = true),
       );
     } else {
       child = HomeScreen(

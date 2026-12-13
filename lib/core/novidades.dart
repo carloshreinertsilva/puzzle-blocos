@@ -226,6 +226,14 @@ abstract final class Novidades {
         DestinoNovidade.configuracoes,
       ),
     ],
+    16: [
+      Novidade(
+        'Escolha o seu nome no ranking',
+        'Ninguém mais precisa digitar um nome para jogar. Para trocar o '
+            'seu, toque no lápis do Ranking.',
+        DestinoNovidade.ranking,
+      ),
+    ],
   };
 
   /// How many are shown at once.

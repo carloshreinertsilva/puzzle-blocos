@@ -70,12 +70,13 @@ Ao preencher o questionário IARC (International Age Rating Coalition) na Play C
 8. **Jogos de Azar / Apostas:**
    - O jogo simula cassino, apostas com dinheiro real ou apostas virtuais? **Não** (as estrelas são recompensas gratuitas do próprio quebra-cabeça).
 9. **Outros:**
-   - O jogo permite que os usuários troquem mensagens ou se comuniquem diretamente? **Não** (o modo Duelo gera apenas um link com parâmetros matemáticos para ser enviado por apps de terceiros).
+   - O jogo permite que os usuários troquem mensagens ou se comuniquem diretamente? **Não** (não há chat nem comentários; o ranking mostra só nome e pontos, e o Duelo é um link enviado por outro app. A ajuda do Google diz que multijogador sem comunicação não exige "Sim").
    - O app compartilha a localização física atual do usuário com outros? **Não**.
-   - O app permite que o usuário compre produtos digitais? **Não** (por enquanto, o jogo não possui compras in-app).
+   - O app permite que o usuário compre produtos digitais? **Sim**, "Compras de bens digitais" (estrelas, Passe, pacotes).
+   - As compras incluem itens aleatórios? **Não** (nada é sorteado). Os jogadores trocam itens entre si? **Não**.
 
-### 🎯 Resultado Esperado:
-- **Brasil (ClassInd):** Livre para todos os públicos (L)
+### 🎯 Resultado (questionário refeito e enviado para revisão em 13/12/2026; o de 27/10, anterior à loja, dava Livre no Brasil):
+- **Brasil (ClassInd):** 14 anos (por causa das compras)
 - **Europa (PEGI):** PEGI 3
 - **América do Norte (ESRB):** Everyone (E)
 

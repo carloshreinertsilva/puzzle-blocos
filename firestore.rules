@@ -5,7 +5,7 @@ rules_version = '2';
 // amigos (lib/services/duelos_servidor.dart).
 // Cada celular entra anonimamente no Firebase. Nada aqui tem nome, e-mail
 // ou dado pessoal obrigatório: códigos de convite, se o amigo chegou à
-// fase 5 e, no ranking, o nome que o jogador escolheu e a pontuação dele.
+// fase 5 e, no ranking, o nome do jogador (automático ou escolhido) e a pontuação dele.
 // Para publicar: console do Firebase > Firestore Database > Regras > colar
 // este arquivo inteiro > Publicar.
 service cloud.firestore {

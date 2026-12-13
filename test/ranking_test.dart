@@ -1,6 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:puzzle_blocos/core/fila_abertura.dart';
+import 'package:puzzle_blocos/core/nome_filtro.dart';
 import 'package:puzzle_blocos/core/ranking.dart';
 import 'package:puzzle_blocos/services/progress_store.dart';
 import 'package:puzzle_blocos/services/ranking_servidor.dart';
@@ -60,14 +62,11 @@ void main() {
     expect(geral(Quadro.fases), 11, reason: 'fases concluídas');
   });
 
-  test('sem nome nada é enviado; com nome, só o que mudou', () async {
+  test('só vai para o servidor o que mudou', () async {
     final store = await _store({'towerBestHeight': 9});
     final servidor = RankingDeTeste();
     RankingServidor.atual = servidor;
     addTearDown(() => RankingServidor.atual = null);
-
-    await RankingSync.enviar(store, quarta);
-    expect(servidor.quadros, isEmpty);
 
     await store.setRankingNome('Ana');
     await Ranking.marcar(store, Quadro.torre, 9, quarta);
@@ -117,47 +116,52 @@ void main() {
     expect(servidor.quadros['torre_geral']!['eu']!.nome, 'Ana');
   });
 
-  group('nome obrigatório', () {
-    test('a janela do nome vem logo depois do convite e não conta no '
-        'limite de janelas', () {
-      final ordem = DialogoAbertura.values;
-      expect(ordem.indexOf(DialogoAbertura.nomeRanking), 1);
-      expect(ordem.first, DialogoAbertura.conviteRecebido);
-      expect(DialogoAbertura.nomeRanking.obrigatorio, isTrue);
-      expect(
-        FilaAbertura.escolher({
-          DialogoAbertura.novidades,
-          DialogoAbertura.nomeRanking,
-          DialogoAbertura.presente,
-          DialogoAbertura.ofertaBoasVindas,
-        }),
-        [
-          DialogoAbertura.nomeRanking,
-          DialogoAbertura.presente,
-          DialogoAbertura.novidades,
-        ],
-      );
-      final fila = FilaAbertura(limite: 0);
-      expect(fila.cabe(DialogoAbertura.nomeRanking), isTrue);
-      fila.mostrou(DialogoAbertura.nomeRanking);
-      expect(fila.mostrados, 0);
+  group('nome automático', () {
+    test('quem não tem nome entra nas listas com um, uma vez só', () async {
+      final store = await _store({'towerBestHeight': 9});
+      final servidor = _Contador();
+      RankingServidor.atual = servidor;
+      addTearDown(() => RankingServidor.atual = null);
+      await RankingSync.enviar(store, quarta);
+      final nome = store.rankingNome!;
+      expect(nome, matches(r'^Capi [1-9]\d{3}$'));
+      expect(store.rankingNomeEscolhido, isFalse);
+      expect(servidor.quadros['torre_geral']!['eu']!.nome, nome);
+      await RankingSync.enviar(store, quarta);
+      expect(store.rankingNome, nome);
+
+      // The player's own name takes its place.
+      await store.setRankingNome('Ana');
+      await RankingSync.enviar(store, quarta);
+      expect(store.rankingNomeEscolhido, isTrue);
+      expect(servidor.quadros['torre_geral']!['eu']!.nome, 'Ana');
     });
 
-    Future<String? Function()> abrir(
-      WidgetTester t, {
-      bool obrigatorio = true,
-    }) async {
+    test(
+      'quem já tinha escolhido antes desta versão continua com o seu',
+      () async {
+        final store = await _store({'rankingNome': 'Ana'});
+        expect(store.rankingNomeEscolhido, isTrue);
+      },
+    );
+
+    test('o nome automático sempre passa pelo filtro', () {
+      final r = Random(1);
+      for (var i = 0; i < 2000; i++) {
+        expect(NomeFiltro.recusar(NomeFiltro.automatico(r)), isNull);
+      }
+    });
+
+    Future<String? Function()> abrir(WidgetTester t) async {
       String? nome = 'nada';
       await t.pumpWidget(
         MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => nome = obrigatorio
-                  ? await pedirNomeObrigatorio(context)
-                  : await showDialog<String>(
-                      context: context,
-                      builder: (_) => const NomeDialog(),
-                    ),
+              onPressed: () async => nome = await showDialog<String>(
+                context: context,
+                builder: (_) => const NomeDialog(),
+              ),
               child: const Text('abrir'),
             ),
           ),
@@ -166,37 +170,8 @@ void main() {
       return () => nome;
     }
 
-    testWidgets('sem "Agora não", não fecha no voltar nem fora; só com um '
-        'nome válido', (t) async {
+    testWidgets('a janela do nome tem "Agora não"', (t) async {
       final nome = await abrir(t);
-      await t.tap(find.text('abrir'));
-      await t.pumpAndSettle();
-      expect(find.text('Seu nome no ranking'), findsWidgets);
-      expect(find.text('Agora não'), findsNothing);
-      // O campo vem vazio.
-      expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '');
-
-      // Voltar (botão do Android) e tocar fora não fecham a janela.
-      await t.binding.handlePopRoute();
-      await t.pumpAndSettle();
-      await t.tapAt(const Offset(5, 5));
-      await t.pumpAndSettle();
-      expect(find.text('Seu nome no ranking'), findsWidgets);
-
-      // Nome curto não passa; um bom passa e fecha.
-      await t.enterText(find.byType(TextField), 'Zé');
-      await t.tap(find.text('Salvar'));
-      await t.pumpAndSettle();
-      expect(find.text('Seu nome no ranking'), findsWidgets);
-      await t.enterText(find.byType(TextField), 'Carlos');
-      await t.tap(find.text('Salvar'));
-      await t.pumpAndSettle();
-      expect(find.text('Seu nome no ranking'), findsNothing);
-      expect(nome(), 'Carlos');
-    });
-
-    testWidgets('fora do obrigatório, "Agora não" continua', (t) async {
-      final nome = await abrir(t, obrigatorio: false);
       await t.tap(find.text('abrir'));
       await t.pumpAndSettle();
       await t.tap(find.text('Agora não'));

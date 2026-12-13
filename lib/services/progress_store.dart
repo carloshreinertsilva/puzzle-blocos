@@ -729,10 +729,24 @@ class ProgressStore {
 
   // --- The game's own ranking (core/ranking.dart) ---
 
-  /// The name the player chose for the ranking, or null.
+  /// The player's name on the ranking: the one the game gave
+  /// ([setRankingNomeAutomatico]) or the one the player chose. Null only
+  /// before the first send.
   String? get rankingNome => _prefs.getString('rankingNome');
-  Future<void> setRankingNome(String nome) =>
-      _prefs.setString('rankingNome', nome);
+
+  /// Whether the player chose that name.
+  bool get rankingNomeEscolhido =>
+      rankingNome != null && !(_prefs.getBool('rankingNomeAuto') ?? false);
+
+  Future<void> setRankingNome(String nome) async {
+    await _prefs.setBool('rankingNomeAuto', false);
+    await _prefs.setString('rankingNome', nome);
+  }
+
+  Future<void> setRankingNomeAutomatico(String nome) async {
+    await _prefs.setBool('rankingNomeAuto', true);
+    await _prefs.setString('rankingNome', nome);
+  }
 
   /// This week's score on a board (0 when what is kept is another week's).
   int rankingDaSemana(String quadro, int semana) {

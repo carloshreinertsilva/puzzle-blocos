@@ -9,15 +9,17 @@ aparece: o botão Ranking mostra as estatísticas do jogador.
 - **Listas:** a da semana (recomeça toda segunda-feira, 00:00 UTC; nas
   Fases conta quantas o jogador venceu na semana) e a de sempre (os
   recordes).
-- **Nome:** o jogador escolhe (3 a 16 letras). Passa por um filtro de
+- **Nome:** o jogo dá um e o jogador pode trocar (3 a 16 letras). Passa por um filtro de
   palavrões (`lib/core/nome_filtro.dart`) e pode ser denunciado.
-- **O nome é obrigatório:** enquanto o jogador não tem um, o menu pede o
-  nome toda vez que abre (janela sem "Agora não", que não fecha no voltar),
-  e nenhuma partida começa pelo menu antes disso. A tela do Ranking também
-  pede, do mesmo jeito. Só o duelo continua com "Agora não" (lá o nome é o
-  que o amigo vê). Assim todo jogador entra no ranking desde a primeira
-  partida. Código: `_garantirNome` em `lib/screens/home_screen.dart` e
-  `pedirNomeObrigatorio` em `lib/ui/nome_dialog.dart`.
+- **Nome automático:** quem não escolheu um nome entra com um sorteado,
+  como "Capi 4821" (`NomeFiltro.automatico`), no primeiro envio. Ninguém
+  precisa digitar nada para jogar, e todo jogador está no ranking desde a
+  primeira partida. Para trocar: o lápis ou o botão "Escolher meu nome" na
+  tela do Ranking. O duelo ainda pergunta o nome a quem está com o
+  automático (lá é o que o amigo vê), com "Agora não". Até a 1.20.1 o nome
+  era obrigatório antes da primeira partida: a janela apareceu para 23
+  jogadores novos e 15 preencheram. Código: `RankingSync.enviar` e
+  `rankingNomeEscolhido` em `lib/services/progress_store.dart`.
 - **Quando a linha é enviada:** ao abrir o menu (quem já tinha recordes
   entra no próximo login), no fim de cada partida que conta no ranking
   (Fases vencidas, Infinito, Blitz e Torre, mesmo sem voltar ao menu), ao
@@ -63,7 +65,7 @@ O plano gratuito do Firestore dá 50 mil leituras e 20 mil gravações por
 dia. Abrir um placar lê no máximo 25 linhas e a lista fica guardada por 4
 minutos no celular; a pontuação só é enviada quando muda.
 
-Com o nome obrigatório, **todo jogador grava no Firestore**, não só quem
+Com o nome automático, **todo jogador grava no Firestore**, não só quem
 abria o Ranking. Cada partida com recorde novo da semana grava até 2 linhas
 (a da semana e, se for recorde de sempre, a de sempre); uma fase vencida
 sempre muda a linha da semana das Fases. Conta grosseira: 20 mil gravações
