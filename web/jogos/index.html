@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Capi Games: os jogos da capivara</title>
+  <meta name="description" content="Todos os jogos do Capi num lugar só, grátis na Play Store: CapiBlocks, CapiFind!, CapiWisp! e CapiHard.">
+  <meta name="theme-color" content="#1C2155">
+  <meta property="og:title" content="Capi Games: os jogos da capivara">
+  <meta property="og:description" content="Blocos, lógica e reflexo. Escolha o seu, grátis na Play Store.">
+  <meta property="og:image" content="https://capiblocks.vercel.app/convite/banner.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    @font-face { font-family: Lilita; src: url(/assets/assets/fonts/LilitaOne-Regular.ttf); font-display: swap; }
+    :root { --text: #F4F1FF; --dim: #C9C3E6; --accent: #FFC94D; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: linear-gradient(180deg, #1C2155, #2A1650) fixed; color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    main { max-width: 460px; margin: 0 auto; padding: 28px 16px 36px; }
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font: 40px/1.1 Lilita, system-ui, sans-serif; }
+    header p { color: var(--dim); margin-top: 6px; }
+    .jogo { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; margin-bottom: 12px;
+      border-radius: 20px; color: inherit; text-decoration: none; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12); }
+    a.jogo:active { background: rgba(255,255,255,.16); }
+    a.jogo:focus-visible, .redes a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .jogo img { width: 72px; height: 72px; border-radius: 17px; flex: none; }
+    .jogo div { flex: 1; min-width: 0; }
+    .jogo h2 { font: 23px/1.1 Lilita, system-ui, sans-serif; }
+    .jogo p { color: var(--dim); font-size: 14.5px; line-height: 1.35; margin-top: 3px; }
+    .acao { flex: none; padding: 9px 13px; border-radius: 13px; font-weight: 800; font-size: 14px;
+      color: #3A2200; background: var(--accent); box-shadow: 0 3px 0 #C98A1E; }
+    .breve { color: var(--text); background: rgba(255,255,255,.14); box-shadow: none; }
+    .redes { display: flex; gap: 10px; margin-top: 20px; }
+    .redes a { flex: 1; text-align: center; padding: 13px 8px; border-radius: 15px; font-weight: 800;
+      text-decoration: none; color: #1C2155; background: #E7E3FF; box-shadow: 0 4px 0 #9C93D6; }
+    footer { text-align: center; margin-top: 24px; color: var(--dim); font-size: 13px; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Capi Games</h1>
+      <p data-t="sub">Os jogos da capivara, grátis na Play Store</p>
+    </header>
+
+    <a class="jogo" data-app="com.capiblocks.app" href="https://play.google.com/store/apps/details?id=com.capiblocks.app">
+      <img src="/jogos/capiblocks.webp" alt="" width="72" height="72">
+      <div><h2>CapiBlocks</h2><p data-t="blocks">Encaixe blocos, faça combos e desafie os amigos</p></div>
+      <span class="acao" data-t="baixar">Baixar</span>
+    </a>
+    <a class="jogo" data-app="com.capifind.app" href="https://play.google.com/store/apps/details?id=com.capifind.app">
+      <img src="/jogos/capifind.webp" alt="" width="72" height="72">
+      <div><h2>CapiFind!</h2><p data-t="find">Ache as capivaras usando só a lógica</p></div>
+      <span class="acao" data-t="baixar">Baixar</span>
+    </a>
+    <a class="jogo" data-app="br.dev.chstech.wisp" href="https://play.google.com/store/apps/details?id=br.dev.chstech.wisp">
+      <img src="/jogos/capiwisp.webp" alt="" width="72" height="72">
+      <div><h2>CapiWisp!</h2><p data-t="wisp">Uma lagoa nova por dia, igual para todo mundo</p></div>
+      <span class="acao" data-t="baixar">Baixar</span>
+    </a>
+    <!-- Quando o CapiHard sair na Play Store: trocar por um link igual aos
+         de cima, com data-app="com.capihard.app". -->
+    <div class="jogo">
+      <img src="/jogos/capihard.webp" alt="" width="72" height="72">
+      <div><h2>CapiHard</h2><p data-t="hard">200 fases de desviar. Até qual você chega?</p></div>
+      <span class="acao breve" data-t="breve">Em breve</span>
+    </div>
+
+    <nav class="redes">
+      <a href="https://www.instagram.com/playcapigames/">Instagram</a>
+      <a href="https://www.tiktok.com/@playcapigames">TikTok</a>
+    </nav>
+    <footer>CHS TECNOLOGIA · <a href="/privacidade/" data-t="priv">Privacidade</a></footer>
+  </main>
+  <script>
+    (function () {
+      var t = {
+        en: { sub: 'The capybara games, free on Google Play', blocks: 'Fit blocks, make combos and challenge your friends',
+          find: 'Find the capybaras using only logic', wisp: 'A new lagoon every day, the same for everyone',
+          hard: '200 dodging levels. How far can you get?', baixar: 'Get', breve: 'Soon', priv: 'Privacy' },
+        es: { sub: 'Los juegos de la capibara, gratis en Play Store', blocks: 'Encaja bloques, haz combos y desafía a tus amigos',
+          find: 'Encuentra las capibaras usando solo la lógica', wisp: 'Una laguna nueva cada día, igual para todos',
+          hard: '200 niveles de esquivar. ¿Hasta cuál llegas?', baixar: 'Bajar', breve: 'Pronto', priv: 'Privacidad' }
+      };
+      var l = (navigator.language || 'pt').slice(0, 2).toLowerCase();
+      if (l !== 'pt') {
+        l = t[l] ? l : 'en';
+        document.documentElement.lang = l;
+        document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[l][e.dataset.t]; });
+      }
+      // De onde a pessoa veio (/jogos?de=instagram): a Play Store passa isso
+      // ao app na instalação, e o Analytics mostra a origem.
+      var de = (new URLSearchParams(location.search).get('de') || 'site').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'site';
+      document.querySelectorAll('[data-app]').forEach(function (a) {
+        a.href = 'https://play.google.com/store/apps/details?id=' + a.dataset.app + '&referrer=' +
+          encodeURIComponent('utm_source=' + de + '&utm_medium=social&utm_campaign=jogos');
+      });
+    })();
+  </script>
+</body>
+</html>
