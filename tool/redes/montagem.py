@@ -202,7 +202,8 @@ def _juntar(trechos: list[Trecho], saida: Path, tmp: Path):
             total = dura / t.vel + t.congelar
             z = f'(1+{t.zoom - 1}*min(t/{total},1))'
             src.append(f"scale=w='{sw}*{z}':h='{sh}*{z}':eval=frame,crop={sw}:{sh}")
-        fim = 'format=yuv420p'
+        # setsar: sem isto a cena deitada grava pixel não quadrado e sai esticada
+        fim = 'setsar=1,format=yuv420p'
         if t.escuro > 0:
             fim = f'eq=brightness={-0.3 * t.escuro}:saturation={1 - 0.4 * t.escuro},' + fim
         filtro = (
