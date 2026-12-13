@@ -702,6 +702,33 @@ class ProgressStore {
   Future<void> setConviteCartaoArte(int i) =>
       _prefs.setInt('conviteCartaoArte', i);
 
+  /// The card about the other games (core/mais_jogos.dart): when it was
+  /// last shown and with which game, when the player last said no, and the
+  /// games whose store page was opened (never offered again).
+  DateTime? get maisJogosEm => _data('maisJogosEm');
+  String? get maisJogosUltimo => _prefs.getString('maisJogosUltimo');
+  Future<void> setMaisJogosMostrado(String jogo, DateTime t) async {
+    await _prefs.setInt('maisJogosEm', t.millisecondsSinceEpoch);
+    await _prefs.setString('maisJogosUltimo', jogo);
+  }
+
+  DateTime? get maisJogosNaoEm => _data('maisJogosNaoEm');
+  Future<void> setMaisJogosNaoEm(DateTime t) =>
+      _prefs.setInt('maisJogosNaoEm', t.millisecondsSinceEpoch);
+
+  List<String> get maisJogosTocados =>
+      _prefs.getStringList('maisJogosTocados') ?? const [];
+  Future<void> addMaisJogosTocado(String jogo) async {
+    final atual = maisJogosTocados;
+    if (atual.contains(jogo)) return;
+    await _prefs.setStringList('maisJogosTocados', [...atual, jogo]);
+  }
+
+  DateTime? _data(String chave) {
+    final ms = _prefs.getInt(chave);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
   /// Whether the Play Store's install referrer was read already.
   bool get conviteReferrerLido => _prefs.getBool('conviteReferrer') ?? false;
   Future<void> setConviteReferrerLido() =>

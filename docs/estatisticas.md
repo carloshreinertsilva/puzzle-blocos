@@ -79,6 +79,9 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `convite_cartao_convidar` | tocou em "Convidar" no cartão (abre o compartilhamento, que conta também `convite_compartilhado` com origem `cartao`) | arte |
 | `convite_cartao_recusa` | fechou o cartão sem convidar ("Agora não" ou tocando fora); depois de 3, o cartão não volta | arte |
 | `convite_recompensa` | ganhou as estrelas do dia por compartilhar o convite (uma vez por dia) | estrelas |
+| `mais_jogos_visto` | abriu "Mais jogos" (Configurações) ou viu o cartão de outro jogo depois de vencer | jogo (`todos` na folha), onde (`menu`, `resultado`) |
+| `mais_jogos_toque` | tocou para abrir a loja de outro jogo ou uma rede social | jogo (ou `instagram`, `tiktok`), onde |
+| `mais_jogos_nao` | fechou o cartão de outro jogo sem abrir a loja | jogo, onde |
 | `menu_abertura` | o menu abriu janelas sozinho (no máximo 2 por abertura) | dialogos (quantas abriram) |
 | `ranking_nome_pergunta` | o menu pediu o nome do ranking (só até a 1.20.1, quando era obrigatório) | |
 | `ranking_nome` | o jogador escolheu o nome do ranking (o automático não conta) | origem (`ranking`; até a 1.20.1 também `menu`) |

@@ -464,6 +464,19 @@ const Map<String, String> enMenu = {
   'Chame os amigos! Quem entra pelo seu convite ganha estrelas, e você também.':
       'Call your friends! Whoever joins with your invite gets stars, and so '
       'do you.',
+  'Mais jogos': 'More games',
+  'Já conhece nossos outros jogos?': 'Have you met our other games?',
+  'Siga o Capi': 'Follow Capi',
+  'Baixar': 'Get',
+  'Baixar {jogo}': 'Get {jogo}',
+  'Conhecer': 'Take a look',
+  'Ache as capivaras usando só a lógica': 'Find the capybaras using only logic',
+  'Uma lagoa nova por dia, igual para todo mundo':
+      'A new lagoon every day, the same for everyone',
+  '200 fases de desviar. Até qual você chega?':
+      '200 dodging levels. How far can you get?',
+  'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
+      'Meet CapiFind! and CapiWisp! under More games, in Settings.',
 };
 
 const Map<String, String> esMenu = {
@@ -933,4 +946,18 @@ const Map<String, String> esMenu = {
   'Chame os amigos! Quem entra pelo seu convite ganha estrelas, e você também.':
       '¡Llama a tus amigos! Quien entra con tu invitación gana estrellas, y '
       'tú también.',
+  'Mais jogos': 'Más juegos',
+  'Já conhece nossos outros jogos?': '¿Ya conoces nuestros otros juegos?',
+  'Siga o Capi': 'Sigue a Capi',
+  'Baixar': 'Descargar',
+  'Baixar {jogo}': 'Descargar {jogo}',
+  'Conhecer': 'Conocer',
+  'Ache as capivaras usando só a lógica':
+      'Encuentra las capibaras usando solo la lógica',
+  'Uma lagoa nova por dia, igual para todo mundo':
+      'Una laguna nueva cada día, igual para todos',
+  '200 fases de desviar. Até qual você chega?':
+      '200 niveles de esquivar. ¿Hasta cuál llegas?',
+  'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
+      'Conoce CapiFind! y CapiWisp! en el botón Más juegos, en Ajustes.',
 };

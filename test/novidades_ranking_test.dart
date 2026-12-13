@@ -34,8 +34,8 @@ void main() {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
         DestinoNovidade.ranking,
+        DestinoNovidade.maisJogos,
         DestinoNovidade.configuracoes,
-        DestinoNovidade.missoes,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -47,8 +47,8 @@ void main() {
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
         'Escolha o seu nome no ranking',
+        'Já conhece nossos outros jogos?',
         'Restaurar compras',
-        'Natal do Capi',
       ]);
     });
 
@@ -60,17 +60,18 @@ void main() {
           visivel: (d) =>
               d != DestinoNovidade.convites &&
               d != DestinoNovidade.modos &&
+              d != DestinoNovidade.maisJogos &&
               d != DestinoNovidade.ranking,
         ).map((n) => n.titulo),
         ['Restaurar compras', 'Natal do Capi', 'O Capi avisa do presente'],
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 16, 15 e 14', () {
+    test('quem viu a edição 13 recebe as das edições 16 e 15', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
         DestinoNovidade.ranking,
+        DestinoNovidade.maisJogos,
         DestinoNovidade.configuracoes,
-        DestinoNovidade.missoes,
       ]);
     });
 
@@ -102,8 +103,8 @@ void main() {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
         'Escolha o seu nome no ranking',
+        'Já conhece nossos outros jogos?',
         'Restaurar compras',
-        'Natal do Capi',
       ]);
     });
 

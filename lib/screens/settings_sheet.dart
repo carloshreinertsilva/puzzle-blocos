@@ -14,6 +14,7 @@ import '../ui/privacy_dialog.dart';
 import '../ui/restaurar_compras.dart';
 import '../ui/typography.dart';
 import '../ui/widgets.dart';
+import 'mais_jogos.dart';
 import 'stats_sheet.dart';
 import '../l10n/idioma.dart';
 
@@ -102,6 +103,11 @@ class _SettingsState extends State<_Settings> {
     // The whole game rebuilds in the new language.
     Navigator.of(context).pop();
     Lingua.atual.value = escolherIdioma(escolha);
+  }
+
+  void _maisJogos() {
+    widget.services.feedback.click();
+    mostrarMaisJogos(context, widget.services);
   }
 
   void _openPrivacy() {
@@ -358,6 +364,25 @@ class _SettingsState extends State<_Settings> {
                     ),
                   ),
                 ),
+
+              // The other games and the social networks.
+              Semantics(
+                button: true,
+                label: rotuloMaisJogos,
+                excludeSemantics: true,
+                onTap: _maisJogos,
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.apps_rounded,
+                    color: Palette.accent,
+                  ),
+                  title: Text(rotuloMaisJogos, style: bodyText(16)),
+                  onTap: _maisJogos,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
 
               // Rate the game (the Play Store page)
               if (Avaliacao.temPaginaDaLoja)

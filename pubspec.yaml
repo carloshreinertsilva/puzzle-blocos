@@ -91,6 +91,7 @@ flutter:
     - assets/capi/poses/
     - assets/capi/itens/
     - assets/vila/
+    - assets/jogos/
 
   fonts:
     - family: Lilita
