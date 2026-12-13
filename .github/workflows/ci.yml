@@ -145,6 +145,20 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
+      # As bibliotecas baixadas do Maven ficam guardadas de uma execução para a
+      # outra: em 13/12 ele recusou os downloads (erro 429) e parou um envio.
+      # Só downloads: nada do que o projeto compila, nem a chave de envio. O
+      # que a main guarda serve também aos PRs e ao envio à Play Store.
+      - name: Bibliotecas do Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('android/build.gradle.kts', 'android/settings.gradle.kts', 'android/app/build.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-
+            gradle-${{ runner.os }}-
       # android/gradle.properties pede 8 GB para o Gradle; a máquina do CI tem
       # menos e caía no meio do build ("runner has received a shutdown
       # signal"). O gradle.properties do usuário vale mais que o do projeto.
