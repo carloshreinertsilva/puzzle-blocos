@@ -246,8 +246,8 @@ const Map<String, String> enJogo = {
       'Gone! Now two at once: worth way more!',
   'Quase! Encaixe a peça onde a mãozinha mostra.':
       'Almost! Drop the piece where the little hand points.',
-  'Você pegou o jeito! Vem que eu te mostro o resto.':
-      "You've got the hang of it! Come, I'll show you around.",
+  'Você pegou o jeito! Agora é pra valer: fase 1!':
+      "You've got the hang of it! Now for real: level 1!",
 
   // Novidades do menu (falas do Capi)
   'Novo modo Blitz! Você tem 60 segundos para fazer o máximo de pontos e combos.': 'New Blitz mode! You have 60 seconds to rack up as many points and combos as you can.',
@@ -546,8 +546,8 @@ const Map<String, String> esJogo = {
       '¡Desapareció! Ahora dos a la vez: ¡vale mucho más!',
   'Quase! Encaixe a peça onde a mãozinha mostra.':
       '¡Casi! Coloca la pieza donde señala la manito.',
-  'Você pegou o jeito! Vem que eu te mostro o resto.':
-      '¡Ya le agarraste la mano! Ven, que te muestro el resto.',
+  'Você pegou o jeito! Agora é pra valer: fase 1!':
+      '¡Ya le agarraste la mano! Ahora va en serio: ¡nivel 1!',
 
   // Novidades do menu (falas do Capi)
   'Novo modo Blitz! Você tem 60 segundos para fazer o máximo de pontos e combos.': '¡Nuevo modo Blitz! Tienes 60 segundos para hacer todos los puntos y combos que puedas.',

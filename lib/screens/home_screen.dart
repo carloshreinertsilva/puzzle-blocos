@@ -43,7 +43,6 @@ import '../testing/test_bridge.dart';
 import '../ui/capi.dart';
 import '../ui/destaque.dart';
 import '../ui/menu_widgets.dart';
-import '../ui/nome_dialog.dart';
 import '../ui/oferta_nuvem.dart';
 import '../ui/palette.dart';
 import '../ui/placar_duelos.dart';
@@ -96,18 +95,17 @@ class _HomeScreenState extends State<HomeScreen> {
     _news = Onboarding.pendingNews(store);
     widget.services.loja.addListener(_lojaMudou);
     widget.services.feedback.musica.tocar(Trilha.menu);
-    // The first time on the menu, straight from the tutorial (or, for a
-    // player from before, from the first levels).
+    // The first time on the menu, after the tutorial and level 1.
     if (!store.hasSeen('menu')) {
       unawaited(store.markSeen('menu'));
       Analytics.event('tutorial_complete');
     }
-    // Records not on the boards yet go now (a player from before the
-    // name was asked for, or a send that failed), then the menu's place.
+    // Records not on the boards yet go now (level 1, or a send that
+    // failed), then the menu's place.
     unawaited(RankingSync.enviar(store).whenComplete(_lerPosicao));
     if (Onboarding.guiaPendente(store)) {
       // Capi's guide, alone: the windows of the opening wait for it.
-      _comecarGuia();
+      unawaited(_comecarGuia());
     } else {
       _talvezSugerir();
       // Let the menu show first, then the gift (and any update) over it.
@@ -140,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// [limite] windows (see core/fila_abertura.dart); the others keep their
   /// conditions and come next time. The syncs behind them (invites, duels,
   /// cloud save) run every time. After Capi's guide the limit is 0: only
-  /// what can't wait (the ranking's name, an update) opens, and no tip.
+  /// what can't wait (an update) opens, and no tip.
   Future<void> _abrirFila({int limite = FilaAbertura.limitePadrao}) async {
     _filaRodando = true;
     await PresenteDeVolta.registrarVisita(
@@ -162,7 +160,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       await passo(DialogoAbertura.conviteRecebido, _conviteNaAbertura);
-      await passo(DialogoAbertura.nomeRanking, (_) => _garantirNome());
       await passo(DialogoAbertura.presente, _presenteDoDia);
       await passo(DialogoAbertura.novidades, _novidadesDaVersao);
       await passo(DialogoAbertura.nuvem, _progressoDaNuvem);
@@ -186,11 +183,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Capi's guide, the first time on the menu (ui/destaque.dart): the
-  // village, a gift in the wardrobe, the levels. Once in a player's life.
-  final _alvoVila = GlobalKey(debugLabel: 'vila');
+  // Capi's guide, the first time on the menu (ui/destaque.dart): a gift
+  // in the wardrobe. Once in a player's life.
   final _alvoGuardaRoupa = GlobalKey(debugLabel: 'guarda-roupa');
-  final _alvoJogar = GlobalKey(debugLabel: 'jogar');
   final _alvoModos = GlobalKey(debugLabel: 'modos');
   final _alvoDiario = GlobalKey(debugLabel: 'diario');
   final _alvoInfinito = GlobalKey(debugLabel: 'infinito');
@@ -198,113 +193,49 @@ class _HomeScreenState extends State<HomeScreen> {
   final _alvoPasseRanking = GlobalKey(debugLabel: 'passe-ranking');
   final _alvoConvite = GlobalKey(debugLabel: 'convite');
 
-  /// The guide's step on screen (0 to 2), or null.
-  int? _guia;
-  static const _passosGuia = 3;
+  /// Whether the guide is on the screen.
+  bool _guia = false;
 
-  /// The gift the guide gave (null until it is given, or if it had been).
+  /// The gift the guide gave (null if it had been given before).
   Cosmetic? _presente;
-  bool _guiaOcupado = false;
 
   /// Capi has the floor: his guide or a line of his.
-  bool get _falando => _guia != null || _capiLine != null;
+  bool get _falando => _guia || _capiLine != null;
 
-  void _comecarGuia() {
+  Future<void> _comecarGuia() async {
     final store = widget.services.store;
-    _guia = 0;
     // Seen from the start: it never comes back, even if the app closes.
     unawaited(store.markSeen(Onboarding.guiaVisto));
-    // The gift is the player's from now on (worn on step 2, or at the end
-    // if the guide is skipped before it).
-    unawaited(
-      PresenteInicial.dar(store).then((c) {
-        if (c != null && mounted) setState(() => _presente = c);
-      }),
-    );
+    _presente = await PresenteInicial.dar(store);
+    await PresenteInicial.vestir(store);
+    if (!mounted) return;
+    setState(() => _guia = true);
     Analytics.event('guia_menu_passo', {'passo': 1});
   }
 
-  ({GlobalKey alvo, String texto}) _passoDoGuia(int passo) {
-    final store = widget.services.store;
+  String get _textoDoGuia {
     final presente = _presente;
-    return switch (passo) {
-      0 => (
-        alvo: _alvoVila,
-        texto: tr('Com as estrelas das fases você constrói a minha vila!'),
-      ),
-      1 => (
-        alvo: _alvoGuardaRoupa,
-        texto: presente != null
-            ? tr(
-                'Um presente pra você: {item}! No Guarda-Roupa você me veste '
-                'do seu jeito.',
-                {'item': presente.label},
-              )
-            : tr('No Guarda-Roupa você me veste do seu jeito!'),
-      ),
-      _ => (
-        alvo: _alvoJogar,
-        texto: tr('Vamos para a fase {n}?', {'n': store.level}),
-      ),
-    };
+    return presente != null
+        ? tr(
+            'Um presente pra você: {item}! No Guarda-Roupa você me veste '
+            'do seu jeito.',
+            {'item': presente.label},
+          )
+        : tr('No Guarda-Roupa você me veste do seu jeito!');
   }
 
-  Future<void> _avancarGuia() async {
-    final passo = _guia;
-    if (passo == null || _guiaOcupado) return;
+  void _encerrarGuia() {
+    if (!_guia) return;
     widget.services.feedback.click();
-    final proximo = passo + 1;
-    if (proximo >= _passosGuia) return _encerrarGuia(pulado: false);
-    _guiaOcupado = true;
-    try {
-      if (proximo == 1) {
-        // The gift goes on Capi right as he tells about it.
-        await PresenteInicial.dar(widget.services.store);
-        await PresenteInicial.vestir(widget.services.store);
-      }
-    } finally {
-      _guiaOcupado = false;
-    }
-    if (!mounted || _guia != passo) return;
-    setState(() => _guia = proximo);
-    Analytics.event('guia_menu_passo', {'passo': proximo + 1});
-  }
-
-  Future<void> _encerrarGuia({required bool pulado}) async {
-    final passo = _guia;
-    if (passo == null) return;
-    setState(() => _guia = null);
-    if (pulado) {
-      widget.services.feedback.click();
-      Analytics.event('guia_menu_pulado', {'passo': passo + 1});
-    } else {
-      Analytics.event('guia_menu_fim');
-    }
-    final store = widget.services.store;
-    // Skipped before the wardrobe: the gift is still the player's, on Capi.
-    if (passo < 1) {
-      await PresenteInicial.dar(store);
-      await PresenteInicial.vestir(store);
-      final presente = _presente;
-      if (mounted && presente != null) {
-        mostrarPremio(
-          context,
-          tr('Presente do Capi no Guarda-Roupa: {item}!', {
-            'item': presente.label,
-          }),
-          icon: Icons.checkroom_rounded,
-        );
-      }
-    }
-    if (!mounted) return;
-    setState(() {});
+    setState(() => _guia = false);
+    Analytics.event('guia_menu_fim');
     unawaited(_abrirFila(limite: 0));
   }
 
-  /// On the last step, a tap on the lit "Jogar" button plays.
-  Future<void> _jogarDoGuia() async {
-    await _encerrarGuia(pulado: false);
-    if (mounted) await _open(GameMode.levels);
+  /// A tap on the lit wardrobe opens it.
+  Future<void> _guardaRoupaDoGuia() async {
+    _encerrarGuia();
+    await _openWardrobe();
   }
 
   /// What Capi's line points at: what just showed on the menu (the
@@ -338,46 +269,6 @@ class _HomeScreenState extends State<HomeScreen> {
       DestinoNovidade.loja ||
       DestinoNovidade.configuracoes => true,
     };
-  }
-
-  /// Whether the player still has to choose the ranking's name.
-  bool get _precisaNome {
-    final store = widget.services.store;
-    if (RankingServidor.atual == null || store.rankingNome != null) {
-      return false;
-    }
-    // Browser tests keep the menu clear, except the one about the name.
-    return !kTestBridge || store.hasSeen('testar_nome');
-  }
-
-  /// The name being asked for, so it is never asked twice at once.
-  Future<bool>? _pedindoNome;
-
-  /// Asks for the ranking's name (mandatory) while there is none: when the
-  /// menu opens and before any match. True when the window opened.
-  Future<bool> _garantirNome() {
-    if (!mounted || !_precisaNome) return Future.value(false);
-    return _pedindoNome ??= _pedirNome().whenComplete(
-      () => _pedindoNome = null,
-    );
-  }
-
-  Future<bool> _pedirNome() async {
-    final store = widget.services.store;
-    Analytics.event('ranking_nome_pergunta');
-    final nome = await pedirNomeObrigatorio(context);
-    if (nome == null) return true;
-    await store.setRankingNome(nome);
-    Analytics.event('ranking_nome', {'origem': 'menu'});
-    unawaited(RankingSync.enviar(store).whenComplete(_lerPosicao));
-    if (mounted) setState(() {});
-    return true;
-  }
-
-  /// Whether a match may start now: with the ranking's name chosen.
-  Future<bool> _podeJogar() async {
-    await _garantirNome();
-    return mounted && !_precisaNome;
   }
 
   /// A cloud save ahead of this phone's (the check also sends this phone's
@@ -774,9 +665,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String _rankingSubtitulo(ProgressStore store) {
     final p = _posicao;
     if (p != null) return tr('{n}º na semana', {'n': p.posicao});
-    if (RankingServidor.atual != null && store.rankingNome == null) {
-      return tr('Entre na disputa!');
-    }
     return store.bestScore > 0
         ? tr('Recorde {n}', {'n': formatInt(store.bestScore)})
         : tr('Placares');
@@ -891,7 +779,6 @@ class _HomeScreenState extends State<HomeScreen> {
     int? duelTargetScore,
     String? duelRivalName,
   }) async {
-    if (!await _podeJogar() || !mounted) return;
     _sairDaFolha();
     widget.services.feedback.click();
     if (mode == GameMode.endless) {
@@ -981,7 +868,6 @@ class _HomeScreenState extends State<HomeScreen> {
   };
 
   Future<void> _openTower() async {
-    if (!await _podeJogar() || !mounted) return;
     _sairDaFolha();
     Analytics.event('screen_open', {'screen': 'tower'});
     widget.services.feedback.click();
@@ -1990,7 +1876,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               flex: 2,
                               child: ChunkyButton(
-                                key: _alvoJogar,
                                 big: true,
                                 icon: Icons.play_arrow_rounded,
                                 label: tr('Jogar · Fase {n}', {
@@ -2016,12 +1901,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: KeyedSubtree(
-                                key: _alvoVila,
-                                child: _villageCard(
-                                  store,
-                                  selo: marca == MarcaMenu.vila,
-                                ),
+                              child: _villageCard(
+                                store,
+                                selo: marca == MarcaMenu.vila,
                               ),
                             ),
                             if (dailyOpen) ...[
@@ -2084,18 +1966,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            if (_guia case final passo?)
+            if (_guia)
               Positioned.fill(
                 child: Destaque(
-                  alvo: _passoDoGuia(passo).alvo,
-                  texto: _passoDoGuia(passo).texto,
-                  onAvancar: _avancarGuia,
-                  onPular: () => _encerrarGuia(pulado: true),
-                  onAlvo: passo == _passosGuia - 1 ? _jogarDoGuia : null,
-                  acao: passo == _passosGuia - 1 ? tr('Bora!') : null,
+                  alvo: _alvoGuardaRoupa,
+                  texto: _textoDoGuia,
+                  onAvancar: _encerrarGuia,
+                  onAlvo: _guardaRoupaDoGuia,
+                  acao: tr('Bora!'),
                   look: CapiLook.of(store),
-                  passo: passo + 1,
-                  total: _passosGuia,
+                  mood: CapiMood.cheer,
                   pulsar: !store.reduzirEfeitos,
                 ),
               )

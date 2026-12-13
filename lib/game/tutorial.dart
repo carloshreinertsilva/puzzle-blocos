@@ -67,5 +67,5 @@ abstract final class Tutorial {
   static String get retry =>
       tr('Quase! Encaixe a peça onde a mãozinha mostra.');
   static String get done =>
-      tr('Você pegou o jeito! Vem que eu te mostro o resto.');
+      tr('Você pegou o jeito! Agora é pra valer: fase 1!');
 }

@@ -12,8 +12,7 @@ import 'widgets.dart';
 /// A spotlight over the whole screen: everything dims except a rounded
 /// cut-out around the widget of [alvo] (its glow pulses gently), and Capi
 /// says [texto] in a balloon by it. A tap anywhere (or the button) calls
-/// [onAvancar]; a tap inside the cut-out calls [onAlvo], when given. With
-/// [onPular] there is always a "Pular" button too.
+/// [onAvancar]; a tap inside the cut-out calls [onAlvo], when given.
 ///
 /// Changing [alvo] moves the cut-out to the new target. Used by the menu's
 /// guide and by Capi's lines about a mode just unlocked.
@@ -24,12 +23,9 @@ class Destaque extends StatefulWidget {
     required this.texto,
     required this.onAvancar,
     this.acao,
-    this.onPular,
     this.onAlvo,
     this.look,
     this.mood = CapiMood.point,
-    this.passo,
-    this.total,
     this.pulsar = true,
   });
 
@@ -40,16 +36,11 @@ class Destaque extends StatefulWidget {
 
   /// The balloon's button ("Continuar" if not given).
   final String? acao;
-  final VoidCallback? onPular;
   final VoidCallback? onAlvo;
 
   /// What Capi wears in the balloon (his look on the menu by default).
   final CapiLook? look;
   final CapiMood mood;
-
-  /// Which step of how many, for the dots under the text (both or none).
-  final int? passo;
-  final int? total;
 
   /// False keeps the glow still ("Reduzir efeitos").
   final bool pulsar;
@@ -199,9 +190,6 @@ class _DestaqueState extends State<Destaque> with TickerProviderStateMixin {
                   onAcao: widget.onAvancar,
                   look: widget.look,
                   mood: widget.mood,
-                  passo: widget.passo,
-                  total: widget.total,
-                  onPular: widget.onPular,
                 ),
               ),
             ),
@@ -212,9 +200,7 @@ class _DestaqueState extends State<Destaque> with TickerProviderStateMixin {
   }
 }
 
-/// Capi and his balloon: the text, the button and, under it, the steps'
-/// dots and a discreet "Pular" (inside the balloon, so it never sits over
-/// the menu's own buttons).
+/// Capi and his balloon: the text and the button.
 class _Balao extends StatelessWidget {
   const _Balao({
     super.key,
@@ -223,9 +209,6 @@ class _Balao extends StatelessWidget {
     required this.onAcao,
     required this.look,
     required this.mood,
-    required this.passo,
-    required this.total,
-    required this.onPular,
   });
 
   final String texto;
@@ -233,16 +216,9 @@ class _Balao extends StatelessWidget {
   final VoidCallback onAcao;
   final CapiLook? look;
   final CapiMood mood;
-  final int? passo;
-  final int? total;
-  final VoidCallback? onPular;
 
   @override
   Widget build(BuildContext context) {
-    final passo = this.passo;
-    final total = this.total;
-    final onPular = this.onPular;
-    final pontos = passo != null && total != null;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -274,57 +250,6 @@ class _Balao extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ChunkyButton(label: acao, onTap: onAcao),
-                if (pontos || onPular != null)
-                  Row(
-                    children: [
-                      if (pontos)
-                        ExcludeSemantics(
-                          child: Row(
-                            children: [
-                              for (var i = 1; i <= total; i++)
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  margin: const EdgeInsets.only(right: 5),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: i == passo
-                                        ? Palette.accentDeep
-                                        : const Color(0xFFD9D4EE),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      const Spacer(),
-                      if (onPular != null)
-                        Semantics(
-                          button: true,
-                          label: tr('Pular'),
-                          excludeSemantics: true,
-                          onTap: onPular,
-                          child: GestureDetector(
-                            onTap: onPular,
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              constraints: const BoxConstraints(
-                                minHeight: 40,
-                                minWidth: 56,
-                              ),
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                tr('Pular'),
-                                style: bodyText(
-                                  15,
-                                  color: const Color(0xFF6E6496),
-                                  weight: 700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
               ],
             ),
           ),

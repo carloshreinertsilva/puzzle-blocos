@@ -75,8 +75,6 @@ class _RankingScreenState extends State<RankingScreen> {
     final uid = await _servidor.entrar();
     if (!mounted) return;
     setState(() => _uid = uid);
-    // The name is mandatory: without one, it is asked for first.
-    if (_store.rankingNome == null) await _escolherNome(obrigatorio: true);
   }
 
   Future<_Lista> _ler(Quadro q, Periodo p) {
@@ -115,13 +113,14 @@ class _RankingScreenState extends State<RankingScreen> {
 
   void _recarregar() => setState(_lidas.clear);
 
-  Future<void> _escolherNome({bool obrigatorio = false}) async {
-    final nome = obrigatorio
-        ? await pedirNomeObrigatorio(context)
-        : await showDialog<String>(
-            context: context,
-            builder: (_) => NomeDialog(atual: _store.rankingNome),
-          );
+  Future<void> _escolherNome() async {
+    final nome = await showDialog<String>(
+      context: context,
+      // The name the game gave is not worth erasing letter by letter.
+      builder: (_) => NomeDialog(
+        atual: _store.rankingNomeEscolhido ? _store.rankingNome : null,
+      ),
+    );
     if (nome == null || !mounted) return;
     await _store.setRankingNome(nome);
     Analytics.event('ranking_nome', {'origem': 'ranking'});
@@ -434,16 +433,8 @@ class _RankingScreenState extends State<RankingScreen> {
 
   /// Where the player stands, always in sight.
   Widget _rodape(_Lista l) {
-    final nome = _store.rankingNome;
     final Widget conteudo;
-    if (nome == null) {
-      conteudo = ChunkyButton(
-        label: tr('Escolher meu nome'),
-        semanticLabel: tr('Escolher meu nome para entrar no ranking'),
-        icon: Icons.edit_rounded,
-        onTap: _escolherNome,
-      );
-    } else if (l.minha == null) {
+    if (l.minha == null) {
       conteudo = Text(
         _periodo == Periodo.semana
             ? tr('Jogue esta semana para entrar na lista!')
@@ -467,7 +458,21 @@ class _RankingScreenState extends State<RankingScreen> {
         color: Color(0x33000000),
         border: Border(top: BorderSide(color: Palette.panelEdge, width: 2)),
       ),
-      child: conteudo,
+      child: _store.rankingNomeEscolhido
+          ? conteudo
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                conteudo,
+                const SizedBox(height: 8),
+                ChunkyButton(
+                  label: tr('Escolher meu nome'),
+                  semanticLabel: tr('Escolher meu nome no ranking'),
+                  icon: Icons.edit_rounded,
+                  onTap: _escolherNome,
+                ),
+              ],
+            ),
     );
   }
 }

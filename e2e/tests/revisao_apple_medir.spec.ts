@@ -14,7 +14,6 @@ test('medição: da fase 1 à fase 8, jogadas e estrelas no Cofrinho', async ({ 
   await page.waitForFunction(() => (window as any).__bb !== undefined, null, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Pular tutorial' }).click();
   await page.getByRole('button', { name: 'Bora!' }).click();
-  await page.getByRole('button', { name: 'Pular', exact: true }).click();
   const inicio = Date.now();
   let jogadas = 0;
   let partidas = 0;

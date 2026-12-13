@@ -116,10 +116,14 @@ async function ateOMenu(page: Page, testInfo?: TestInfo) {
   await expect(bora).toBeVisible();
   if (testInfo) await captura(page, testInfo, '02-tutorial-lets-go');
   await bora.click();
+  // Level 1 comes first; the pause leads to the menu.
+  await waitForState(page, (x) => x.mode === 'levels' && x.status === 'playing', 'level 1');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Menu' }).click();
   await waitForState(page, (x) => x.screen === 'home', 'menu');
-  await expect(page.getByText(/With the stars from levels you build my village/)).toBeVisible();
-  if (testInfo) await captura(page, testInfo, '03-guia-skip');
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(page.getByText(/A gift for you/)).toBeVisible();
+  if (testInfo) await captura(page, testInfo, '03-guia-presente');
+  await page.getByRole('button', { name: "Let's go!" }).click();
   await expect(page.getByRole('button', { name: /^Play · Level 1/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Shop', exact: true })).toBeVisible();
 }

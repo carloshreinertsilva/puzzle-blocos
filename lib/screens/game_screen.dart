@@ -80,9 +80,9 @@ class GameScreen extends StatefulWidget {
   /// An earlier level, played again for its missing stars.
   final int? replayLevel;
 
-  /// Set while onboarding (the tutorial, then the first levels with no
-  /// menu): called when this stage is over. There is no way back to a menu
-  /// in the meantime.
+  /// Set while onboarding (the tutorial, then level 1): called when this
+  /// stage is over, or when the player leaves level 1 for the menu. There
+  /// is no menu under this screen in the meantime.
   final VoidCallback? onDone;
 
   @override
@@ -250,7 +250,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _enviarDuelo(String id, int pontos) async {
     final store = widget.services.store;
-    if (store.rankingNome == null &&
+    if (!store.rankingNomeEscolhido &&
         !_nomePedido &&
         DuelosServidor.atual != null) {
       _nomePedido = true;
@@ -763,6 +763,8 @@ class _GameScreenState extends State<GameScreen> {
 
   void _exit() {
     widget.services.feedback.click();
+    final onDone = widget.onDone;
+    if (onDone != null) return onDone();
     Navigator.of(context).pop();
   }
 
@@ -797,7 +799,7 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _shareDuelLink(int score) async {
     widget.services.feedback.click();
     final store = widget.services.store;
-    if (store.rankingNome == null &&
+    if (!store.rankingNomeEscolhido &&
         !_nomePedido &&
         DuelosServidor.atual != null) {
       _nomePedido = true;
@@ -994,7 +996,7 @@ class _GameScreenState extends State<GameScreen> {
           controller.setPaused(false);
           _retry();
         },
-        onExit: _onboarding ? null : _exit,
+        onExit: _exit,
       );
     } else if (controller.showOutcome && s.status == SessionStatus.won) {
       if (controller.isChallenge || controller.isDuel) {
@@ -1036,8 +1038,8 @@ class _GameScreenState extends State<GameScreen> {
                 emDobro: controller.estrelasDoFimDeSemana > 0,
                 dobrar: _botaoDobrar(),
                 replay: controller.isReplay,
-                // Not on the first levels, played back to back: the menu
-                // (and everything on it) comes after them.
+                // Not on the new player's level 1: the menu (and everything
+                // on it) comes after it.
                 liberados: _onboarding || controller.isReplay
                     ? const []
                     : Descoberta.liberadosAoVencer(controller.level.number),
@@ -1048,7 +1050,10 @@ class _GameScreenState extends State<GameScreen> {
                     ? null
                     : Descoberta.cofrinho(widget.services.store),
                 onAtalho: _atalho,
-                onNext: _next,
+                // The new player's first win leads to the menu, with Capi's
+                // gift; the daily one waits for the next win.
+                rotuloSeguir: _onboarding ? tr('Pegar presente') : null,
+                onNext: _onboarding ? _exit : _next,
                 onRetry: _retry,
                 onExit: _onboarding ? null : _sairDaVitoria,
               );
@@ -1093,7 +1098,7 @@ class _GameScreenState extends State<GameScreen> {
               : null,
           onRevive: _revive,
           onRetry: _retry,
-          onExit: _onboarding ? null : _exit,
+          onExit: _exit,
         );
       }
     }
@@ -2033,6 +2038,7 @@ class _WinCard extends StatelessWidget {
     this.passe,
     this.cofrinho,
     this.onAtalho,
+    this.rotuloSeguir,
   });
   final int level;
 
@@ -2063,9 +2069,13 @@ class _WinCard extends StatelessWidget {
   /// An earlier level played again: no "next level" from here.
   final bool replay;
   final VoidCallback onNext;
+
+  /// The main button's text ("Próxima fase" if not given).
+  final String? rotuloSeguir;
   final VoidCallback onRetry;
 
-  /// Back to the menu (not while the first levels are on rails).
+  /// Back to the menu (not on the new player's level 1, where the main
+  /// button already leads there).
   final VoidCallback? onExit;
 
   @override
@@ -2144,7 +2154,7 @@ class _WinCard extends StatelessWidget {
             ),
           ] else ...[
             ChunkyButton(
-              label: tr('Próxima fase'),
+              label: rotuloSeguir ?? tr('Próxima fase'),
               icon: Icons.arrow_forward_rounded,
               big: true,
               onTap: onNext,

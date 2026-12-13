@@ -143,13 +143,17 @@ abstract final class RankingSync {
   static Future<void> _fila = Future.value();
 
   /// Sends the player's lines that changed (new record, new name, another
-  /// hat). Nothing happens without a name or a connection.
+  /// hat). A player without a name gets one ("Capi 4821"), which can be
+  /// changed on the ranking's screen: nobody has to type to play.
   static Future<void> enviar(ProgressStore store, [DateTime? quando]) =>
       _fila = _fila.then((_) => _enviar(store, quando));
 
   static Future<void> _enviar(ProgressStore store, DateTime? quando) async {
     final s = RankingServidor.atual;
-    if (s == null || store.rankingNome == null) return;
+    if (s == null) return;
+    if (store.rankingNome == null) {
+      await store.setRankingNomeAutomatico(NomeFiltro.automatico());
+    }
     try {
       final uid = await s.entrar();
       if (uid == null) return;

@@ -29,16 +29,17 @@ jogador 10 s parado a lâmpada pisca, e aos 15 s ela abre perguntando "Quer
 dica?", sem nunca cobrir o tabuleiro nem as peças. Só nas fases 1 a 3 o Capi
 mostra a jogada sozinho aos 10 s.
 
-Depois do tutorial vem o menu, com o guia do Capi na primeira vez
-(`lib/ui/destaque.dart`): ele ilumina a Vila, o Guarda-Roupa (com um
-presente, os Óculos de Sol, `lib/core/presente_inicial.dart`) e o botão de
-jogar. O Desafio diário e o Duelo liberam na fase 3, o Infinito na 5, as Obras
+Depois do tutorial vem direto a fase 1 (`lib/screens/root.dart`), e só com
+ela vencida (ou pela pausa) o menu, onde o Capi dá um presente e aponta o
+Guarda-Roupa (`lib/ui/destaque.dart`, `lib/core/presente_inicial.dart`).
+Ninguém precisa digitar nome: o ranking usa um automático (`docs/ranking.md`).
+O Desafio diário e o Duelo liberam na fase 3, o Infinito na 5, as Obras
 na 6, o Blitz na 8 e a Torre na 9; quando um modo libera, o Capi aponta o
 cartão dele.
 
 As fases 1 a 3 não podem ser perdidas (`LevelGenerator.semDerrotaAte`): sem
 espaço, o Capi abre lugar de graça e a partida continua. As fases 1 e 2 pedem
-menos pontos. Depois da primeira vitória vem o primeiro presente do dia.
+menos pontos. Depois da vitória na fase 2 vem o primeiro presente do dia.
 
 O menu cresce com o jogador (`lib/game/onboarding.dart`): nada trancado ocupa
 espaço. Na fase 1 só aparecem Jogar, Vila, Guarda-Roupa, estrelas, Loja e

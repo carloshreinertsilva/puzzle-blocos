@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// Why a ranking name was refused.
 enum NomeRecusado { curto, longo, caracteres, improprio }
 
@@ -23,6 +25,16 @@ abstract final class NomeFiltro {
   /// [texto] as it is kept: no spaces around or doubled.
   static String limpar(String texto) =>
       texto.trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// A name for who has not chosen one: "Capi 4821". Digits can read as
+  /// letters, so it goes through the filter too.
+  static String automatico([Random? sorteio]) {
+    final r = sorteio ?? Random();
+    while (true) {
+      final nome = 'Capi ${1000 + r.nextInt(9000)}';
+      if (recusar(nome) == null) return nome;
+    }
+  }
 
   /// Null when [texto] can be a ranking name.
   static NomeRecusado? recusar(String texto) {

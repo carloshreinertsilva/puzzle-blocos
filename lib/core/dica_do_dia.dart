@@ -124,7 +124,7 @@ abstract final class DicaDoDia {
             Slot.values.any((s) => store.equippedIn(s) != null),
       TemaDica.loja => store.jaComprou || store.lojaVistaDia != 0,
       TemaDica.passe => store.passPremium(PasseDoCapi.temporada(agora)),
-      TemaDica.ranking => store.rankingNome != null,
+      TemaDica.ranking => store.rankingNomeEscolhido,
       TemaDica.missoes => store.missionsStreak(agora) > 0,
       TemaDica.vila => store.villageBuilt > 0,
       TemaDica.infinito => false,

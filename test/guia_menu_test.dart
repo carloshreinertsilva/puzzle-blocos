@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_blocos/ads/ad_service.dart';
+import 'package:puzzle_blocos/core/game_session.dart';
 import 'package:puzzle_blocos/core/presente_inicial.dart';
 import 'package:puzzle_blocos/core/wardrobe.dart';
+import 'package:puzzle_blocos/game/game_controller.dart';
 import 'package:puzzle_blocos/game/onboarding.dart';
 import 'package:puzzle_blocos/main.dart';
 import 'package:puzzle_blocos/screens/game_screen.dart';
@@ -41,7 +43,21 @@ Future<void> _passa(WidgetTester tester) async {
   }
 }
 
-const _vila = 'Com as estrelas das fases você constrói a minha vila!';
+const _presente =
+    'Um presente pra você: Óculos de Sol! No Guarda-Roupa você me veste do '
+    'seu jeito.';
+
+void _vencer(GameController c) {
+  c.session.score = 5000;
+  for (var slot = 0; slot < 3 && c.playing; slot++) {
+    for (var i = 0; i < 64 && c.playing; i++) {
+      if (c.session.canPlace(slot, i ~/ 8, i % 8)) {
+        c.place(slot, i ~/ 8, i % 8);
+        break;
+      }
+    }
+  }
+}
 
 void main() {
   late _Recorder analytics;
@@ -53,70 +69,81 @@ void main() {
       if (n == nome) '$p',
   ];
 
-  testWidgets('o tutorial leva direto ao menu, com o guia (sem as fases '
-      'emendadas)', (tester) async {
+  testWidgets('tutorial, fase 1, vitória e só então o menu com o presente', (
+    tester,
+  ) async {
     final services = await _servicos({});
+    final store = services.store;
     await tester.pumpWidget(App(services: services));
     await _passa(tester);
-    expect(find.byType(GameScreen), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Pular tutorial'));
     await _passa(tester);
     await tester.tap(find.text('Bora!'));
     await _passa(tester);
 
+    // Straight into level 1, with no menu under it.
+    final dynamic tela = tester.state(find.byType(GameScreen));
+    final c = tela.controller as GameController;
+    expect(c.mode, GameMode.levels);
+    expect(c.level.number, 1);
+    expect(find.byType(HomeScreen), findsNothing);
+    expect(eventos('tutorial_complete'), isEmpty);
+
+    _vencer(c);
+    expect(c.session.status, SessionStatus.won);
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Próxima fase'), findsNothing);
+    await tester.tap(find.text('Pegar presente'));
+    await _passa(tester);
+
+    // No daily gift on top of Capi's: it comes with the next win.
+    expect(find.text('Pegar presente'), findsNothing);
     expect(find.byType(GameScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(Destaque), findsOneWidget);
-    expect(find.text(_vila), findsOneWidget);
+    expect(find.text(_presente), findsOneWidget);
     expect(eventos('tutorial_complete'), hasLength(1));
-    expect(services.store.hasSeen('menu'), isTrue);
+    expect(store.level, 2);
+    expect(Onboarding.primeiraFase(store), isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('guia: três passos, presente uma vez, e nunca mais', (
-    tester,
-  ) async {
+  testWidgets('da pausa da fase 1 dá para ir ao menu', (tester) async {
     final services = await _servicos({'seen_tutorial': true});
+    await tester.pumpWidget(App(services: services));
+    await _passa(tester);
+    final dynamic tela = tester.state(find.byType(GameScreen));
+    (tela.controller as GameController).setPaused(true);
+    await _passa(tester);
+    await tester.tap(find.text('Menu'));
+    await _passa(tester);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text(_presente), findsOneWidget);
+    // The next time the game opens on the menu.
+    expect(Onboarding.primeiraFase(services.store), isFalse);
+  });
+
+  testWidgets('guia: um passo, presente uma vez, e nunca mais', (tester) async {
+    final services = await _servicos({'seen_tutorial': true, 'level': 2});
     final store = services.store;
     await tester.pumpWidget(App(services: services));
     await _passa(tester);
 
-    // Step 1: the village.
-    expect(find.text(_vila), findsOneWidget);
+    expect(find.text(_presente), findsOneWidget);
     expect(store.hasSeen(Onboarding.guiaVisto), isTrue);
     expect(store.unlockedHats, contains(PresenteInicial.itemId));
+    expect(store.equippedIn(Slot.rosto), PresenteInicial.itemId);
     expect(eventos('presente_inicial'), ['{item: oculos_sol}']);
 
-    // Step 2: the wardrobe, with the gift on Capi.
-    await tester.tap(find.text('Continuar'));
-    await _passa(tester);
-    expect(
-      find.text(
-        'Um presente pra você: Óculos de Sol! No Guarda-Roupa você me veste '
-        'do seu jeito.',
-      ),
-      findsOneWidget,
-    );
-    expect(store.equippedIn(Slot.rosto), PresenteInicial.itemId);
-
-    // Step 3: the level button. A tap anywhere ends the guide.
-    await tester.tap(find.text('Continuar'));
-    await _passa(tester);
-    expect(find.text('Vamos para a fase 1?'), findsOneWidget);
-    // The last step's button says "Bora!".
-    expect(find.text('Bora!'), findsOneWidget);
-    expect(find.text('Continuar'), findsNothing);
+    // A tap anywhere ends it.
     await tester.tapAt(const Offset(20, 300));
     await _passa(tester);
     expect(find.byType(Destaque), findsNothing);
-
-    expect(eventos('guia_menu_passo'), [
-      '{passo: 1}',
-      '{passo: 2}',
-      '{passo: 3}',
-    ]);
+    expect(eventos('guia_menu_passo'), ['{passo: 1}']);
     expect(eventos('guia_menu_fim'), hasLength(1));
-    expect(eventos('guia_menu_pulado'), isEmpty);
 
     // The next time the menu opens there is no guide and no second gift.
     await tester.pumpWidget(const SizedBox());
@@ -125,27 +152,6 @@ void main() {
     expect(find.byType(Destaque), findsNothing);
     expect(await PresenteInicial.dar(store), isNull);
     expect(eventos('presente_inicial'), hasLength(1));
-  });
-
-  testWidgets('pular no primeiro passo: o presente vem assim mesmo', (
-    tester,
-  ) async {
-    final services = await _servicos({'seen_tutorial': true});
-    final store = services.store;
-    await tester.pumpWidget(App(services: services));
-    await _passa(tester);
-    expect(find.text(_vila), findsOneWidget);
-
-    await tester.tap(find.bySemanticsLabel('Pular'));
-    await _passa(tester);
-    expect(find.byType(Destaque), findsNothing);
-    expect(eventos('guia_menu_pulado'), ['{passo: 1}']);
-    expect(eventos('guia_menu_fim'), isEmpty);
-    expect(store.unlockedHats, contains(PresenteInicial.itemId));
-    expect(store.equippedIn(Slot.rosto), PresenteInicial.itemId);
-    expect(Onboarding.guiaPendente(store), isFalse);
-    // Let the gift's card leave.
-    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('quem já conhecia o menu não vê o guia', (tester) async {

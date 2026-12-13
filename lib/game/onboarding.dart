@@ -3,10 +3,10 @@ import 'dart:async';
 import '../l10n/idioma.dart';
 import '../services/progress_store.dart';
 
-/// How a new player is brought in: a guided tutorial with Capi, then the
-/// menu, where Capi shows the way once (the guide, ui/destaque.dart: the
-/// village, a gift in the wardrobe, the levels), with the other modes
-/// unlocking as the player goes.
+/// How a new player is brought in: a guided tutorial with Capi, level 1
+/// right after it, and then the menu, where Capi gives a gift once (the
+/// guide, ui/destaque.dart), with the other modes unlocking as the player
+/// goes.
 abstract final class Onboarding {
   static const endlessAt = 5;
   static const obrasAt = 6;
@@ -77,6 +77,11 @@ abstract final class Onboarding {
 
   static bool tutorialDone(ProgressStore s) =>
       s.hasSeen('tutorial') || s.level > 1 || s.gamesPlayed > 0;
+
+  /// Level 1 comes straight after the tutorial, for whoever never saw the
+  /// menu: winning first, choosing later.
+  static bool primeiraFase(ProgressStore s) =>
+      tutorialDone(s) && s.level == 1 && !s.hasSeen('menu');
 
   /// The menu's guide (seen once): for whoever reaches the menu for the
   /// first time. Players from before it, who heard Capi's old welcome on
