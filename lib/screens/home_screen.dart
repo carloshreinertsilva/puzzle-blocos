@@ -7,6 +7,7 @@ import '../core/descoberta.dart';
 import '../core/dica_do_dia.dart';
 import '../core/duelos.dart';
 import '../core/fila_abertura.dart';
+import '../core/mais_jogos.dart';
 import '../core/menu_estado.dart';
 import '../core/hats.dart';
 import '../core/lembretes.dart';
@@ -56,6 +57,7 @@ import 'game_screen.dart';
 import 'cartao_convite_dialog.dart';
 import 'convites_sheet.dart';
 import 'loja_sheet.dart';
+import 'mais_jogos.dart';
 import 'novidades_dialog.dart';
 import 'passe_sheet.dart';
 import 'ranking_screen.dart';
@@ -265,6 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
       DestinoNovidade.convites => Onboarding.conviteNoMenu(s),
       DestinoNovidade.modos => Onboarding.modosNoMenu(s),
       DestinoNovidade.infinito => Onboarding.endlessUnlocked(s),
+      DestinoNovidade.maisJogos => MaisJogos.disponiveis.isNotEmpty,
       DestinoNovidade.guardaRoupa ||
       DestinoNovidade.loja ||
       DestinoNovidade.configuracoes => true,
@@ -636,6 +639,7 @@ class _HomeScreenState extends State<HomeScreen> {
     DestinoNovidade.configuracoes => showSettings(context, widget.services),
     DestinoNovidade.modos => _openModos(),
     DestinoNovidade.infinito => _open(GameMode.endless),
+    DestinoNovidade.maisJogos => mostrarMaisJogos(context, widget.services),
   };
 
   /// Whether [destino] has news the player has not opened yet.
@@ -829,8 +833,8 @@ class _HomeScreenState extends State<HomeScreen> {
       unawaited(_resultadosDuelo());
     } else if (atalho == null) {
       // Back on the menu, one thing at most: the store's rating window,
-      // or else Capi's invite card (after a good match), or else his tip
-      // of the day.
+      // or else Capi's invite card (after a good match), or else the card
+      // about another game (after a win), or else his tip of the day.
       final bom = CartaoConvite.momentoBom(antes, store);
       // Capi's question about the daily gift's reminder comes first, once.
       if (await _talvezLembretes(venceu: store.levelsWon > antes.vencidas)) {
@@ -838,9 +842,10 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       final pediu = await Avaliacao.talvezPedirNoMenu(store, momentoBom: bom);
       if (!mounted) return;
-      if (!pediu && !await _talvezCartaoConvite(bom)) {
-        if (mounted) _talvezDica();
-      }
+      if (pediu || await _talvezCartaoConvite(bom)) return;
+      final venceu = store.levelsWon > antes.vencidas;
+      if (await _talvezOutroJogo(venceu)) return;
+      if (mounted) _talvezDica();
     }
     if (atalho != null) await _irParaAtalho(atalho);
   }
@@ -1513,6 +1518,32 @@ class _HomeScreenState extends State<HomeScreen> {
       Analytics.event('convite_cartao_recusa', {'arte': arte.name});
       await CartaoConvite.recusado(store);
     }
+    return true;
+  }
+
+  /// Another game of the family (core/mais_jogos.dart), back on a quiet
+  /// menu after a win. True when the card was shown.
+  Future<bool> _talvezOutroJogo(bool venceu) async {
+    final store = widget.services.store;
+    // Browser tests keep the menu clear, except the one about the card.
+    if (kTestBridge && !store.hasSeen('testar_mais_jogos')) return false;
+    bool livre() =>
+        mounted &&
+        !_filaRodando &&
+        !_falando &&
+        _sugestao == null &&
+        _dica == null &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (!livre()) return false;
+    final jogo = MaisJogos.paraConvidar(store, DateTime.now(), venceu: venceu);
+    if (jogo == null) return false;
+    // Let the menu come back first, and the icon load.
+    await Future.wait([
+      Future<void>.delayed(const Duration(milliseconds: 700)),
+      precacheImage(AssetImage(jogo.icone), context),
+    ]);
+    if (!mounted || !livre()) return false;
+    await mostrarConviteJogo(context, widget.services, jogo);
     return true;
   }
 

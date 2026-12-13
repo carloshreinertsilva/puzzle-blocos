@@ -14,6 +14,7 @@ enum DestinoNovidade {
   configuracoes,
   modos,
   infinito,
+  maisJogos,
 }
 
 /// One thing that is new in the game, in Portuguese (shown through `tr`).
@@ -232,6 +233,11 @@ abstract final class Novidades {
         'Ninguém mais precisa digitar um nome para jogar. Para trocar o '
             'seu, toque no lápis do Ranking.',
         DestinoNovidade.ranking,
+      ),
+      Novidade(
+        'Já conhece nossos outros jogos?',
+        'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.',
+        DestinoNovidade.maisJogos,
       ),
     ],
   };
