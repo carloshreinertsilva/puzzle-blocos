@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
+        DestinoNovidade.casa,
+        DestinoNovidade.lembretes,
         DestinoNovidade.infinito,
-        DestinoNovidade.modos,
-        DestinoNovidade.ranking,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,9 +46,9 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
+        'Entre na Casa do Capi',
+        'O Capi chama você',
         'O jogo no clima de Natal',
-        'Menu novo',
-        'Escolha o seu nome no ranking',
       ]);
     });
 
@@ -63,15 +63,19 @@ void main() {
               d != DestinoNovidade.maisJogos &&
               d != DestinoNovidade.ranking,
         ).map((n) => n.titulo),
-        ['O jogo no clima de Natal', 'Restaurar compras', 'Natal do Capi'],
+        [
+          'Entre na Casa do Capi',
+          'O Capi chama você',
+          'O jogo no clima de Natal',
+        ],
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 18, 17 e 16', () {
+    test('quem viu a edição 13 recebe as das edições 19 e 18', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
+        DestinoNovidade.casa,
+        DestinoNovidade.lembretes,
         DestinoNovidade.infinito,
-        DestinoNovidade.modos,
-        DestinoNovidade.ranking,
       ]);
     });
 
@@ -102,9 +106,9 @@ void main() {
         'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
+        'Entre na Casa do Capi',
+        'O Capi chama você',
         'O jogo no clima de Natal',
-        'Menu novo',
-        'Escolha o seu nome no ranking',
       ]);
     });
 

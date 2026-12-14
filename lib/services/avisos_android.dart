@@ -34,7 +34,7 @@ bool _pronto = false;
 AndroidNotificationChannel get _canalLembretes => AndroidNotificationChannel(
   'lembretes',
   tr('Lembretes do Capi'),
-  description: tr('O presente do dia e as missões, uma vez por dia.'),
+  description: tr('O presente do dia, as sequências e as missões.'),
 );
 
 AndroidNotificationChannel get _canalNovidades => AndroidNotificationChannel(
@@ -197,30 +197,29 @@ Future<void> pedirParaDuelos() async {
   }
 }
 
-/// Schedules the reminders for the days of absence in [lembretesDias] at
-/// [lembretesHora], replacing the old ones, each with what the player has
-/// waiting (core/lembretes.dart); with reminders off, just clears them.
+/// Schedules the reminders of [agendaLembretes], each with what the player
+/// has waiting (core/lembretes.dart); with reminders off, just clears them.
+/// The old ones are replaced one by one, not all cleared first: the phone
+/// may stop the app halfway (it runs as the player leaves).
 Future<void> _agendar(ProgressStore store) async {
-  // 100 to 103 (and 100 to 102 from before 1.16).
-  for (var i = 0; i < lembretesDias.length; i++) {
-    await _plugin.cancel(id: 100 + i);
-  }
-  if (!store.remindersOn) return;
   final agora = tz.TZDateTime.now(tz.local);
-  final lembretes = escolherLembretes(
-    EstadoLembretes.doStore(store, DateTime.now()),
-  );
-  for (var i = 0; i < lembretes.length; i++) {
+  final lembretes = store.remindersOn
+      ? escolherLembretes(EstadoLembretes.doStore(store, DateTime.now()))
+      : const <Lembrete>[];
+  for (var i = 0; i < lembretesMaximo; i++) {
+    // (Also takes the ones already shown off the notification shade.)
+    await _plugin.cancel(id: lembretesId + i);
+    if (i >= lembretes.length) continue;
     final l = lembretes[i];
     final quando = tz.TZDateTime(
       tz.local,
       agora.year,
       agora.month,
       agora.day + l.dias,
-      lembretesHora,
+      l.hora,
     );
     await _plugin.zonedSchedule(
-      id: 100 + i,
+      id: lembretesId + i,
       title: l.titulo,
       body: l.texto,
       payload: '$_lembrete${l.tipo}:${l.dias}',

@@ -4,7 +4,7 @@ import { expect, type Locator, type Page, type TestInfo } from '@playwright/test
 export type Piece = { id: string; rows: number; cols: number; cells: [number, number][] };
 export type Box = { x: number; y: number; w: number; h: number };
 export type GameState = {
-  screen: 'home' | 'game' | 'village' | 'obra' | 'tower';
+  screen: 'home' | 'game' | 'village' | 'obra' | 'tower' | 'casa';
   stars?: number;
   villageItems?: string[];
   villageDrop?: number | null;

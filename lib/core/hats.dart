@@ -62,6 +62,12 @@ enum CapiHat {
     'Para puxar o trenó dos blocos.',
     loja: 'Trilha premium do Passe de Natal',
   ),
+  arvoreNatal(
+    'chapeu_arvore',
+    'Chapéu de Árvore de Natal',
+    'Para quem completou a árvore da Casa do Capi.',
+    loja: 'Complete a árvore da Casa do Capi',
+  ),
   melancia(
     'chapeu_melancia',
     'Chapéu de Melancia',

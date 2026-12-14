@@ -1,3 +1,4 @@
+import '../core/casa.dart';
 import '../core/eventos.dart';
 import '../core/daily_missions.dart';
 
@@ -613,6 +614,10 @@ class GameController extends ChangeNotifier {
     if (!_counted) {
       _counted = true;
       store.recordGame(levelWon: won);
+      // Any match lights the day on the Christmas star's streak.
+      if (mode != GameMode.tutorial) {
+        unawaited(CasaDoCapi.registrarPartida(store, today));
+      }
     }
     switch (mode) {
       case GameMode.levels when won:

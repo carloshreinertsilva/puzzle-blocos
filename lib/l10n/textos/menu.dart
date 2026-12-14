@@ -280,9 +280,7 @@ const Map<String, String> enMenu = {
   'Ver na Web': 'View on the web',
   'Entendido': 'Got it',
   'Quer um lembrete?': 'Want a reminder?',
-  'Quer que eu te avise quando o presente diário estiver pronto? No máximo um aviso por dia.': 'Want me to let you know when the daily gift is ready? At most one notice a day.',
   'Sim!': 'Yes!',
-  'O Capi te avisa uma vez por dia, às 19h, quando o próximo presente estiver pronto. Dá para desligar nas Configurações.': 'Capi will ping you once a day, at 7 p.m., when your next gift is ready. You can turn it off in Settings.',
   'Agora não': 'Not now',
   'Quero!': 'Yes, please!',
   'Presente do dia': 'Daily gift',
@@ -345,8 +343,6 @@ const Map<String, String> enMenu = {
   'Tentar de novo': 'Try again',
   'Fase {n}, {estrelas} de 3 estrelas': 'Level {n}, {estrelas} of 3 stars',
   'Lembretes do Capi': "Capi's reminders",
-  'O presente do dia e as missões, uma vez por dia.':
-      'The daily gift and missions, once a day.',
   'Novidades': "What's new",
   'Versões novas e eventos do CapiBlocks.':
       'New versions and CapiBlocks events.',
@@ -767,9 +763,7 @@ const Map<String, String> esMenu = {
   'Ver na Web': 'Ver en la web',
   'Entendido': 'Entendido',
   'Quer um lembrete?': '¿Quieres un recordatorio?',
-  'Quer que eu te avise quando o presente diário estiver pronto? No máximo um aviso por dia.': '¿Quieres que te avise cuando el regalo diario esté listo? Como mucho un aviso al día.',
   'Sim!': '¡Sí!',
-  'O Capi te avisa uma vez por dia, às 19h, quando o próximo presente estiver pronto. Dá para desligar nas Configurações.': 'Capi te avisa una vez al día, a las 19 h, cuando el próximo regalo esté listo. Puedes desactivarlo en Ajustes.',
   'Agora não': 'Ahora no',
   'Quero!': '¡Sí, quiero!',
   'Presente do dia': 'Regalo del día',
@@ -835,8 +829,6 @@ const Map<String, String> esMenu = {
   'Tentar de novo': 'Reintentar',
   'Fase {n}, {estrelas} de 3 estrelas': 'Nivel {n}, {estrelas} de 3 estrellas',
   'Lembretes do Capi': 'Recordatorios de Capi',
-  'O presente do dia e as missões, uma vez por dia.':
-      'El regalo del día y las misiones, una vez al día.',
   'Novidades': 'Novedades',
   'Versões novas e eventos do CapiBlocks.':
       'Nuevas versiones y eventos de CapiBlocks.',

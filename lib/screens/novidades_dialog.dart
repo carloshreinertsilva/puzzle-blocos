@@ -20,6 +20,8 @@ IconData iconeDaNovidade(DestinoNovidade d) => switch (d) {
   DestinoNovidade.modos => Icons.sports_esports_rounded,
   DestinoNovidade.infinito => Icons.all_inclusive_rounded,
   DestinoNovidade.maisJogos => Icons.apps_rounded,
+  DestinoNovidade.casa => Icons.park_rounded,
+  DestinoNovidade.lembretes => Icons.notifications_rounded,
 };
 
 /// "O que há de novo": what changed in this version, each with a button

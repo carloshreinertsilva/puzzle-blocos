@@ -784,6 +784,7 @@ class CapiPainter extends CustomPainter {
           CapiHat.coroaEstrelas ||
           CapiHat.gorroNatal ||
           CapiHat.chifresRena ||
+          CapiHat.arvoreNatal ||
           CapiHat.melancia ||
           CapiHat.coroaAmizade:
         _drawNewHat(canvas, h);
@@ -1780,6 +1781,53 @@ class CapiPainter extends CustomPainter {
             const [Color(0xFFFFF3BF), Color(0xFFE0A100)],
           ),
         );
+      case CapiHat.arvoreNatal:
+        // A little pine over a white cuff, with the star on top.
+        for (final (topo, base, meia) in [
+          (2.0, 13.0, 11.0),
+          (8.0, 22.0, 18.0),
+        ].reversed) {
+          _shape(
+            canvas,
+            Path()
+              ..moveTo(50, topo)
+              ..lineTo(50 + meia, base)
+              ..quadraticBezierTo(50, base + 4, 50 - meia, base)
+              ..close(),
+            const Color(0xFF51B06A),
+            const Color(0xFF1F6B3A),
+          );
+        }
+        for (final (x, y, cor) in const [
+          (43.0, 18.0, Color(0xFFE5394B)),
+          (56.0, 19.0, Color(0xFF3D9BE9)),
+          (51.0, 10.0, Color(0xFFFFC94D)),
+        ]) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(x, y), width: 4.5, height: 4.5),
+              const Radius.circular(1.2),
+            ),
+            _fill(cor),
+          );
+        }
+        canvas.drawCircle(
+          const Offset(50, 1),
+          3.4,
+          _fill(const Color(0xFFFFD95A)),
+        );
+        final pelucia = RRect.fromRectAndRadius(
+          const Rect.fromLTWH(24, 21, 52, 8),
+          const Radius.circular(4),
+        );
+        canvas.drawRRect(
+          pelucia,
+          _ball(pelucia.outerRect, const [
+            Color(0xFFFFFFFF),
+            Color(0xFFDDE3EA),
+          ]),
+        );
+        canvas.drawRRect(pelucia, _outline);
       default:
         break;
     }

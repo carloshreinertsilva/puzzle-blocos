@@ -147,6 +147,7 @@ class ItemArte {
     'vip': ItemArte(1.35, 0, -0.36, fy: 1),
     'crown': ItemArte(1.15, 0, -0.44, fy: 1),
     'coroa_estrelas': ItemArte(1.22, 0, -0.44, fy: 1),
+    'chapeu_arvore': ItemArte(1.62, 0, -0.2, fy: 1),
     'party': ItemArte(0.78, 0.22, -0.46, fy: 1),
     // Face.
     'oculos_sol': ItemArte(1.72, 0, 0.0),

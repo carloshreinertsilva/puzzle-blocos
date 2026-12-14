@@ -46,7 +46,7 @@ void main() {
     for (final (botao, esperado) in [('Sim!', true), ('Agora não', false)]) {
       final r = mostrarPerguntaLembretes(ctx);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.textContaining('presente diário estiver pronto'), findsOne);
+      expect(find.textContaining('até 4 avisos por dia'), findsOne);
       await tester.tap(find.text(botao));
       await tester.pump(const Duration(milliseconds: 600));
       expect(await r, esperado);

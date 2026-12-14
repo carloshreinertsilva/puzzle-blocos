@@ -68,6 +68,7 @@ class ProgressStore {
     'idioma',
     'remindersAsked',
     'remindersOn',
+    'lembretesVarios',
     'lastFullscreenAt',
     'pgsConvites',
     'pgsConviteDia',
@@ -247,6 +248,12 @@ class ProgressStore {
   bool get remindersOn => _prefs.getBool('remindersOn') ?? false;
   Future<void> setRemindersOn(bool on) => _prefs.setBool('remindersOn', on);
 
+  /// Several reminders a day (core/lembretes.dart). Who said yes when Capi
+  /// promised one a day at most keeps that until saying yes to more.
+  bool get lembretesVarios => _prefs.getBool('lembretesVarios') ?? false;
+  Future<void> setLembretesVarios(bool v) =>
+      _prefs.setBool('lembretesVarios', v);
+
   /// Whether the player was already asked about reminders.
   bool get remindersAsked => _prefs.getBool('remindersAsked') ?? false;
   Future<void> setRemindersAsked() => _prefs.setBool('remindersAsked', true);
@@ -285,6 +292,14 @@ class ProgressStore {
     await _prefs.setInt('natalDia', dayKey(dia));
     await _prefs.setInt('natal_${dia.year}', abertos);
   }
+
+  // --- The Casa do Capi (see core/casa.dart) ---
+
+  /// A number the Casa keeps for a season (0 until set).
+  int casa(String o, int temporada) =>
+      _prefs.getInt('casa_${o}_$temporada') ?? 0;
+  Future<void> setCasa(String o, int temporada, int v) =>
+      _prefs.setInt('casa_${o}_$temporada', v);
 
   // --- The gift for coming back (see core/presentes.dart) ---
 

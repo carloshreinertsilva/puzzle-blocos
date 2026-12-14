@@ -23,18 +23,27 @@ está configurado. Os lembretes são notificações locais: não precisam disso.
   mais novo; no iPhone, sempre). Se o jogador negar ali, o interruptor fica
   desligado. No iPhone o sistema só pergunta uma vez: depois de um "não",
   só nos Ajustes do iPhone → CapiBlocks → Notificações.
-- **Cadência:** quem some recebe um lembrete às 19h (hora do celular) no
-  1º, 2º, 4º e 7º dia de ausência, e depois eles param. Nunca mais de um
-  por dia. Abrir o jogo (e também sair dele) reagenda tudo a partir de
-  amanhã, então quem joga todo dia nunca recebe.
-  - Por quê: o presente diário e as sequências se perdem depois de um dia,
-    então os dois primeiros lembretes vêm seguidos. Depois disso o que
-    traz de volta é a lembrança, não a urgência: espaçar (4º e 7º dia) evita
-    que o jogador desligue tudo ou desinstale. Depois de uma semana, parar.
+- **Cadência** (1.23.0, `agendaLembretes` em `lib/core/lembretes.dart`):
+  até **4 por dia**, às 9h, 13h, 17h e 20h (hora do celular), nunca de
+  madrugada:
+  - no mesmo dia em que saiu do jogo: até 2, e só 3 horas ou mais depois;
+  - 1º e 2º dia fora: 4 por dia; 3º dia: 3; do 4º ao 7º: 2 (13h e 20h);
+  - 10º e 14º dia: 1 (20h). Depois, silêncio.
+  - Abrir ou sair do jogo reagenda tudo a partir dali. São no máximo 29
+    agendados (o iPhone guarda até 64).
+- **Um por dia** continua existindo: em Configurações, "Várias vezes por
+  dia" desligado volta à cadência antiga (19h, no 1º, 2º, 4º e 7º dia).
+  - Quem aceitou antes da 1.23.0 ouviu "no máximo um aviso por dia". Por
+    isso fica nesse ritmo até dizer sim: o Capi pergunta uma vez, depois de
+    uma vitória ("Posso te chamar mais vezes?"), e o cartão de novidades
+    leva às Configurações.
 - **Textos concretos** (`lib/core/lembretes.dart`, função
   `escolherLembretes`, testada em `test/lembretes_test.dart`). Na hora de
-  agendar o jogo olha o que o jogador tem a perder ou a ganhar em cada dia,
-  e cada assunto aparece no máximo uma vez, nesta ordem:
+  agendar o jogo olha o que o jogador tem a perder ou a ganhar em cada dia.
+  Cada assunto aparece uma vez por dia, em até 2 dias (com um lembrete por
+  dia, uma vez só), nesta ordem:
+  0. **Estrela de Natal** (hoje, se ainda não jogou; amanhã, se já jogou):
+     "Dia 4 da Estrela de Natal 🌟".
   1. **Sequência do presente** (só amanhã, se pegou o de hoje): "Dia 4 do
      presente 🎁 — Hoje tem 1 pá esperando. Se faltar, volta ao dia 1." No
      7º dia: "Dia 7: o maior presente 🎁" (30 estrelas).
@@ -47,7 +56,9 @@ está configurado. Os lembretes são notificações locais: não precisam disso.
   4. **Vila**: as estrelas já pagam uma construção ("Você já tem estrelas
      para construir o banquinho.").
   5. **Presente do dia**: "Seu presente de hoje: 5 estrelas. Vem pegar!"
-  6. Sem nada especial: textos gerais ("O Capi sentiu sua falta 🐹", "A
+  6. Sem nada especial: com vários por dia, 10 falas curtas do Capi que se
+     revezam ("Uma partidinha? 🧩", "Pausa rápida ☕"); com um por dia, os
+     textos gerais ("O Capi sentiu sua falta 🐹", "A
      vila espera por você", "Faz uma semana! 🐹").
 - Tocar num lembrete abre o jogo e registra `lembrete_aberto` (tipo e dia)
   nas estatísticas.

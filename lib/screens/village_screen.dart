@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../core/casa.dart';
 import '../core/village.dart';
 import '../services/avaliacao.dart';
 import '../services/analytics.dart';
@@ -18,6 +19,7 @@ import '../ui/palette.dart';
 import '../ui/typography.dart';
 import '../ui/widgets.dart';
 import '../village/scene.dart';
+import 'casa_screen.dart';
 import 'obra_screen.dart';
 
 /// Capi's village: a floating island that fills up with things built with
@@ -238,6 +240,10 @@ class _VillageScreenState extends State<VillageScreen>
     _model.pokes[id] = _clock.value;
     widget.services.feedback.pick();
     if (_model.building != null) return;
+    if (id == CasaDoCapi.casinha && CasaDoCapi.aberta(DateTime.now())) {
+      unawaited(_entrarNaCasa());
+      return;
+    }
     _say(
       tr(
         id == 'capi'
@@ -247,6 +253,15 @@ class _VillageScreenState extends State<VillageScreen>
             : _remarks[id] ?? '',
       ),
     );
+  }
+
+  /// The little house's door: the Casa do Capi, open at Christmas.
+  Future<void> _entrarNaCasa() async {
+    final jogar = await abrirCasa(context, widget.services);
+    if (!mounted) return;
+    if (kTestBridge) TestBridge.instance.screen = 'village';
+    if (jogar == true) return Navigator.of(context).pop(true);
+    setState(() {});
   }
 
   @override
@@ -273,7 +288,7 @@ class _VillageScreenState extends State<VillageScreen>
                         child: OutlinedTitle(tr('Vila do Capi'), size: 28),
                       ),
                     ),
-                    _StarCount(stars: _stars),
+                    StarCount(stars: _stars),
                   ],
                 ),
               ),
@@ -497,33 +512,6 @@ class _VillageScreenState extends State<VillageScreen>
       tr('Vila completa! Novas áreas chegam em breve.'),
       textAlign: TextAlign.center,
       style: displayText(18, color: Palette.accent),
-    ),
-  );
-}
-
-class _StarCount extends StatelessWidget {
-  const _StarCount({required this.stars});
-  final int stars;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: tr('{n} estrelas', {'n': stars}),
-    excludeSemantics: true,
-    child: Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Palette.panel.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.star_rounded, color: Palette.accent, size: 24),
-          const SizedBox(width: 4),
-          Text('$stars', style: displayText(20)),
-        ],
-      ),
     ),
   );
 }

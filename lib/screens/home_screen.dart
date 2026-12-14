@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:async';
 
+import 'casa_screen.dart';
+import '../core/casa.dart';
 import '../core/cartao_convite.dart';
 import '../core/convites.dart';
 import '../core/descoberta.dart';
@@ -269,6 +271,8 @@ class _HomeScreenState extends State<HomeScreen> {
       DestinoNovidade.modos => Onboarding.modosNoMenu(s),
       DestinoNovidade.infinito => Onboarding.endlessUnlocked(s),
       DestinoNovidade.maisJogos => MaisJogos.disponiveis.isNotEmpty,
+      DestinoNovidade.casa => _casaNoMenu(s),
+      DestinoNovidade.lembretes => Avisos.lembretesSuportados,
       DestinoNovidade.guardaRoupa ||
       DestinoNovidade.loja ||
       DestinoNovidade.configuracoes => true,
@@ -641,7 +645,15 @@ class _HomeScreenState extends State<HomeScreen> {
     DestinoNovidade.modos => _openModos(),
     DestinoNovidade.infinito => _open(GameMode.endless),
     DestinoNovidade.maisJogos => mostrarMaisJogos(context, widget.services),
+    DestinoNovidade.casa => _openCasa(),
+    DestinoNovidade.lembretes => _verLembretes(),
   };
+
+  /// The reminders are in the settings (no dot of their own on the menu).
+  Future<void> _verLembretes() async {
+    _abriu(DestinoNovidade.lembretes);
+    await showSettings(context, widget.services);
+  }
 
   /// Whether [destino] has news the player has not opened yet.
   bool _pendente(DestinoNovidade destino) =>
@@ -759,6 +771,35 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  static bool _casaNoMenu(ProgressStore s) =>
+      CasaDoCapi.aberta(DateTime.now()) && CasaDoCapi.liberada(s);
+
+  Future<void> _openCasa() async {
+    widget.services.feedback.click();
+    _abriu(DestinoNovidade.casa);
+    final jogar = await abrirCasa(context, widget.services);
+    if (!mounted) return;
+    setState(() {});
+    if (jogar == true) await _open(GameMode.levels);
+  }
+
+  /// The day just lit on the Christmas star's streak, told on the menu.
+  void _avisarCasa() {
+    final d = CasaDoCapi.aviso;
+    if (d == null || !mounted) return;
+    CasaDoCapi.aviso = null;
+    final dia = tr('Estrela de Natal: dia {n} de 7!', {'n': d.dia});
+    mostrarPremio(
+      context,
+      d.dia >= CasaDoCapi.diasDaEstrela
+          ? tr('A Estrela de Natal é sua! Veja na Árvore.')
+          : d.premio == null
+          ? dia
+          : '$dia + ${d.premio!.texto}',
+      icon: Icons.star_rounded,
+    );
+  }
+
   Future<void> _openVillage() async {
     Analytics.event('screen_open', {'screen': 'village'});
     widget.services.feedback.click();
@@ -772,6 +813,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (!mounted) return;
+    _avisarCasa();
     setState(() {});
     // "Jogar" in the village: straight into the current level.
     if (play == true) await _open(GameMode.levels);
@@ -828,6 +870,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (falada != null) await store.markSeen(falada.key);
     if (!mounted) return;
     setState(() => _news = Onboarding.pendingNews(widget.services.store));
+    _avisarCasa();
     unawaited(_lerPosicao());
     // A friend may have answered a challenge in the meantime.
     if (mode == GameMode.duel || mode == GameMode.blitz) {
@@ -898,6 +941,7 @@ class _HomeScreenState extends State<HomeScreen> {
       unawaited(_sincronizarConvites());
     }
     if (!mounted) return;
+    _avisarCasa();
     setState(() => _news = Onboarding.pendingNews(widget.services.store));
     unawaited(_lerPosicao());
   }
@@ -1422,11 +1466,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final store = widget.services.store;
     // Browser tests have no notifications.
     if (kTestBridge) return false;
-    if (!PerguntaLembretes.deve(
-      store,
-      venceu: venceu,
-      suportado: Avisos.lembretesSuportados,
-    )) {
+    final suportado = Avisos.lembretesSuportados;
+    final mais =
+        venceu && PerguntaLembretes.deveMais(store, suportado: suportado);
+    if (!mais &&
+        !PerguntaLembretes.deve(store, venceu: venceu, suportado: suportado)) {
       return false;
     }
     bool livre() =>
@@ -1440,7 +1484,11 @@ class _HomeScreenState extends State<HomeScreen> {
     // Let the menu come back first.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted || !livre()) return false;
-    await perguntarLembretes(context, store, origem: 'vitoria');
+    if (mais) {
+      await perguntarMaisLembretes(context, store);
+    } else {
+      await perguntarLembretes(context, store, origem: 'vitoria');
+    }
     return true;
   }
 
@@ -1769,6 +1817,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _estrada(ProgressStore store, DateTime today, MarcaMenu? marca) {
     final missoes = Onboarding.missoesNoMenu(store);
     final convite = Onboarding.conviteNoMenu(store);
+    final casa = _casaNoMenu(store);
     final sugestao = _sugestao;
     final dica = _dica;
     final look = sugestao == null
@@ -1779,7 +1828,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // The buttons on the side, one under the other, and what is left
         // of the height for Capi.
         const topo = 10.0, vao = 10.0;
-        final n = (missoes ? 1 : 0) + (convite ? 1 : 0);
+        final n = (casa ? 1 : 0) + (missoes ? 1 : 0) + (convite ? 1 : 0);
         var lado = 58.0;
         double coluna() =>
             n == 0 ? 0 : topo + n * (BotaoIcone.altura(lado) + vao);
@@ -1788,6 +1837,7 @@ class _HomeScreenState extends State<HomeScreen> {
           n == 0 ? 150.0 : 136.0,
           min(box.maxHeight - coluna(), max(96.0, box.maxHeight * 0.42)),
         );
+        double lugar(int i) => topo + i * (BotaoIcone.altura(lado) + vao);
         final esperando = _waiting(store, today);
         return Stack(
           clipBehavior: Clip.none,
@@ -1804,10 +1854,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 onReplay: (n) => _open(GameMode.levels, replayLevel: n),
               ),
             ),
+            if (casa)
+              Positioned(
+                left: -6,
+                top: lugar(0),
+                child: BotaoIcone(
+                  icon: Icons.park_rounded,
+                  nome: tr('Árvore'),
+                  rotulo: tr('Casa do Capi'),
+                  cor: const Color(0xFF8BE28F),
+                  lado: lado,
+                  marca:
+                      _pendente(DestinoNovidade.casa) ||
+                          CasaDoCapi.chama(store, today)
+                      ? ''
+                      : null,
+                  onTap: _openCasa,
+                ),
+              ),
             if (missoes)
               Positioned(
                 left: -6,
-                top: topo,
+                top: lugar(casa ? 1 : 0),
                 child: BotaoIcone(
                   key: _alvoMissoes,
                   icon: Icons.assignment_turned_in_rounded,
@@ -1822,7 +1890,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (convite)
               Positioned(
                 left: -6,
-                top: topo + (missoes ? BotaoIcone.altura(lado) + vao : 0),
+                top: lugar((casa ? 1 : 0) + (missoes ? 1 : 0)),
                 child: BotaoIcone(
                   key: _alvoConvite,
                   icon: Icons.card_giftcard_rounded,
