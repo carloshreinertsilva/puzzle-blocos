@@ -53,6 +53,30 @@ abstract final class BlockPainter {
     );
   }
 
+  /// A little snow on top of a block (Christmas look). It covers only the
+  /// top, so the color still tells the block apart.
+  static void neve(Canvas canvas, Rect rect) {
+    final s = rect.width;
+    final l = rect.left + s * 0.06, r = rect.right - s * 0.06;
+    final y = rect.top + s * 0.03;
+    final w = r - l;
+    final p = Path()
+      ..moveTo(l, y + s * 0.17)
+      ..quadraticBezierTo(l, y, l + s * 0.15, y)
+      ..lineTo(r - s * 0.15, y)
+      ..quadraticBezierTo(r, y, r, y + s * 0.17)
+      ..quadraticBezierTo(r - w * 0.1, y + s * 0.29, r - w * 0.24, y + s * 0.15)
+      ..quadraticBezierTo(l + w * 0.6, y + s * 0.1, l + w * 0.54, y + s * 0.17)
+      ..quadraticBezierTo(l + w * 0.4, y + s * 0.34, l + w * 0.28, y + s * 0.16)
+      ..quadraticBezierTo(l + w * 0.12, y + s * 0.1, l, y + s * 0.17)
+      ..close();
+    canvas.drawPath(
+      p.shift(Offset(0, s * 0.03)),
+      Paint()..color = Colors.black.withValues(alpha: 0.18),
+    );
+    canvas.drawPath(p, Paint()..color = const Color(0xFFF3F8FF));
+  }
+
   static void rock(Canvas canvas, Rect rect, int hp) {
     final s = rect.width;
     final base = hp > 1 ? Palette.rockTough : Palette.rock;
@@ -210,10 +234,13 @@ class BlockArt {
 /// Pre-rendered art for each block kind at the current cell size, so the
 /// game does not rebuild gradients for every cell on every frame.
 class BlockSprites {
-  BlockSprites(this.cellSize, this.pixelRatio) {
+  BlockSprites(this.cellSize, this.pixelRatio, {bool neve = false}) {
     blocks = [
       for (final c in Palette.blocks)
-        _render((cv, r) => BlockPainter.block(cv, r, c)),
+        _render((cv, r) {
+          BlockPainter.block(cv, r, c);
+          if (neve) BlockPainter.neve(cv, r);
+        }),
     ];
     rock1 = _render((cv, r) => BlockPainter.rock(cv, r, 1));
     rock2 = _render((cv, r) => BlockPainter.rock(cv, r, 2));

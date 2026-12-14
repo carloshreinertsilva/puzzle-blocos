@@ -126,18 +126,18 @@ export const VETERAN: Saved = {
 
 /** Opens the game on the menu, with optional saved progress
  * (shared_preferences keys) on top of a returning player's. */
-export async function openApp(page: Page, saved: Saved = {}) {
+export async function openApp(page: Page, saved: Saved = {}, endereco = '/') {
   // The daily gift already opened by itself today (a test can still open it).
   const d = new Date();
   const today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  await openFresh(page, { ...VETERAN, giftShown: today, ...saved });
+  await openFresh(page, { ...VETERAN, giftShown: today, ...saved }, endereco);
   // With the daily gift opening by itself, the menu waits behind it.
   const first = saved.giftShown === 0 ? /^Pegar o presente do dia/ : /^Jogar · Fase/;
   await expect(page.getByRole('button', { name: first })).toBeVisible();
 }
 
 /** Opens the game with only [saved] stored: a new player by default. */
-export async function openFresh(page: Page, saved: Saved = {}) {
+export async function openFresh(page: Page, saved: Saved = {}, endereco = '/') {
   if (Object.keys(saved).length > 0) {
     // O progresso é gravado numa página estática da mesma origem, sem o jogo
     // rodando, e só depois o jogo abre. Antes ele era gravado com o jogo já
@@ -150,7 +150,7 @@ export async function openFresh(page: Page, saved: Saved = {}) {
       for (const [k, v] of Object.entries(s)) localStorage.setItem(`flutter.${k}`, String(v));
     }, saved);
   }
-  await page.goto('/');
+  await page.goto(endereco);
   await page.waitForFunction(() => (window as any).__bb !== undefined, null, { timeout: 30_000 });
 }
 

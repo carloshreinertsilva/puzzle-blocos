@@ -53,7 +53,6 @@ Finder _botao(String rotulo) => find.bySemanticsLabel(rotulo);
 
 const _sempre = ['Guarda-Roupa', 'Vila do Capi', 'Configurações'];
 const _depois = [
-  'Infinito',
   'Modos',
   'Desafio diário',
   'Missões Diárias',
@@ -84,8 +83,8 @@ void main() {
     expect(find.textContaining('Libera na fase'), findsNothing);
   });
 
-  testWidgets('fase 5: o Infinito aparece ao lado do Jogar e o Capi aponta '
-      'para ele', (tester) async {
+  testWidgets('fase 5: o Infinito abre e o Capi aponta para Modos, ao lado '
+      'do Jogar', (tester) async {
     final services = await _servicos(5, {
       'bestScore': 12480,
       'seen_news_daily': true,
@@ -96,24 +95,28 @@ void main() {
     await tester.pumpWidget(App(services: services));
     await _passa(tester);
     _soAparecem(const [
-      'Infinito',
       'Modos',
       'Desafio diário',
       'Missões Diárias',
       'Convidar amigos',
     ]);
     expect(find.textContaining('Liberei o modo Infinito'), findsOneWidget);
-    expect(find.text('Recorde 12.480'), findsOneWidget);
-    // The spotlight is on the Infinito button, by "Jogar".
+    // The spotlight is on Modos, by "Jogar".
     final jogar = tester.getRect(_botao('Jogar · Fase 5'));
-    final infinito = tester.getRect(_botao('Infinito'));
-    expect(infinito.left, greaterThan(jogar.right));
-    expect(infinito.width, lessThan(jogar.width));
+    final modos = tester.getRect(_botao('Modos'));
+    expect(modos.left, greaterThan(jogar.right));
+    expect(modos.width, lessThan(jogar.width));
 
     await tester.tap(find.text('Bora!'));
     await _passa(tester);
     expect(find.byType(Destaque), findsNothing);
     expect(services.store.hasSeen(MenuNews.endless.key), isTrue);
+
+    // Inside it, the Infinito with the player's record.
+    await tester.tap(_botao('Modos'));
+    await _passa(tester);
+    expect(_botao('Infinito'), findsOneWidget);
+    expect(find.text('Recorde 12.480'), findsOneWidget);
   });
 
   testWidgets('fase 3: o Desafio diário e o Duelo (em Modos), uma fala por '
@@ -138,7 +141,6 @@ void main() {
     await tester.pumpWidget(App(services: services));
     await _passa(tester);
     _soAparecem(const [
-      'Infinito',
       'Modos',
       'Desafio diário',
       'Missões Diárias',
@@ -160,7 +162,7 @@ void main() {
     expect(find.byType(Destaque), findsNothing);
   });
 
-  testWidgets('fase 12: o convite aparece, pequeno, e o Capi conta', (
+  testWidgets('fase 12: o convite aparece ao lado da estrada e o Capi conta', (
     tester,
   ) async {
     final services = await _servicos(12, {
@@ -173,11 +175,13 @@ void main() {
     await _passa(tester);
     _soAparecem(_depois);
     expect(find.textContaining('Chame os amigos'), findsOneWidget);
-    // Small, at the end of the cards' row (not a strip of its own).
+    // On the left, under the missions and over the line of "Jogar".
     final convite = tester.getRect(_botao('Convidar amigos'));
-    final ranking = tester.getRect(_botao('Ranking'));
-    expect(convite.width, lessThan(ranking.width));
-    expect(convite.center.dy, closeTo(ranking.center.dy, 1));
+    final missoes = tester.getRect(_botao('Missões Diárias'));
+    final jogar = tester.getRect(_botao('Jogar · Fase 12'));
+    expect(convite.left, missoes.left);
+    expect(convite.top, greaterThanOrEqualTo(missoes.bottom));
+    expect(convite.bottom, lessThan(jogar.top));
   });
 
   testWidgets('jogador antigo na fase 15: tudo na tela, sem enxurrada de '
@@ -248,16 +252,16 @@ void main() {
 
     test('novidades que levam a algo escondido ficam de fora', () {
       final todas = Novidades.pendentes(-1);
-      expect(todas.map((n) => n.destino), contains(DestinoNovidade.maisJogos));
-      final semJogos = Novidades.pendentes(
+      expect(todas.map((n) => n.destino), contains(DestinoNovidade.modos));
+      final semModos = Novidades.pendentes(
         -1,
-        visivel: (d) => d != DestinoNovidade.maisJogos,
+        visivel: (d) => d != DestinoNovidade.modos,
       );
       expect(
-        semJogos.map((n) => n.destino),
-        isNot(contains(DestinoNovidade.maisJogos)),
+        semModos.map((n) => n.destino),
+        isNot(contains(DestinoNovidade.modos)),
       );
-      expect(semJogos, hasLength(Novidades.porVez));
+      expect(semModos, hasLength(Novidades.porVez));
     });
   });
 }

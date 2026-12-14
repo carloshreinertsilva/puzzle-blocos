@@ -4,7 +4,9 @@ import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 import '../core/board.dart';
+import '../core/cenario.dart';
 import '../ui/palette.dart';
+import 'enfeite_natal.dart';
 import 'puzzle_game.dart';
 
 /// Where the dragged piece would land, and which lines it would complete.
@@ -24,6 +26,28 @@ class BoardView extends Component with HasGameReference<PuzzleGame> {
   PlacementPreview? preview;
   final Map<int, double> _pops = {};
   double _clock = 0;
+  EnfeiteNatal? _natal;
+
+  void _enfeitar(Canvas canvas, RRect panel, double cell) {
+    if (game.cenario != Cenario.natal) return;
+    if (_natal?.painel != panel) {
+      _natal?.dispose();
+      _natal = EnfeiteNatal(
+        panel,
+        cell,
+        // The counters end about 14 px before the reserved height.
+        acima: max(3, panel.top - game.topInset + 11),
+      );
+    }
+    _natal!.render(canvas, _clock, parado: game.menosEfeitos);
+  }
+
+  @override
+  void onRemove() {
+    _natal?.dispose();
+    _natal = null;
+    super.onRemove();
+  }
 
   static const popTime = 0.18;
 
@@ -65,6 +89,7 @@ class BoardView extends Component with HasGameReference<PuzzleGame> {
         ..strokeWidth = 2
         ..color = Palette.panelEdge,
     );
+    _enfeitar(canvas, panel, cell);
 
     final p = preview;
     final glow = 0.55 + 0.25 * sin(_clock * 10);

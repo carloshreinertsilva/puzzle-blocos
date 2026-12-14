@@ -34,8 +34,8 @@ ela vencida (ou pela pausa) o menu, onde o Capi dá um presente e aponta o
 Guarda-Roupa (`lib/ui/destaque.dart`, `lib/core/presente_inicial.dart`).
 Ninguém precisa digitar nome: o ranking usa um automático (`docs/ranking.md`).
 O Desafio diário e o Duelo liberam na fase 3, o Infinito na 5, as Obras
-na 6, o Blitz na 8 e a Torre na 9; quando um modo libera, o Capi aponta o
-cartão dele.
+na 6, o Blitz na 8 e a Torre na 9; quando um modo libera, o Capi aponta
+onde ele fica.
 
 As fases 1 a 3 não podem ser perdidas (`LevelGenerator.semDerrotaAte`): sem
 espaço, o Capi abre lugar de graça e a partida continua. As fases 1 e 2 pedem
@@ -43,11 +43,16 @@ menos pontos. Depois da vitória na fase 2 vem o primeiro presente do dia.
 
 O menu cresce com o jogador (`lib/game/onboarding.dart`): nada trancado ocupa
 espaço. Na fase 1 só aparecem Jogar, Vila, Guarda-Roupa, estrelas, Loja e
-Configurações; na 3 o Desafio diário, a sequência e o cartão Modos (com o
-Duelo); na 5 o Infinito (ao lado do Jogar, com o recorde), as Missões e o
-convite; na 10 o Passe do Capi e o Ranking. Cada coisa nova vem com uma fala do Capi apontando
+Configurações; na 3 o Desafio diário, a sequência e o botão Modos (com o
+Duelo); na 5 o Infinito (em Modos, com o recorde), as Missões e o convite; na 10 o Passe do Capi e o Ranking. Cada coisa nova vem com uma fala do Capi apontando
 para ela. Quem já passou da fase ao atualizar o app vê tudo direto, sem falas,
 e o que o jogador já abriu continua no menu.
+
+Os botões ficam em `lib/ui/menu_botoes.dart`: o amarelo é só do Jogar, com o
+Diário e os Modos ao lado; Missões e Convidar ficam à esquerda da estrada; e
+Loja, Roupas, Vila, Passe e Ranking, na barra de baixo. Cada botão mostra só o
+nome (15 pontos); o que há de novo é uma marca, uma por vez
+(`lib/core/menu_estado.dart`).
 
 Estrelas (`lib/core/missions.dart`): cada fase tem 3 desafios (vencer; limpar
 2 linhas de uma vez até a fase 10, depois um combo x3; vencer sem usar o
@@ -81,7 +86,7 @@ estrelas — 73 no total, o que dá para completar por volta da fase 25. Quase
 tudo se mexe: roda-gigante girando, balanço, fumaça da chaminé, chafariz,
 barquinho, cachoeira, borboletas, nuvens. Cada item cai do céu ao ser
 construído, e tocar num item (ou no Capi) faz ele pular e o Capi comentar; dá
-para dar zoom com pinça. Abre pelo cartão "Vila do Capi" no menu ou tocando no
+para dar zoom com pinça. Abre pelo botão Vila do menu ou tocando no
 contador de estrelas. `lib/village/iso.dart` tem a projeção e as formas 3D
 (caixa, cilindro, bola, prisma) com luz vindo da esquerda e sombras.
 
@@ -187,6 +192,10 @@ normais ~60%, difíceis ~40% e de alívio ~75%. Uma fase vencida leva em média
 - **Natal do Capi** (`lib/core/natal.dart`): de 14 a 25 de dezembro, um
   presente a mais por dia, na janela do presente diário. O quinto dá a pelagem
   Neve; faltar um dia não zera nada.
+- **Visual de Natal** (`lib/core/cenario.dart`): de 1 de dezembro a 6 de
+  janeiro, neve e luzinhas no menu e na partida. Só muda a aparência: regras e
+  cores das peças são as mesmas. "Reduzir efeitos" para a neve. Para ver nos
+  testes do navegador: `/?cenario=natal`.
 - **Fim de semana em dobro:** sábado e domingo, as fases e o Desafio diário dão
   o dobro de estrelas. As extras não contam para o Passe nem para o cofrinho, e
   o vídeo que dobra estrelas só dobra as normais.

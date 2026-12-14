@@ -1,3 +1,4 @@
+import '../core/cenario.dart';
 import '../core/wardrobe.dart';
 import '../core/hats.dart';
 
@@ -141,9 +142,11 @@ class RoundIconButton extends StatelessWidget {
     this.badge,
     this.iconColor = Palette.text,
     this.fill,
+    this.lado = 44,
   });
   final IconData icon;
   final Color iconColor;
+  final double lado;
 
   /// Background; the default is the panel color.
   final Color? fill;
@@ -166,12 +169,12 @@ class RoundIconButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: lado,
+          height: lado,
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(icon, color: iconColor, size: 24),
+              Icon(icon, color: iconColor, size: lado * 0.55),
               if (badge != null)
                 Positioned(
                   top: 4,
@@ -343,8 +346,12 @@ class _BlockLogoPainter extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      BlockPainter.block(canvas, Offset.zero & size, color);
+  void paint(Canvas canvas, Size size) {
+    BlockPainter.block(canvas, Offset.zero & size, color);
+    if (Cenarios.atual == Cenario.natal) {
+      BlockPainter.neve(canvas, Offset.zero & size);
+    }
+  }
 
   @override
   bool shouldRepaint(_BlockLogoPainter old) => old.color != color;

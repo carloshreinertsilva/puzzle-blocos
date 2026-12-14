@@ -5,6 +5,7 @@ import 'package:puzzle_blocos/game/onboarding.dart';
 import 'package:puzzle_blocos/main.dart';
 import 'package:puzzle_blocos/services/feedback.dart';
 import 'package:puzzle_blocos/services/progress_store.dart';
+import 'package:puzzle_blocos/ui/menu_botoes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A player who knows the menu, at [level], with [extra] on top.
@@ -34,9 +35,15 @@ Future<void> _passa(WidgetTester tester) async {
   }
 }
 
+/// Every mark on the buttons ('' for a dot).
+List<String> _marcas(WidgetTester tester) => [
+  for (final m in tester.widgetList<MarcaBotao>(find.byType(MarcaBotao)))
+    m.texto,
+];
+
 void main() {
   group('um selo por vez', () {
-    test('HOJE, depois NOVO, depois CONSTRUIR!, depois as bolinhas', () {
+    test('HOJE, depois NOVO, depois as bolinhas, a da vila primeiro', () {
       expect(MenuEstado.marcaDoMenu(const {}), isNull);
       expect(
         MenuEstado.marcaDoMenu(MarcaMenu.values.toSet()),
@@ -47,12 +54,12 @@ void main() {
         MarcaMenu.modos,
       );
       expect(
-        MenuEstado.marcaDoMenu({MarcaMenu.infinito, MarcaMenu.vila}),
+        MenuEstado.marcaDoMenu({MarcaMenu.guardaRoupa, MarcaMenu.vila}),
         MarcaMenu.vila,
       );
       expect(
-        MenuEstado.marcaDoMenu({MarcaMenu.ranking, MarcaMenu.infinito}),
-        MarcaMenu.infinito,
+        MenuEstado.marcaDoMenu({MarcaMenu.ranking, MarcaMenu.passe}),
+        MarcaMenu.passe,
       );
       // The words come before every dot.
       final ordem = MarcaMenu.values;
@@ -61,8 +68,9 @@ void main() {
       expect(ultimaPalavra, lessThan(primeiraBolinha));
     });
 
-    testWidgets('fase 15: só o HOJE, sem CONSTRUIR!, NOVO nem a bolinha do '
-        'Infinito', (tester) async {
+    testWidgets('fase 15: só o HOJE, sem NOVO nem a bolinha da vila', (
+      tester,
+    ) async {
       final services = await _servicos(15, {
         'stars': 500,
         'seen_menu_cresce': true,
@@ -82,9 +90,9 @@ void main() {
       await tester.pumpWidget(App(services: services));
       await _passa(tester);
       expect(find.text('HOJE'), findsOneWidget);
-      expect(find.text('CONSTRUIR!'), findsNothing);
       expect(find.text('NOVO'), findsNothing);
-      expect(find.bySemanticsLabel('Infinito'), findsOneWidget);
+      // Besides the count on the missions, which is always there.
+      expect(_marcas(tester), ['1', 'HOJE']);
     });
 
     testWidgets('desafio feito hoje: a vez do NOVO de Modos', (tester) async {
@@ -108,8 +116,8 @@ void main() {
       await tester.pumpWidget(App(services: services));
       await _passa(tester);
       expect(find.text('HOJE'), findsNothing);
-      expect(find.text('NOVO'), findsOneWidget);
-      expect(find.text('CONSTRUIR!'), findsNothing);
+      expect(_marcas(tester), contains('NOVO'));
+      expect(_marcas(tester), isNot(contains('')));
     });
   });
 

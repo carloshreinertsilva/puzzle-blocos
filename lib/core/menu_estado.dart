@@ -45,8 +45,8 @@ enum MotivoLoja {
   };
 }
 
-/// What a card of the menu can be marked with: a word ("HOJE",
-/// "CONSTRUIR!", "NOVO") or a small red dot. In order of priority.
+/// What a button of the menu can be marked with: a word ("HOJE", "NOVO")
+/// or a small red dot. In order of priority.
 enum MarcaMenu {
   /// "HOJE" on the daily challenge: it lasts only today.
   diario(texto: true),
@@ -55,12 +55,9 @@ enum MarcaMenu {
   /// played).
   modos(texto: true),
 
-  /// "CONSTRUIR!" on the village: enough stars for the next building
-  /// (it can stay for days, so it waits behind the others).
-  vila(texto: true),
-
-  /// The dot on the Infinito, never played.
-  infinito(),
+  /// The dot on the village: enough stars for the next building (it can
+  /// stay for days, so it waits behind the words).
+  vila(),
 
   // The dot of news not opened yet (core/novidades.dart).
   guardaRoupa(),
