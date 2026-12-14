@@ -43,6 +43,8 @@ test('casa: entra pelo menu, pendura 2 enfeites e o terceiro fica para amanhã',
   await waitForState(page, (s) => s.stars === 38, 'gastou 12 estrelas');
   await expect(page.getByRole('button', { name: /^Pendurar/ })).toHaveCount(0);
   await expect(page.getByText('Mais enfeites amanhã')).toBeVisible();
+  await page.waitForTimeout(800);
+  await snap(page, testInfo, `casa-fala-${testInfo.project.name}`);
 
   await page.getByRole('button', { name: 'Jogar' }).click();
   await waitForState(page, (s) => s.screen === 'game' && s.level === 12, 'foi jogar');
