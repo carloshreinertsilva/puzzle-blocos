@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../core/cenario.dart';
 import '../l10n/idioma.dart';
 import 'palette.dart';
 import 'typography.dart';
@@ -24,7 +25,13 @@ class Abertura extends StatelessWidget {
   /// Becomes true when the game has loaded: the bar runs to the end.
   final ValueListenable<bool>? pronto;
 
-  static const imagem = 'assets/abertura/abertura.webp';
+  static bool get _natal => Cenarios.atual == Cenario.natal;
+
+  /// The art of the day: in December Capi brings a present through the
+  /// snow ([Cenarios]). web/index.html picks its own by the same dates.
+  static String get imagem => _natal
+      ? 'assets/abertura/abertura_natal.webp'
+      : 'assets/abertura/abertura.webp';
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +54,9 @@ class Abertura extends StatelessWidget {
             Image.asset(
               imagem,
               fit: BoxFit.cover,
-              alignment: const Alignment(0, 0.4),
+              // At Christmas a little more sky, so that on a tablet the star
+              // on the tree stays below the name.
+              alignment: Alignment(0, _natal ? 0.2 : 0.4),
               gaplessPlayback: true,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),

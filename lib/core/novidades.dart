@@ -242,16 +242,18 @@ abstract final class Novidades {
     ],
     17: [
       Novidade(
-        'O jogo no clima de Natal',
-        'Neve no menu, peças com neve e luzinhas em volta do tabuleiro, até '
-            '6 de janeiro.',
-        DestinoNovidade.infinito,
-      ),
-      Novidade(
         'Menu novo',
         'Letras maiores e menos botões na tela: Loja, Roupas, Vila, Passe e '
             'Ranking ficam embaixo. O Infinito agora está em Modos.',
         DestinoNovidade.modos,
+      ),
+    ],
+    18: [
+      Novidade(
+        'O jogo no clima de Natal',
+        'O Capi abre o jogo de gorro e presente, e tem neve no menu, nas '
+            'peças e luzinhas no tabuleiro, até 6 de janeiro.',
+        DestinoNovidade.infinito,
       ),
     ],
   };

@@ -234,7 +234,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
     if (_arte != null) return;
     _arte = CapiArte.ativa
         ? precacheImage(
-            const AssetImage(Abertura.imagem),
+            AssetImage(Abertura.imagem),
             context,
           ).timeout(const Duration(seconds: 3), onTimeout: () {})
         : Future<void>.value();
