@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 17 e 16', () {
+    test('quem viu a edição 13 recebe as das edições 18, 17 e 16', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
         DestinoNovidade.infinito,
         DestinoNovidade.modos,

@@ -1,7 +1,8 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_blocos/ads/ad_service.dart';
+import 'package:puzzle_blocos/core/cenario.dart';
 import 'package:puzzle_blocos/main.dart';
 import 'package:puzzle_blocos/screens/game_screen.dart';
 import 'package:puzzle_blocos/services/feedback.dart';
@@ -19,7 +20,28 @@ Future<AppServices> _servicos() async {
   );
 }
 
+String _arteNaTela(WidgetTester tester) {
+  final imagem = tester.widget<Image>(
+    find.descendant(of: find.byType(Abertura), matching: find.byType(Image)),
+  );
+  return (imagem.image as AssetImage).assetName;
+}
+
 void main() {
+  tearDown(() => Cenarios.fixo = null);
+
+  testWidgets('at Christmas the opening has its own art, and the usual one '
+      'comes back afterwards', (tester) async {
+    Cenarios.fixo = Cenario.natal;
+    await tester.pumpWidget(const Abertura());
+    expect(_arteNaTela(tester), 'assets/abertura/abertura_natal.webp');
+    await tester.runAsync(() => rootBundle.load(Abertura.imagem));
+    Cenarios.fixo = Cenario.normal;
+    await tester.pumpWidget(Abertura(key: UniqueKey()));
+    expect(_arteNaTela(tester), 'assets/abertura/abertura.webp');
+    await tester.runAsync(() => rootBundle.load(Abertura.imagem));
+  });
+
   testWidgets('the opening screen shows while loading, then the game', (
     tester,
   ) async {
