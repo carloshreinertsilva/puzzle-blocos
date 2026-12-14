@@ -1,3 +1,4 @@
+import '../core/casa.dart';
 import '../core/daily_missions.dart';
 import '../core/ranking.dart';
 
@@ -515,6 +516,7 @@ class TowerController extends ChangeNotifier {
     if (!_gameCounted) {
       _gameCounted = true;
       store.recordTowerGame();
+      unawaited(CasaDoCapi.registrarPartida(store, DateTime.now()));
     }
     DailyMissionsManager.reportEvent(
       store,

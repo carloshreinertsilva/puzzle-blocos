@@ -70,9 +70,14 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `presente_inicial` | o guia deu o presente do Guarda-Roupa (uma vez na vida) | item |
 | `guia_menu_pulado` | tocou em "Pular" no guia (só até a 1.20.1) | passo em que estava (1 a 3) |
 | `guia_menu_fim` | fechou o guia (ou tocou no Guarda-Roupa iluminado) | — |
-| `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`) |
+| `lembretes_pergunta` | respondeu à pergunta dos lembretes (uma vez na vida: depois do primeiro presente diário ou, desde a 1.19.0, na volta ao menu depois de vencer uma fase a partir da 2) | aceitou (1/0), origem (`presente`, `vitoria`, `mais`: já tinha um por dia e o Capi perguntou se pode chamar mais vezes) |
 | `lembretes` | ligou ou desligou os lembretes | ligado (1/0), permissão do celular (1/0) |
-| `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (natal, volta, presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico), dias de ausência |
+| `casa_enfeite` | pendurou um enfeite na árvore da Casa do Capi | n (quantos já tem, de 12) |
+| `casa_dia` | acendeu um dia da Estrela de Natal (a primeira partida terminada no dia) | dia (1 a 7) |
+| `casa_salvar` | salvou a sequência da estrela (um vídeo, uma vez só) | dias (os que salvou) |
+| `casa_completa` | completou a árvore: 12 enfeites e a estrela | — |
+| `casa_presente` | pegou o presentinho diário da árvore completa | — |
+| `lembrete_aberto` | abriu o jogo tocando num lembrete | tipo (arvore, natal, volta, presente_sequencia, desafio_sequencia, passe_pronto, passe_perto, vila, presente, generico, conversa), dias de ausência |
 | `dica_capi` | o Capi deu a dica do dia no menu (uma por dia, sobre algo liberado e nunca usado) | tema |
 | `dica_capi_ver` | tocou em "Ver agora" na dica do dia | tema |
 | `convite_cartao` | o Capi mostrou o cartão chamando amigos, na volta ao menu depois de uma vitória ou de um recorde (fase 5 em diante, no máximo a cada 3 dias) | arte (`premios`, `presente`, `vila`) |

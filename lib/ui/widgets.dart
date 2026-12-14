@@ -95,7 +95,10 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                   ),
                   borderRadius: BorderRadius.circular(h / 2.6),
                 ),
-                child: Center(
+                child: Container(
+                  alignment: Alignment.center,
+                  // Tight labels shrink before touching the edges.
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -541,4 +544,32 @@ class ComFechar extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The player's stars, at the top of a screen.
+class StarCount extends StatelessWidget {
+  const StarCount({super.key, required this.stars});
+  final int stars;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tr('{n} estrelas', {'n': stars}),
+    excludeSemantics: true,
+    child: Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Palette.panel.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.star_rounded, color: Palette.accent, size: 24),
+          const SizedBox(width: 4),
+          Text('$stars', style: displayText(20)),
+        ],
+      ),
+    ),
+  );
 }

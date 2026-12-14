@@ -1,3 +1,4 @@
+import 'textos/casa.dart';
 import 'textos/geral.dart';
 import 'textos/jogo.dart';
 import 'textos/loja.dart';
@@ -11,4 +12,5 @@ final Map<String, String> es = {
   ...esMenu,
   ...esLoja,
   ...esVila,
+  ...esCasa,
 };

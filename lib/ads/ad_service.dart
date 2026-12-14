@@ -17,7 +17,10 @@ enum RewardPlacement {
   toolHammer,
   toolRotate,
   toolReroll,
-  toolShovel;
+  toolShovel,
+
+  /// Saves the Christmas star's streak (core/casa.dart).
+  casaSequencia;
 
   static RewardPlacement forTool(CapiTool tool) => switch (tool) {
     CapiTool.hammer => RewardPlacement.toolHammer,

@@ -22,20 +22,46 @@ Future<void> perguntarLembretes(
     'aceitou': sim ? 1 : 0,
     'origem': origem,
   });
-  if (sim) await Avisos.lembretes(store, true);
+  if (sim) {
+    await store.setLembretesVarios(true);
+    await Avisos.lembretes(store, true);
+  }
+}
+
+/// To whoever had said yes to one a day: may Capi call more often? Once.
+Future<void> perguntarMaisLembretes(
+  BuildContext context,
+  ProgressStore store,
+) async {
+  await store.markSeen('lembretes_mais');
+  if (!context.mounted) return;
+  final sim = await mostrarPerguntaLembretes(context, mais: true);
+  Analytics.event('lembretes_pergunta', {
+    'aceitou': sim ? 1 : 0,
+    'origem': 'mais',
+  });
+  if (!sim) return;
+  await store.setLembretesVarios(true);
+  await Avisos.lembretes(store, true);
 }
 
 /// Just the card: true on "Sim!", false on "Agora não" or a tap outside.
-Future<bool> mostrarPerguntaLembretes(BuildContext context) async {
+Future<bool> mostrarPerguntaLembretes(
+  BuildContext context, {
+  bool mais = false,
+}) async {
   final r = await showDialog<bool>(
     context: context,
-    builder: (_) => const PerguntaLembretesDialog(),
+    builder: (_) => PerguntaLembretesDialog(mais: mais),
   );
   return r == true;
 }
 
 class PerguntaLembretesDialog extends StatelessWidget {
-  const PerguntaLembretesDialog({super.key});
+  const PerguntaLembretesDialog({super.key, this.mais = false});
+
+  /// The question to whoever already gets one a day.
+  final bool mais;
 
   @override
   Widget build(BuildContext context) => Dialog(
@@ -45,10 +71,16 @@ class PerguntaLembretesDialog extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: CapiSays(
-        text: tr(
-          'Quer que eu te avise quando o presente diário estiver pronto? '
-          'No máximo um aviso por dia.',
-        ),
+        text: mais
+            ? tr(
+                'Posso te chamar mais vezes? Presente, sequências e missões: '
+                'até 4 avisos por dia, nunca de madrugada.',
+              )
+            : tr(
+                'Quer que eu te avise do presente do dia, das sequências e '
+                'das missões? São até 4 avisos por dia, e você muda em '
+                'Configurações.',
+              ),
         mood: CapiMood.happy,
         capiSize: 96,
         action: tr('Sim!'),

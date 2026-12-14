@@ -31,14 +31,6 @@ const Map<String, String> enGeral = {
   'Faz uma semana! 🐹': "It's been a week! 🐹",
   'O Capi guardou um presente para você. Vem jogar uma partida!':
       'Capi saved a gift for you. Come play a game!',
-  'Se você sumir, o Capi te avisa às 19h do presente e do que está '
-          'esperando por você. No máximo um aviso por dia, e dá para '
-          'desligar nas Configurações.':
-      "If you're away, Capi lets you know at 7 pm about your gift and what's "
-      'waiting for you. At most one a day, and you can turn them off in '
-      'Settings.',
-  'O presente, as sequências e os prêmios, às 19h':
-      'Your gift, streaks and rewards, at 7 pm',
   'Idioma': 'Language',
   'Automático': 'Automatic',
   'Automático (idioma do celular)': "Automatic (phone's language)",
@@ -74,13 +66,6 @@ const Map<String, String> esGeral = {
   'Faz uma semana! 🐹': '¡Ya pasó una semana! 🐹',
   'O Capi guardou um presente para você. Vem jogar uma partida!':
       'Capi te guardó un regalo. ¡Ven a jugar una partida!',
-  'Se você sumir, o Capi te avisa às 19h do presente e do que está '
-          'esperando por você. No máximo um aviso por dia, e dá para '
-          'desligar nas Configurações.':
-      'Si no vienes, Capi te avisa a las 19 h de tu regalo y de lo que te '
-      'espera. Como mucho un aviso al día, y puedes apagarlos en Ajustes.',
-  'O presente, as sequências e os prêmios, às 19h':
-      'El regalo, las rachas y los premios, a las 19 h',
   'Idioma': 'Idioma',
   'Automático': 'Automático',
   'Automático (idioma do celular)': 'Automático (idioma del teléfono)',

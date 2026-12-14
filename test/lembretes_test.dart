@@ -194,4 +194,105 @@ void main() {
     expect(l[0].titulo, '1 Pass reward waiting ⭐');
     Lingua.atual.value = Idioma.pt;
   });
+
+  group('vários por dia', () {
+    List<Lembrete> em(DateTime quando, {EstadoLembretes? e}) =>
+        escolherLembretes(e ?? EstadoLembretes(agora: quando, varios: true));
+
+    test('4 por dia no começo, nunca de madrugada, e depois espaça', () {
+      final l = em(DateTime(2026, 11, 10, 21));
+      int noDia(int d) => l.where((x) => x.dias == d).length;
+      expect(
+        [for (var d = 0; d <= 8; d++) noDia(d)],
+        [
+          0, 4, 4, 3, 2, 2, 2, 2, 0, //
+        ],
+      );
+      expect([noDia(10), noDia(14)], [1, 1]);
+      for (final x in l) {
+        expect(x.hora, inInclusiveRange(9, 20));
+      }
+      expect(l.length, lessThanOrEqualTo(lembretesMaximo));
+    });
+
+    test('no mesmo dia: só horas depois de sair, no máximo 2', () {
+      List<int> hoje(int hora) => [
+        for (final x in em(DateTime(2026, 11, 10, hora)))
+          if (x.dias == 0) x.hora,
+      ];
+      expect(hoje(7), [17, 20]);
+      expect(hoje(15), [20]);
+      expect(hoje(18), isEmpty);
+    });
+
+    test('nunca o mesmo assunto duas vezes no dia, nem texto em seguida', () {
+      final l = em(
+        DateTime(2026, 11, 10, 8),
+        e: EstadoLembretes(
+          agora: DateTime(2026, 11, 10, 8),
+          varios: true,
+          passeProntos: 2,
+          vilaItem: 'o banquinho',
+          sequenciaDesafio: 4,
+        ),
+      );
+      for (var d = 0; d <= 7; d++) {
+        final tipos = [
+          for (final x in l)
+            if (x.dias == d && x.tipo != 'conversa') x.tipo,
+        ];
+        expect(tipos.toSet().length, tipos.length);
+      }
+      for (var i = 1; i < l.length; i++) {
+        expect(l[i].titulo, isNot(l[i - 1].titulo));
+      }
+      // The challenge not done yet is at risk today.
+      expect(l.first.tipo, 'desafio_sequencia');
+    });
+
+    test('a sequência da árvore em risco vem primeiro', () {
+      final hoje = DateTime(2026, 12, 16, 10);
+      EstadoLembretes e({required bool feito}) => EstadoLembretes(
+        agora: hoje,
+        varios: true,
+        arvoreDias: 3,
+        arvoreHoje: feito,
+      );
+      final falta = em(hoje, e: e(feito: false));
+      expect((falta.first.dias, falta.first.tipo), (0, 'arvore'));
+      expect(falta.first.titulo, contains('Dia 4'));
+      final feito = em(hoje, e: e(feito: true));
+      expect(feito.where((x) => x.dias == 0 && x.tipo == 'arvore'), isEmpty);
+      expect(feito.firstWhere((x) => x.dias == 1).tipo, 'arvore');
+    });
+
+    test('o presente já aberto hoje não é prometido hoje', () {
+      final agora = DateTime(2026, 11, 10, 8);
+      final l = em(
+        agora,
+        e: EstadoLembretes(
+          agora: agora,
+          varios: true,
+          presentePegoHoje: true,
+          presenteDia: 2,
+        ),
+      );
+      expect(
+        l.where((x) => x.dias == 0 && x.tipo.startsWith('presente')),
+        isEmpty,
+      );
+      expect(l.firstWhere((x) => x.dias == 1).tipo, 'presente_sequencia');
+    });
+
+    test('todas as falas têm tradução', () {
+      final pt = em(DateTime(2026, 11, 10, 8));
+      for (final i in [Idioma.en, Idioma.es]) {
+        Lingua.atual.value = i;
+        final l = em(DateTime(2026, 11, 10, 8));
+        for (var k = 0; k < l.length; k++) {
+          if (l[k].tipo == 'conversa') expect(l[k].texto, isNot(pt[k].texto));
+        }
+      }
+    });
+  });
 }

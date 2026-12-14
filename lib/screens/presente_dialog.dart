@@ -89,9 +89,9 @@ class _PresenteState extends State<_Presente> {
         ),
         content: Text(
           tr(
-            'Se você sumir, o Capi te avisa às 19h do presente e do que '
-            'está esperando por você. No máximo um aviso por dia, e dá '
-            'para desligar nas Configurações.',
+            'Quer que eu te avise do presente do dia, das sequências e '
+            'das missões? São até 4 avisos por dia, e você muda em '
+            'Configurações.',
           ),
           style: bodyText(14, color: Palette.textDim),
         ),
@@ -114,7 +114,10 @@ class _PresenteState extends State<_Presente> {
       'aceitou': sim == true ? 1 : 0,
       'origem': 'presente',
     });
-    if (sim == true) await Avisos.lembretes(store, true);
+    if (sim == true) {
+      await store.setLembretesVarios(true);
+      await Avisos.lembretes(store, true);
+    }
   }
 
   @override

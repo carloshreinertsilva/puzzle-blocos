@@ -15,6 +15,8 @@ enum DestinoNovidade {
   modos,
   infinito,
   maisJogos,
+  casa,
+  lembretes,
 }
 
 /// One thing that is new in the game, in Portuguese (shown through `tr`).
@@ -254,6 +256,22 @@ abstract final class Novidades {
         'O Capi abre o jogo de gorro e presente, e tem neve no menu, nas '
             'peças e luzinhas no tabuleiro, até 6 de janeiro.',
         DestinoNovidade.infinito,
+      ),
+    ],
+    19: [
+      Novidade(
+        'Entre na Casa do Capi',
+        'Enfeite a árvore com as suas estrelas e jogue 7 dias seguidos para '
+            'ganhar a Estrela de Natal. Árvore completa dá um chapéu '
+            'exclusivo!',
+        DestinoNovidade.casa,
+      ),
+      Novidade(
+        'O Capi chama você',
+        'Os lembretes agora avisam do presente, das sequências e das '
+            'missões ao longo do dia. Você escolhe quantos em '
+            'Configurações.',
+        DestinoNovidade.lembretes,
       ),
     ],
   };

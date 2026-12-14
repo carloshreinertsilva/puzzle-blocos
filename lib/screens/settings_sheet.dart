@@ -179,14 +179,33 @@ class _SettingsState extends State<_Settings> {
                 SwitchListTile(
                   title: Text(tr('Lembretes diários'), style: bodyText(17)),
                   subtitle: Text(
-                    tr('O presente, as sequências e os prêmios, às 19h'),
+                    tr('O presente, as sequências e os prêmios'),
                     style: bodyText(12, color: Palette.textDim),
                   ),
                   secondary: const Icon(Icons.notifications_rounded),
                   value: store.remindersOn,
                   onChanged: (v) async {
                     await store.setRemindersAsked();
+                    if (v) await store.setLembretesVarios(true);
                     await Avisos.lembretes(store, v);
+                    setState(() {});
+                  },
+                ),
+              if (Avisos.lembretesSuportados && store.remindersOn)
+                SwitchListTile(
+                  title: Text(tr('Várias vezes por dia'), style: bodyText(17)),
+                  subtitle: Text(
+                    store.lembretesVarios
+                        ? tr('Até 4 por dia, entre 9h e 20h')
+                        : tr('Só um por dia, às 19h'),
+                    style: bodyText(12, color: Palette.textDim),
+                  ),
+                  secondary: const Icon(Icons.notifications_active_rounded),
+                  value: store.lembretesVarios,
+                  onChanged: (v) async {
+                    await store.setLembretesVarios(v);
+                    await store.markSeen('lembretes_mais');
+                    await Avisos.lembretes(store, true);
                     setState(() {});
                   },
                 ),

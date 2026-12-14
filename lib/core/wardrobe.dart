@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import '../l10n/idioma.dart';
 import '../services/progress_store.dart';
+import 'cenario.dart';
 import 'hats.dart';
 
 /// Where an item sits on Capi.
@@ -83,6 +84,11 @@ class Amizade extends Fonte {
   final int amigos;
 }
 
+/// The prize of the complete Christmas tree in the Casa do Capi (casa.dart).
+class ArvoreDeNatal extends Fonte {
+  const ArvoreDeNatal();
+}
+
 /// Sold now and then in the Mercado do Capi (see [Mercado]).
 class NoMercado extends Fonte {
   const NoMercado();
@@ -131,6 +137,7 @@ class Cosmetic {
                 ? tr('Vem com o premium do Passe deste mês')
                 : tr('Trilha do Passe do Capi deste mês'))
           : tr('Volta no Passe de {mes}', {'mes': nomeDoMes(mes)}),
+    ArvoreDeNatal() => tr('Complete a árvore da Casa do Capi'),
     NoMercado() => tr('Aparece nas Ofertas do dia, na Loja'),
     Amizade(amigos: 0) => tr('Presente de quem entra pelo convite de um amigo'),
     Amizade(:final amigos) => trN(
@@ -539,6 +546,16 @@ abstract final class Wardrobe {
       descricao: 'Plim-plim a cada linha limpa.',
     ),
 
+    // The complete tree in the Casa do Capi.
+    Cosmetic(
+      'chapeu_arvore',
+      'Chapéu de Árvore de Natal',
+      Slot.cabeca,
+      Raridade.lendario,
+      ArvoreDeNatal(),
+      descricao: 'Para quem completou a árvore da Casa do Capi.',
+    ),
+
     // From inviting friends.
     Cosmetic(
       'laco_amizade',
@@ -648,6 +665,8 @@ abstract final class Wardrobe {
   static bool visivel(ProgressStore store, Cosmetic c, DateTime agora) =>
       switch (c.fonte) {
         Passe(:final mes) => mes == agora.month || owns(store, c),
+        ArvoreDeNatal() =>
+          Cenarios.em(agora) == Cenario.natal || owns(store, c),
         _ => true,
       };
 

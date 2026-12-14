@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
 import '../ads/ad_service.dart';
+import '../core/casa.dart';
 import '../core/blueprint.dart';
 import '../core/board.dart';
 import '../core/shapes.dart';
@@ -103,6 +105,7 @@ class _ObraScreenState extends State<ObraScreen>
 
   Future<void> _finish() async {
     final store = widget.services.store;
+    unawaited(CasaDoCapi.registrarPartida(store, DateTime.now()));
     Analytics.event('obra_end', {
       'obra': _number,
       'stars': _obra.stars,

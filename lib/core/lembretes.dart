@@ -1,19 +1,55 @@
 import '../l10n/idioma.dart';
 import '../services/progress_store.dart';
+import 'casa.dart';
 import 'natal.dart';
 import 'passe.dart';
 import 'presente_diario.dart';
 import 'presentes.dart';
 import 'village.dart';
 
-/// The days of absence that get a reminder, at [lembretesHora] local time:
-/// two right away (the gift and the streaks are lost after one day), then
-/// spaced out, and none after a week. At most one a day; opening the game
-/// moves them all on again from tomorrow.
+/// The days of absence that get a reminder, at [lembretesHora] local time,
+/// for whoever asked for one a day at most: two right away (the gift and the
+/// streaks are lost after one day), then spaced out, and none after a week.
 const lembretesDias = [1, 2, 4, 7];
 
-/// The hour the reminders ring (local time).
+/// The hour of that one reminder (local time).
 const lembretesHora = 19;
+
+/// The hours with several a day ([ProgressStore.lembretesVarios]): never at
+/// night.
+const lembretesHoras = [9, 13, 17, 20];
+
+/// No reminder this soon after the player left the game.
+const lembretesFolga = Duration(hours: 3);
+
+/// When every reminder rings, as (days after [agora], hour). With [varios]:
+/// up to two later today, four a day on the first two days away, three on
+/// the third, two until a week, and then one at days 10 and 14. Opening the
+/// game starts it all over.
+List<(int, int)> agendaLembretes(DateTime agora, {required bool varios}) {
+  if (!varios) return [for (final d in lembretesDias) (d, lembretesHora)];
+  final cedo = agora.add(lembretesFolga);
+  final hoje = [
+    for (final h in lembretesHoras)
+      if (!quandoLembrete(agora, 0, h).isBefore(cedo)) (0, h),
+  ];
+  return [
+    ...hoje.skip(hoje.length > 2 ? hoje.length - 2 : 0),
+    for (var d = 1; d <= 14; d++)
+      for (final h in switch (d) {
+        1 || 2 => lembretesHoras,
+        3 => const [9, 17, 20],
+        <= 7 => const [13, 20],
+        10 || 14 => const [20],
+        _ => const <int>[],
+      })
+        (d, h),
+  ];
+}
+
+/// The notification ids the reminders use, from [lembretesId] on.
+const lembretesId = 100;
+const lembretesMaximo = 40;
 
 /// What the player has waiting, read from the [ProgressStore] when the
 /// reminders are scheduled (so [escolherLembretes] needs no plugin or
@@ -30,6 +66,10 @@ class EstadoLembretes {
     this.passePremio = '',
     this.vilaItem,
     this.volta,
+    this.varios = false,
+    this.natalHoje = false,
+    this.arvoreDias = 0,
+    this.arvoreHoje = false,
   });
 
   factory EstadoLembretes.doStore(ProgressStore store, DateTime agora) {
@@ -56,6 +96,14 @@ class EstadoLembretes {
       volta: (dias) =>
           dias >= PresenteDeVolta.diasFora &&
           PresenteDeVolta.liberado(store, quandoLembrete(agora, dias)),
+      varios: store.lembretesVarios,
+      natalHoje: NatalDoCapi.disponivel(store, agora),
+      arvoreDias:
+          CasaDoCapi.aberta(quandoLembrete(agora, 1)) &&
+              !CasaDoCapi.temEstrela(store, agora)
+          ? CasaDoCapi.sequencia(store, agora)
+          : 0,
+      arvoreHoje: CasaDoCapi.hojeConta(store, agora),
     );
   }
 
@@ -84,48 +132,89 @@ class EstadoLembretes {
   /// Whether coming back only after that many days earns the gift for who
   /// was away ([PresenteDeVolta]).
   final bool Function(int dias)? volta;
+
+  /// Several reminders a day ([agendaLembretes]).
+  final bool varios;
+
+  /// Whether today's Christmas gift is still there to open.
+  final bool natalHoje;
+
+  /// The days lit for the star of the Casa do Capi's tree (0 without a
+  /// streak, or with the star won), and whether today is one of them.
+  final int arvoreDias;
+  final bool arvoreHoje;
 }
 
 /// One reminder: how many days after [EstadoLembretes.agora] it rings, its
 /// texts, and what it is about (for statistics and tests).
 class Lembrete {
-  const Lembrete(this.dias, this.tipo, this.titulo, this.texto);
+  const Lembrete(
+    this.dias,
+    this.tipo,
+    this.titulo,
+    this.texto, {
+    this.hora = lembretesHora,
+  });
   final int dias;
+
+  /// The hour it rings (local time).
+  final int hora;
   final String tipo;
   final String titulo;
   final String texto;
 
+  Lembrete as(int hora) => Lembrete(dias, tipo, titulo, texto, hora: hora);
+
   @override
-  String toString() => 'Lembrete($dias, $tipo: $titulo / $texto)';
+  String toString() => 'Lembrete($dias, ${hora}h, $tipo: $titulo / $texto)';
 }
 
 /// The moment a reminder [dias] days after [agora] rings.
-DateTime quandoLembrete(DateTime agora, int dias) =>
-    DateTime(agora.year, agora.month, agora.day + dias, lembretesHora);
+DateTime quandoLembrete(DateTime agora, int dias, [int hora = lembretesHora]) =>
+    DateTime(agora.year, agora.month, agora.day + dias, hora);
 
-/// The reminders for [lembretesDias], each with the most concrete thing the
+/// The reminders of [agendaLembretes], each with the most concrete thing the
 /// player has to lose or to win on that day if they haven't come back by
-/// then. Each subject (the gift, the challenge, the Passe, the village)
-/// is used once at most; with nothing left, a friendly generic text.
+/// then. Each subject (the gift, the challenge, the Passe, the village) is
+/// used once at most or, with several reminders a day, once a day and on
+/// [_vezes] days at most; with nothing left, a friendly generic text.
 List<Lembrete> escolherLembretes(EstadoLembretes e) {
-  final usados = <String>{};
+  final usados = <String, List<int>>{};
   final out = <Lembrete>[];
-  for (var i = 0; i < lembretesDias.length; i++) {
-    final dias = lembretesDias[i];
-    final quando = quandoLembrete(e.agora, dias);
+  final agenda = agendaLembretes(e.agora, varios: e.varios);
+  // Not the same first text every time the player leaves the game.
+  var conversa = e.agora.day;
+  String? ultimo;
+  for (final (i, (dias, hora)) in agenda.indexed) {
+    final quando = quandoLembrete(e.agora, dias, hora);
     Lembrete? escolhido;
+    String? deste;
     for (final (assunto, fazer) in _candidatos(e, dias, quando)) {
-      if (usados.contains(assunto)) continue;
+      final dele = usados[assunto] ?? const <int>[];
+      if (dele.contains(dias) ||
+          dele.length >= (e.varios ? _vezes : 1) ||
+          (e.varios && assunto == ultimo)) {
+        continue;
+      }
       final l = fazer();
       if (l == null) continue;
-      usados.add(assunto);
+      (usados[assunto] ??= []).add(dias);
+      deste = assunto;
       escolhido = l;
       break;
     }
-    out.add(escolhido ?? _generico(dias, i));
+    ultimo = deste;
+    out.add(
+      (escolhido ??
+              (e.varios ? _conversa(dias, conversa++) : _generico(dias, i)))
+          .as(hora),
+    );
   }
   return out;
 }
+
+/// On how many days the same subject comes up, with several a day.
+const _vezes = 2;
 
 /// The subjects in order of importance for that day, each making its
 /// reminder (or null when it has nothing to say).
@@ -138,14 +227,32 @@ List<(String, Lembrete? Function())> _candidatos(
       PasseDoCapi.temporada(quando) == PasseDoCapi.temporada(e.agora);
   // Tomorrow the gift streak goes on only if today's gift was taken;
   // after that (or without today's) it starts again at day 1.
-  final proximoDia = dias == 1 && e.presentePegoHoje
+  // (Later today it is today's gift, if it was not taken yet.)
+  final proximoDia = dias == 0
+      ? e.presenteDia
+      : dias == 1 && e.presentePegoHoje
       ? (e.presenteDia + 1) % PresenteDiario.premios.length
       : 0;
   final premio = PresenteDiario.premios[proximoDia].texto;
+  final temPresente = dias > 0 || !e.presentePegoHoje;
   return [
     (
+      'arvore',
+      () {
+        // The streak is only at risk today, or tomorrow once today is lit.
+        final n = e.arvoreDias;
+        if (n == 0 || (dias == 0) == e.arvoreHoje || dias > 1) return null;
+        return Lembrete(
+          dias,
+          'arvore',
+          tr('Dia {n} da Estrela de Natal 🌟', {'n': n + 1}),
+          tr('Termine uma partida hoje e não perca a sequência da árvore.'),
+        );
+      },
+    ),
+    (
       'natal',
-      () => !NatalDoCapi.ativo(quando)
+      () => !NatalDoCapi.ativo(quando) || (dias == 0 && !e.natalHoje)
           ? null
           : Lembrete(
               dias,
@@ -172,7 +279,7 @@ List<(String, Lembrete? Function())> _candidatos(
     (
       'presente',
       () {
-        if (proximoDia == 0) return null;
+        if (proximoDia == 0 || !temPresente) return null;
         final dia = proximoDia + 1;
         return Lembrete(
           dias,
@@ -190,7 +297,10 @@ List<(String, Lembrete? Function())> _candidatos(
       'desafio',
       () {
         final n = e.sequenciaDesafio;
-        if (dias != 1 || !e.desafioFeitoHoje || n < 2) return null;
+        // At risk today until it is done, or tomorrow once it was.
+        final risco =
+            dias == 1 && e.desafioFeitoHoje || dias == 0 && !e.desafioFeitoHoje;
+        if (!risco || n < 2) return null;
         return Lembrete(
           dias,
           'desafio_sequencia',
@@ -257,12 +367,16 @@ List<(String, Lembrete? Function())> _candidatos(
     ),
     (
       'presente',
-      () => Lembrete(
-        dias,
-        'presente',
-        tr('Presente do Capi 🎁'),
-        tr('Seu presente de hoje: {premio}. Vem pegar!', {'premio': premio}),
-      ),
+      () => !temPresente
+          ? null
+          : Lembrete(
+              dias,
+              'presente',
+              tr('Presente do Capi 🎁'),
+              tr('Seu presente de hoje: {premio}. Vem pegar!', {
+                'premio': premio,
+              }),
+            ),
     ),
   ];
 }
@@ -287,6 +401,24 @@ Lembrete _generico(int dias, int i) {
   return Lembrete(dias, 'generico', titulo, texto);
 }
 
+/// Capi's small talk, for several reminders a day: no two alike in a row.
+Lembrete _conversa(int dias, int i) {
+  const falas = [
+    ('Uma partidinha? 🧩', 'Dois minutinhos e uma fase. Já arrumei as peças.'),
+    ('O Capi sentiu sua falta 🐹', 'As missões de hoje já chegaram.'),
+    ('Bora passar de fase? 🚀', 'A sua próxima fase está pronta. Vamos nessa!'),
+    ('Pausa rápida ☕', 'Combina com uns blocos, né? Vem jogar.'),
+    ('Que bagunça de peças! 🙈', 'Só você consegue encaixar tudo isso.'),
+    ('Combo à vista 💥', 'Limpe duas linhas de uma vez e faça a festa.'),
+    ('Psiu… sou eu, o Capi 🐹', 'Guardei o seu lugar. Vem jogar uma partida?'),
+    ('A vila espera por você', 'Volte e continue construindo a vila do Capi!'),
+    ('Estrelas esperando ⭐', 'Cada fase rende até 3. Quantas você pega hoje?'),
+    ('Tem bloco caindo aqui 🧱', 'Preciso de ajuda na obra. Você vem?'),
+  ];
+  final (titulo, texto) = falas[i % falas.length];
+  return Lembrete(dias, 'conversa', tr(titulo), tr(texto));
+}
+
 /// When Capi asks about the reminders outside the daily gift: back on the
 /// menu after a level won, from level [faseMinima] on (the first real win
 /// past the tutorial's level). The daily gift only asks from the second
@@ -306,4 +438,12 @@ abstract final class PerguntaLembretes {
       store.levelsWon >= faseMinima &&
       !store.remindersAsked &&
       !store.remindersOn;
+
+  /// Whoever said yes to one reminder a day at most is asked, once, whether
+  /// Capi may call more often: a "no" keeps the one a day.
+  static bool deveMais(ProgressStore store, {required bool suportado}) =>
+      suportado &&
+      store.remindersOn &&
+      !store.lembretesVarios &&
+      !store.hasSeen('lembretes_mais');
 }
