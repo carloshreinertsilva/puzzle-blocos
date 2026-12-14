@@ -133,6 +133,8 @@ class _CasaScreenState extends State<CasaScreen> with TickerProviderStateMixin {
       // After the card about the little house.
       await Future<void>.delayed(const Duration(milliseconds: 2800));
       if (!mounted) return;
+      // Already decorating: the invitation comes too late.
+      if (!completa && CasaDoCapi.pendurados(_store, _agora) > 0) return;
     }
     _dizer(
       r != null
@@ -465,7 +467,6 @@ class _CasaScreenState extends State<CasaScreen> with TickerProviderStateMixin {
               ),
             ),
           ),
-          if (_fala case final fala?) _balao(fala, area, x, y, k),
           // Into the panel, without a hard line.
           const Positioned(
             left: 0,
@@ -484,6 +485,7 @@ class _CasaScreenState extends State<CasaScreen> with TickerProviderStateMixin {
               ),
             ),
           ),
+          if (_fala case final fala?) _balao(fala, area, x, y, k),
         ],
       ),
     );
@@ -496,38 +498,57 @@ class _CasaScreenState extends State<CasaScreen> with TickerProviderStateMixin {
     excludeFromSemantics: true,
   );
 
-  /// What Capi says, over his head (and over whatever he wears).
-  Widget _balao(String fala, Size area, double x, double y, double k) =>
-      Positioned(
-        left: max(10, x + 20 * k),
-        bottom: area.height - (y + 1060 * k),
-        child: IgnorePointer(
-          child: Container(
-            constraints: BoxConstraints(maxWidth: min(230, area.width * 0.6)),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x55000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ],
+  /// What Capi says, beside him and under the tree: never over the
+  /// ornament just hung.
+  Widget _balao(String fala, Size area, double x, double y, double k) {
+    final left = x + 335 * k;
+    return Positioned(
+      left: left,
+      top: y + 1245 * k,
+      child: IgnorePointer(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 13),
+              child: CustomPaint(
+                size: const Size(8, 12),
+                painter: _PontaBalao(),
+              ),
             ),
-            child: Text(
-              fala,
-              style: bodyText(14, color: const Color(0xFF2A1458)),
+            Container(
+              key: const ValueKey('casa_fala'),
+              constraints: BoxConstraints(
+                maxWidth: min(230, area.width - left - 18),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x55000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Text(
+                fala,
+                style: bodyText(14, color: const Color(0xFF2A1458)),
+              ),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _enfeite(int i, bool ultimo, Rect Function(Rect) noLugar, double k) {
     final e = CasaDoCapi.enfeites[i];
     final imagem = _imagem('enfeite_${e.arte}');
     return Positioned.fromRect(
+      key: ValueKey('casa_enfeite_$i'),
       rect: noLugar(Rect.fromCenter(center: e.lugar, width: 72, height: 72)),
       child: !ultimo
           ? imagem
@@ -765,6 +786,22 @@ class _CasaScreenState extends State<CasaScreen> with TickerProviderStateMixin {
       onTap: _jogar,
     );
   }
+}
+
+/// The balloon's tip, pointing left at Capi.
+class _PontaBalao extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(size.width + 1, 0)
+      ..lineTo(0, size.height / 2)
+      ..lineTo(size.width + 1, size.height)
+      ..close(),
+    Paint()..color = Colors.white,
+  );
+
+  @override
+  bool shouldRepaint(_PontaBalao old) => false;
 }
 
 class _Filhote extends CustomPainter {
