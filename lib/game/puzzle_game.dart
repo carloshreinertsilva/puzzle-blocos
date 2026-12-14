@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/board.dart';
+import '../core/cenario.dart';
 import '../core/game_session.dart';
 import '../l10n/idioma.dart';
 import '../ui/block_painter.dart';
@@ -41,6 +42,9 @@ class PuzzleGame extends FlameGame {
   final double bottomInset;
 
   BlockSprites? sprites;
+
+  /// The look, fixed when the game starts: nothing changes mid-move.
+  final cenario = Cenarios.atual;
   Rect boardRect = Rect.zero;
   double cellSize = 1;
   double trayCellSize = 1;
@@ -76,11 +80,11 @@ class PuzzleGame extends FlameGame {
 
   /// Less motion: no shake and no white flash (Settings, or the phone's own
   /// "reduce motion").
-  bool get _menosEfeitos => controller.feedback.store.reduzirEfeitos;
+  bool get menosEfeitos => controller.feedback.store.reduzirEfeitos;
 
   /// Shakes the stage; [quanto] from 0 to 1 adds to a shake already going.
   void _tremer(double quanto) {
-    if (!_menosEfeitos) _tremor.somar(quanto);
+    if (!menosEfeitos) _tremor.somar(quanto);
   }
 
   final _rng = Random();
@@ -177,10 +181,10 @@ class PuzzleGame extends FlameGame {
         WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
     if (sprites?.cellSize != cellSize) {
       sprites?.dispose();
-      sprites = BlockSprites(cellSize, ratio);
+      sprites = BlockSprites(cellSize, ratio, neve: cenario == Cenario.natal);
     }
     sparks?.removeFromParent();
-    sparks = Sparks(cellSize);
+    sparks = Sparks(cellSize, flocos: cenario == Cenario.natal);
     stage.add(sparks!..priority = 20);
   }
 
@@ -317,7 +321,7 @@ class PuzzleGame extends FlameGame {
       )..priority = 40,
     );
     if (praise.tier >= 3) {
-      if (!_menosEfeitos) {
+      if (!menosEfeitos) {
         add(
           ScreenFlash(
             Offset.zero & size.toSize(),

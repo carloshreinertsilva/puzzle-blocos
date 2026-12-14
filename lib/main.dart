@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'ads/ad_service.dart';
 import 'ads/admob.dart';
 import 'game/game_controller.dart';
+import 'core/cenario.dart';
 import 'core/eventos.dart';
 import 'core/convites.dart';
 import 'core/wardrobe.dart';
@@ -54,7 +55,13 @@ Future<void> main() async {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
   if (ConvitesServidor.ativo) RankingServidor.atual = RankingFirebase();
-  if (kTestBridge) Eventos.ligados = false;
+  if (kTestBridge) {
+    Eventos.ligados = false;
+    // `?cenario=natal` shows the Christmas look on any day.
+    if (Uri.base.queryParameters['cenario'] == 'natal') {
+      Cenarios.fixo = Cenario.natal;
+    }
+  }
   if (kTestBridge) RankingServidor.atual = TestBridge.instance.ranking;
   // Duels also on the web: a friend often answers in the browser.
   if (ConvitesServidor.ativo || FirebaseConfig.web != null) {

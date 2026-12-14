@@ -42,7 +42,9 @@ import '../services/ranking_servidor.dart';
 import '../services/progress_store.dart';
 import '../testing/test_bridge.dart';
 import '../ui/capi.dart';
+import '../ui/cenario_fundo.dart';
 import '../ui/destaque.dart';
+import '../ui/menu_botoes.dart';
 import '../ui/menu_widgets.dart';
 import '../ui/oferta_nuvem.dart';
 import '../ui/palette.dart';
@@ -190,7 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _alvoGuardaRoupa = GlobalKey(debugLabel: 'guarda-roupa');
   final _alvoModos = GlobalKey(debugLabel: 'modos');
   final _alvoDiario = GlobalKey(debugLabel: 'diario');
-  final _alvoInfinito = GlobalKey(debugLabel: 'infinito');
   final _alvoMissoes = GlobalKey(debugLabel: 'missoes');
   final _alvoPasseRanking = GlobalKey(debugLabel: 'passe-ranking');
   final _alvoConvite = GlobalKey(debugLabel: 'convite');
@@ -243,11 +244,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// What Capi's line points at: what just showed on the menu (the
   /// card or button that opens it; the other modes are in Modos).
   GlobalKey _alvoDaNoticia(MenuNews n) => switch (n) {
-    MenuNews.endless => _alvoInfinito,
     MenuNews.daily => _alvoDiario,
     MenuNews.missoes => _alvoMissoes,
     MenuNews.passeRanking => _alvoPasseRanking,
     MenuNews.convite => _alvoConvite,
+    MenuNews.endless ||
     MenuNews.obras ||
     MenuNews.blitz ||
     MenuNews.duel ||
@@ -1125,27 +1126,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return next != null && store.stars >= next.cost;
   }
 
-  /// [selo]: "CONSTRUIR!" may show (one mark at a time on the menu).
-  Widget _villageCard(ProgressStore store, {required bool selo}) {
-    final built = store.villageBuilt;
-    final next = Village.suggestion(store.villageItems);
-    return MenuCard(
-      compact: true,
-      neutro: true,
-      icon: Icons.cottage_rounded,
-      color: Palette.blocks[3],
-      title: tr('Vila do Capi'),
-      subtitle: next == null
-          ? tr('Vila completa!')
-          : tr('{n} de {total} prontos', {
-              'n': built,
-              'total': Village.items.length,
-            }),
-      badge: selo && _podeConstruir(store) ? tr('CONSTRUIR!') : null,
-      onTap: _openVillage,
-    );
-  }
-
   Widget _obrasCard(ProgressStore store) {
     if (!Onboarding.obrasUnlocked(store)) {
       return MenuCard(
@@ -1249,11 +1229,11 @@ class _HomeScreenState extends State<HomeScreen> {
   int _resultadosDueloNovos(ProgressStore store) =>
       Onboarding.duelUnlocked(store) ? Duelos.novos(store).length : 0;
 
-  /// A mode the player has unlocked but never opened: "NOVO" on Modos (the
-  /// Infinito has its own dot, by "Jogar").
+  /// A mode the player has unlocked but never opened: "NOVO" on Modos.
   bool _modoNovo(ProgressStore store) =>
       _resultadosDueloNovos(store) > 0 ||
       _pendente(DestinoNovidade.modos) ||
+      (Onboarding.endlessUnlocked(store) && !store.hasSeen('opened_endless')) ||
       (Onboarding.blitzUnlocked(store) &&
           (!store.hasSeen('opened_blitz') ||
               _pendente(DestinoNovidade.blitz))) ||
@@ -1604,15 +1584,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final store = widget.services.store;
     final today = DateTime.now();
-    final dailyDone = store.dailyDone(today);
     final streak = store.dailyStreak(today);
     final dailyOpen = Onboarding.dailyUnlocked(store);
     final passe = Onboarding.passeNoMenu(store);
     final ranking = Onboarding.rankingNoMenu(store);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isSmall = MediaQuery.sizeOf(context).height < 720;
-    final horizontalPadding = screenWidth < 360 ? 12.0 : 20.0;
-    final buttonGap = screenWidth < 360 ? 4.0 : 6.0;
+    final horizontalPadding = screenWidth < 360 ? 8.0 : 12.0;
     final capiLine = _capiLine;
     final hoje = ProgressStore.dayKey(today);
     // Why the shop button calls: an offer, the piggy bank, today's offers.
@@ -1625,15 +1603,11 @@ class _HomeScreenState extends State<HomeScreen> {
       hoje: hoje,
     );
 
-    // The shop calls by itself only after the first levels.
-    final lojaDestaca = MenuEstado.lojaDestaca(store.level);
     // One mark at a time on the cards (core/menu_estado.dart).
     final marca = MenuEstado.marcaDoMenu({
-      if (dailyOpen && !dailyDone) MarcaMenu.diario,
+      if (dailyOpen && !store.dailyDone(today)) MarcaMenu.diario,
       if (Onboarding.modosNoMenu(store) && _modoNovo(store)) MarcaMenu.modos,
       if (_podeConstruir(store)) MarcaMenu.vila,
-      if (Onboarding.endlessUnlocked(store) && !store.hasSeen('opened_endless'))
-        MarcaMenu.infinito,
       if (_pendente(DestinoNovidade.guardaRoupa)) MarcaMenu.guardaRoupa,
       if (passe && _pendente(DestinoNovidade.passe)) MarcaMenu.passe,
       if (ranking && _pendente(DestinoNovidade.ranking)) MarcaMenu.ranking,
@@ -1643,359 +1617,53 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: backgroundGradient,
+      body: FundoCenario(
+        parado: store.reduzirEfeitos,
+        blocos: true,
         child: Stack(
           children: [
-            const Positioned.fill(child: FloatingBlocks()),
-            SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: menuMaxWidth),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: horizontalPadding,
-                    ),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Semantics(
-                              button: true,
-                              label: tr('{n} estrelas, abrir a vila', {
-                                'n': store.stars,
-                              }),
-                              excludeSemantics: true,
-                              onTap: _openVillage,
-                              child: GestureDetector(
-                                onTap: _openVillage,
-                                behavior: HitTestBehavior.opaque,
-                                child: SizedBox(
-                                  height: 44,
-                                  child: Center(
-                                    child: StatChip(
-                                      icon: Icons.star_rounded,
-                                      color: Palette.accent,
-                                      value: formatInt(store.stars),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // The streak is the daily challenge's: with it.
-                            if (dailyOpen) ...[
-                              SizedBox(width: buttonGap),
-                              StatChip(
-                                icon: Icons.local_fire_department_rounded,
-                                color: Palette.accentDeep,
-                                value: '$streak',
-                              ),
-                            ],
-                            const Spacer(),
-                            if (Onboarding.missoesNoMenu(store)) ...[
-                              RoundIconButton(
-                                key: _alvoMissoes,
-                                icon: Icons.assignment_turned_in_rounded,
-                                label: tr('Missões Diárias'),
-                                // Missions, chest and Passe rewards waiting.
-                                badge: _waiting(store, today) > 0
-                                    ? '${_waiting(store, today)}'
-                                    : null,
-                                onTap: _openDailyMissions,
-                              ),
-                              SizedBox(width: buttonGap),
-                            ],
-                            if (widget.services.loja.existe) ...[
-                              _LojaBotao(
-                                // While Capi talks the shop keeps quiet and
-                                // dim like the rest (no glow over the guide).
-                                quieto:
-                                    _falando ||
-                                    store.reduzirEfeitos ||
-                                    !lojaDestaca,
-                                badge: lojaDestaca && motivoLoja != null
-                                    ? '!'
-                                    : null,
-                                fala:
-                                    !_falando &&
-                                        MenuEstado.lojaChama(
-                                          motivoLoja,
-                                          lojaVistaDia: store.lojaVistaDia,
-                                          hoje: hoje,
-                                          fase: store.level,
-                                        )
-                                    ? motivoLoja!.fala
-                                    : null,
-                                onTap: _openLoja,
-                              ),
-                              SizedBox(width: buttonGap),
-                            ],
-                            RoundIconButton(
-                              icon: Icons.settings_rounded,
-                              label: tr('Configurações'),
-                              onTap: () =>
-                                  showSettings(context, widget.services),
-                            ),
-                          ],
+            Column(
+              children: [
+                Expanded(
+                  child: SafeArea(
+                    bottom: false,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: menuMaxWidth,
                         ),
-                        if (!isSmall) ...[
-                          const SizedBox(height: 6),
-                          Logo(compact: true, showCapi: false),
-                        ],
-                        SizedBox(height: isSmall ? 8 : 10),
-                        // Dressing Capi, and later the season's pass, the
-                        // leaderboards and the invite (the menu grows with
-                        // the player: nothing shows before it is useful).
-                        Row(
-                          children: [
-                            Expanded(
-                              child: KeyedSubtree(
-                                key: _alvoGuardaRoupa,
-                                child: _Destaque(
-                                  icon: Icons.checkroom_rounded,
-                                  cor: const Color(0xFFFF922B),
-                                  titulo: tr('Guarda-Roupa'),
-                                  subtitulo: tr('Vista o Capi'),
-                                  pendente: marca == MarcaMenu.guardaRoupa,
-                                  onTap: _openWardrobe,
-                                ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: horizontalPadding,
+                          ),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 8),
+                              _topo(store, dailyOpen ? streak : null),
+                              if (!isSmall) ...[
+                                const SizedBox(height: 8),
+                                const OutlinedTitle('CapiBlocks', size: 46),
+                              ],
+                              SizedBox(height: isSmall ? 6 : 10),
+                              Expanded(child: _estrada(store, today, marca)),
+                              // Room for the marks over the buttons.
+                              const SizedBox(height: 14),
+                              _linhaDoJogar(
+                                store,
+                                today,
+                                marca,
+                                baixa: isSmall,
                               ),
-                            ),
-                            if (passe || ranking) ...[
-                              SizedBox(width: buttonGap + 2),
-                              Expanded(
-                                flex: passe && ranking ? 2 : 1,
-                                child: KeyedSubtree(
-                                  key: _alvoPasseRanking,
-                                  child: Row(
-                                    children: [
-                                      if (passe)
-                                        Expanded(
-                                          child: _Destaque(
-                                            icon: Icons.military_tech_rounded,
-                                            cor: const Color(0xFFCC5DE8),
-                                            titulo: tr('Passe do Capi'),
-                                            subtitulo: _passeSubtitulo(store),
-                                            pendente: marca == MarcaMenu.passe,
-                                            onTap: _openPasse,
-                                          ),
-                                        ),
-                                      if (passe && ranking)
-                                        SizedBox(width: buttonGap + 2),
-                                      if (ranking)
-                                        Expanded(
-                                          child: _Destaque(
-                                            icon: Icons.emoji_events_rounded,
-                                            cor: const Color(0xFF4DABF7),
-                                            titulo: tr('Ranking'),
-                                            subtitulo: _rankingSubtitulo(store),
-                                            pendente:
-                                                marca == MarcaMenu.ranking,
-                                            seta: _posicao == null
-                                                ? 0
-                                                : _posicao!.caiu
-                                                ? -1
-                                                : _posicao!.subiu
-                                                ? 1
-                                                : 0,
-                                            onTap: _openRanking,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              SizedBox(height: isSmall ? 8 : 14),
                             ],
-                            if (Onboarding.conviteNoMenu(store)) ...[
-                              SizedBox(width: buttonGap + 2),
-                              _ConviteBotao(
-                                key: _alvoConvite,
-                                store: store,
-                                pendente: marca == MarcaMenu.convite,
-                                onTap: _openConvites,
-                              ),
-                            ],
-                          ],
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: isSmall ? 4 : 8,
-                            ),
-                            // Capi stands big by the road, in everything
-                            // he wears; the road keeps clear of him.
-                            child: LayoutBuilder(
-                              builder: (context, box) {
-                                final capi = min(
-                                  150.0,
-                                  max(96.0, box.maxHeight * 0.42),
-                                );
-                                final sugestao = _sugestao;
-                                final dica = _dica;
-                                final look = sugestao == null
-                                    ? CapiLook.of(store)
-                                    : CapiLook.of(store).wearing(sugestao);
-                                return Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Positioned.fill(
-                                      child: LevelPath(
-                                        current: store.level,
-                                        leftInset: capi * 0.9,
-                                        onPlay: () => _open(GameMode.levels),
-                                        starsFor: (n) =>
-                                            Missions.count(store.levelStars(n)),
-                                        onReplay: (n) => _open(
-                                          GameMode.levels,
-                                          replayLevel: n,
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      left: -capi * 0.1,
-                                      bottom: 0,
-                                      child: Semantics(
-                                        button: true,
-                                        label: 'Capi',
-                                        excludeSemantics: true,
-                                        onTap: _tip,
-                                        child: GestureDetector(
-                                          onTap: dica != null
-                                              ? _verDica
-                                              : sugestao == null
-                                              ? _tip
-                                              : _verSugestao,
-                                          child: Capi(size: capi, look: look),
-                                        ),
-                                      ),
-                                    ),
-                                    if (dica != null)
-                                      Positioned(
-                                        left: 0,
-                                        bottom: capi * 0.98,
-                                        child: _SugestaoBalao(
-                                          key: ValueKey(dica),
-                                          texto: dica.texto,
-                                          acao: '${tr('Ver agora')} ›',
-                                          rotulo: tr('Ver agora'),
-                                          onTap: _verDica,
-                                        ),
-                                      )
-                                    else if (sugestao != null)
-                                      Positioned(
-                                        left: 0,
-                                        bottom: capi * 0.98,
-                                        child: _SugestaoBalao(
-                                          texto: tr(
-                                            'Que tal {item}? Fica a minha cara!',
-                                            {'item': sugestao.label},
-                                          ),
-                                          onTap: _verSugestao,
-                                        ),
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
                           ),
                         ),
-                        // The one big yellow button; the Infinito by it,
-                        // smaller, once it opens.
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: ChunkyButton(
-                                big: true,
-                                icon: Icons.play_arrow_rounded,
-                                label: tr('Jogar · Fase {n}', {
-                                  'n': store.level,
-                                }),
-                                onTap: () => _open(GameMode.levels),
-                              ),
-                            ),
-                            if (Onboarding.endlessUnlocked(store)) ...[
-                              SizedBox(width: buttonGap + 4),
-                              Expanded(
-                                child: _InfinitoBotao(
-                                  key: _alvoInfinito,
-                                  recorde: store.bestScore,
-                                  novo: marca == MarcaMenu.infinito,
-                                  onTap: () => _open(GameMode.endless),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: isSmall ? 10 : 18),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _villageCard(
-                                store,
-                                selo: marca == MarcaMenu.vila,
-                              ),
-                            ),
-                            if (dailyOpen) ...[
-                              SizedBox(width: buttonGap + 4),
-                              Expanded(
-                                child: MenuCard(
-                                  key: _alvoDiario,
-                                  compact: true,
-                                  neutro: true,
-                                  icon: dailyDone
-                                      ? Icons.check_circle_rounded
-                                      : Icons.calendar_today_rounded,
-                                  color: Palette.blocks[0],
-                                  title: tr('Desafio diário'),
-                                  // Not played today: said plainly.
-                                  subtitle: dailyDone
-                                      ? tr('Feito! Volte amanhã')
-                                      : streak > 0
-                                      ? tr('Falta hoje · sequência {n}', {
-                                          'n': streak,
-                                        })
-                                      : tr('Ainda não jogado hoje'),
-                                  badge: marca == MarcaMenu.diario
-                                      ? tr('HOJE')
-                                      : null,
-                                  onTap: () => _open(GameMode.daily),
-                                ),
-                              ),
-                            ],
-                            if (Onboarding.modosNoMenu(store)) ...[
-                              SizedBox(width: buttonGap + 4),
-                              Expanded(
-                                child: MenuCard(
-                                  key: _alvoModos,
-                                  compact: true,
-                                  neutro: true,
-                                  icon: Icons.sports_esports_rounded,
-                                  color: Palette.blocks[6],
-                                  title: tr('Modos'),
-                                  subtitle: MenuEstado.modosSubtitulo(
-                                    _estadoModos(store),
-                                    resultadosDuelo: _resultadosDueloNovos(
-                                      store,
-                                    ),
-                                    dia: ProgressStore.dayKey(today),
-                                  ),
-                                  badge: marca == MarcaMenu.modos
-                                      ? tr('NOVO')
-                                      : null,
-                                  onTap: _openModos,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: isSmall ? 10 : 16),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+                _barra(store, marca, motivoLoja, baixa: isSmall),
+              ],
             ),
             if (_guia)
               Positioned.fill(
@@ -2052,40 +1720,370 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  /// Stars, streak and the settings.
+  Widget _topo(ProgressStore store, int? sequencia) => Row(
+    children: [
+      Semantics(
+        button: true,
+        label: tr('{n} estrelas, abrir a vila', {'n': store.stars}),
+        excludeSemantics: true,
+        onTap: _openVillage,
+        child: GestureDetector(
+          onTap: _openVillage,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            height: 48,
+            child: Center(
+              child: StatChip(
+                icon: Icons.star_rounded,
+                color: Palette.accent,
+                value: formatInt(store.stars),
+              ),
+            ),
+          ),
+        ),
+      ),
+      // The streak is the daily challenge's: with it.
+      if (sequencia != null) ...[
+        const SizedBox(width: 8),
+        StatChip(
+          icon: Icons.local_fire_department_rounded,
+          color: Palette.accentDeep,
+          value: '$sequencia',
+        ),
+      ],
+      const Spacer(),
+      RoundIconButton(
+        icon: Icons.settings_rounded,
+        label: tr('Configurações'),
+        lado: 48,
+        onTap: () => showSettings(context, widget.services),
+      ),
+    ],
+  );
+
+  /// The road, with Capi standing by it, big, in everything he wears; over
+  /// him the missions and the invite, once they open (the menu grows with
+  /// the player: nothing shows before it is useful).
+  Widget _estrada(ProgressStore store, DateTime today, MarcaMenu? marca) {
+    final missoes = Onboarding.missoesNoMenu(store);
+    final convite = Onboarding.conviteNoMenu(store);
+    final sugestao = _sugestao;
+    final dica = _dica;
+    final look = sugestao == null
+        ? CapiLook.of(store)
+        : CapiLook.of(store).wearing(sugestao);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The buttons on the side, one under the other, and what is left
+        // of the height for Capi.
+        const topo = 10.0, vao = 10.0;
+        final n = (missoes ? 1 : 0) + (convite ? 1 : 0);
+        var lado = 58.0;
+        double coluna() =>
+            n == 0 ? 0 : topo + n * (BotaoIcone.altura(lado) + vao);
+        if (box.maxHeight - coluna() < 96) lado = 48;
+        final capi = min(
+          n == 0 ? 150.0 : 136.0,
+          min(box.maxHeight - coluna(), max(96.0, box.maxHeight * 0.42)),
+        );
+        final esperando = _waiting(store, today);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: LevelPath(
+                current: store.level,
+                leftInset: max(
+                  capi * 0.9,
+                  n == 0 ? 0 : BotaoIcone.largura(lado) + 4,
+                ),
+                onPlay: () => _open(GameMode.levels),
+                starsFor: (n) => Missions.count(store.levelStars(n)),
+                onReplay: (n) => _open(GameMode.levels, replayLevel: n),
+              ),
+            ),
+            if (missoes)
+              Positioned(
+                left: -6,
+                top: topo,
+                child: BotaoIcone(
+                  key: _alvoMissoes,
+                  icon: Icons.assignment_turned_in_rounded,
+                  nome: tr('Missões'),
+                  rotulo: tr('Missões Diárias'),
+                  lado: lado,
+                  // Missions, chest and Passe rewards waiting.
+                  marca: esperando > 0 ? '$esperando' : null,
+                  onTap: _openDailyMissions,
+                ),
+              ),
+            if (convite)
+              Positioned(
+                left: -6,
+                top: topo + (missoes ? BotaoIcone.altura(lado) + vao : 0),
+                child: BotaoIcone(
+                  key: _alvoConvite,
+                  icon: Icons.card_giftcard_rounded,
+                  nome: tr('Convidar'),
+                  rotulo: tr('Convidar amigos'),
+                  dica: _conviteDica(store),
+                  lado: lado,
+                  marca: marca == MarcaMenu.convite ? '' : null,
+                  onTap: _openConvites,
+                ),
+              ),
+            // Too short a screen has no room for him.
+            if (capi >= 60)
+              Positioned(
+                // Never past the edge of a narrow screen.
+                left: -min(capi * 0.1, 8.0),
+                bottom: 0,
+                child: Semantics(
+                  button: true,
+                  label: 'Capi',
+                  excludeSemantics: true,
+                  onTap: _tip,
+                  child: GestureDetector(
+                    onTap: dica != null
+                        ? _verDica
+                        : sugestao == null
+                        ? _tip
+                        : _verSugestao,
+                    child: Capi(size: capi, look: look),
+                  ),
+                ),
+              ),
+            if (dica != null)
+              Positioned(
+                left: 0,
+                bottom: capi * 0.98,
+                child: _SugestaoBalao(
+                  key: ValueKey(dica),
+                  texto: dica.texto,
+                  acao: '${tr('Ver agora')} ›',
+                  rotulo: tr('Ver agora'),
+                  onTap: _verDica,
+                ),
+              )
+            else if (sugestao != null)
+              Positioned(
+                left: 0,
+                bottom: capi * 0.98,
+                child: _SugestaoBalao(
+                  texto: tr('Que tal {item}? Fica a minha cara!', {
+                    'item': sugestao.label,
+                  }),
+                  onTap: _verSugestao,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  static String _conviteDica(ProgressStore store) {
+    final proxima = Convites.proxima(store);
+    return proxima == null
+        ? tr('Capi Embaixador! Continue chamando amigos')
+        : tr('Convide amigos e ganhe: {premio}', {'premio': proxima.texto});
+  }
+
+  /// The one big yellow button, with the other two ways to play by it.
+  Widget _linhaDoJogar(
+    ProgressStore store,
+    DateTime today,
+    MarcaMenu? marca, {
+    required bool baixa,
+  }) {
+    const lado = 66.0;
+    final feito = store.dailyDone(today);
+    final sequencia = store.dailyStreak(today);
+    final diario = Onboarding.dailyUnlocked(store);
+    final modos = Onboarding.modosNoMenu(store);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (diario) ...[
+          BotaoIcone(
+            key: _alvoDiario,
+            icon: feito
+                ? Icons.check_circle_rounded
+                : Icons.calendar_today_rounded,
+            cor: feito ? const Color(0xFF8CE99A) : Colors.white,
+            nome: tr('Diário'),
+            rotulo: tr('Desafio diário'),
+            dica: feito
+                ? tr('Feito! Volte amanhã')
+                : sequencia > 0
+                ? tr('Falta hoje · sequência {n}', {'n': sequencia})
+                : tr('Ainda não jogado hoje'),
+            lado: lado,
+            marca: marca == MarcaMenu.diario ? tr('HOJE') : null,
+            onTap: () => _open(GameMode.daily),
+          ),
+          const SizedBox(width: 4),
+        ],
+        Expanded(
+          child: BotaoJogar(
+            fase: store.level,
+            altura: baixa ? 76 : 80,
+            onTap: () => _open(GameMode.levels),
+          ),
+        ),
+        if (modos) ...[
+          const SizedBox(width: 4),
+          BotaoIcone(
+            key: _alvoModos,
+            icon: Icons.sports_esports_rounded,
+            nome: tr('Modos'),
+            rotulo: tr('Modos'),
+            dica: MenuEstado.modosSubtitulo(
+              _estadoModos(store),
+              resultadosDuelo: _resultadosDueloNovos(store),
+              dia: ProgressStore.dayKey(today),
+            ),
+            lado: lado,
+            marca: marca == MarcaMenu.modos ? tr('NOVO') : null,
+            onTap: _openModos,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Everything that is not playing.
+  Widget _barra(
+    ProgressStore store,
+    MarcaMenu? marca,
+    MotivoLoja? motivoLoja, {
+    required bool baixa,
+  }) {
+    final passe = Onboarding.passeNoMenu(store);
+    final ranking = Onboarding.rankingNoMenu(store);
+    final hoje = ProgressStore.dayKey(DateTime.now());
+    String? comNovidade(String? dica, MarcaMenu m) =>
+        marca == m ? [?dica, tr('novidade')].join(', ') : dica;
+    return BarraMenu(
+      baixa: baixa,
+      children: [
+        if (widget.services.loja.existe)
+          Expanded(
+            child: _LojaItem(
+              // The shop calls by itself only after the first levels.
+              marcado:
+                  MenuEstado.lojaDestaca(store.level) && motivoLoja != null,
+              fala:
+                  !_falando &&
+                      MenuEstado.lojaChama(
+                        motivoLoja,
+                        lojaVistaDia: store.lojaVistaDia,
+                        hoje: hoje,
+                        fase: store.level,
+                      )
+                  ? motivoLoja!.fala
+                  : null,
+              onTap: _openLoja,
+            ),
+          ),
+        Expanded(
+          child: ItemBarra(
+            key: _alvoGuardaRoupa,
+            icon: Icons.checkroom_rounded,
+            nome: tr('Roupas'),
+            rotulo: tr('Guarda-Roupa'),
+            dica: comNovidade(tr('Vista o Capi'), MarcaMenu.guardaRoupa),
+            marcado: marca == MarcaMenu.guardaRoupa,
+            onTap: _openWardrobe,
+          ),
+        ),
+        Expanded(
+          child: ItemBarra(
+            icon: Icons.cottage_rounded,
+            nome: tr('Vila'),
+            rotulo: tr('Vila do Capi'),
+            dica: marca == MarcaMenu.vila
+                ? tr('CONSTRUIR!')
+                : Village.suggestion(store.villageItems) == null
+                ? tr('Vila completa!')
+                : tr('{n} de {total} prontos', {
+                    'n': store.villageBuilt,
+                    'total': Village.items.length,
+                  }),
+            marcado: marca == MarcaMenu.vila,
+            onTap: _openVillage,
+          ),
+        ),
+        if (passe || ranking)
+          Expanded(
+            flex: passe && ranking ? 2 : 1,
+            child: KeyedSubtree(
+              key: _alvoPasseRanking,
+              child: Row(
+                children: [
+                  if (passe)
+                    Expanded(
+                      child: ItemBarra(
+                        icon: Icons.military_tech_rounded,
+                        nome: tr('Passe'),
+                        rotulo: tr('Passe do Capi'),
+                        dica: comNovidade(
+                          _passeSubtitulo(store),
+                          MarcaMenu.passe,
+                        ),
+                        marcado: marca == MarcaMenu.passe,
+                        onTap: _openPasse,
+                      ),
+                    ),
+                  if (ranking)
+                    Expanded(
+                      child: ItemBarra(
+                        icon: Icons.emoji_events_rounded,
+                        // The same word in the three languages, and short
+                        // (the full Spanish one does not fit here).
+                        nome: 'Ranking',
+                        rotulo: tr('Ranking'),
+                        dica: comNovidade(
+                          [
+                            _rankingSubtitulo(store),
+                            if (_posicao?.subiu ?? false) tr('subiu'),
+                            if (_posicao?.caiu ?? false) tr('caiu'),
+                          ].join(', '),
+                          MarcaMenu.ranking,
+                        ),
+                        marcado: marca == MarcaMenu.ranking,
+                        onTap: _openRanking,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
-/// The shop button: glows gold, unlike the others, and now and then Capi's
-/// balloon calls the player to it.
-class _LojaBotao extends StatefulWidget {
-  const _LojaBotao({
-    required this.onTap,
-    this.badge,
-    this.fala,
-    this.quieto = false,
-  });
+/// The shop's place on the bar: now and then Capi's balloon calls the
+/// player to it.
+class _LojaItem extends StatefulWidget {
+  const _LojaItem({required this.onTap, required this.marcado, this.fala});
   final VoidCallback onTap;
-  final String? badge;
-
-  /// No glow (Capi has the floor, under his spotlight).
-  final bool quieto;
+  final bool marcado;
 
   /// What the balloon says, while there is something new in the shop
   /// (core/menu_estado.dart); null keeps it quiet.
   final String? fala;
 
   @override
-  State<_LojaBotao> createState() => _LojaBotaoState();
+  State<_LojaItem> createState() => _LojaItemState();
 }
 
-class _LojaBotaoState extends State<_LojaBotao>
-    with SingleTickerProviderStateMixin {
+class _LojaItemState extends State<_LojaItem> {
   /// Calls per visit to the menu, at most.
   static const _maxChamadas = 3;
-
-  late final AnimationController _brilho = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat(reverse: true);
   Timer? _timer;
   String? _fala;
   int _vez = 0;
@@ -2093,7 +2091,6 @@ class _LojaBotaoState extends State<_LojaBotao>
   @override
   void initState() {
     super.initState();
-    if (widget.quieto) _brilho.stop();
     // The first call comes soon after opening the menu, then every so often.
     _timer = Timer(const Duration(seconds: 4), _chamar);
   }
@@ -2107,7 +2104,7 @@ class _LojaBotaoState extends State<_LojaBotao>
       return;
     }
     if (_vez++ >= _maxChamadas) return;
-    // The balloon goes in the overlay, above the logo under the bar.
+    // The balloon goes in the overlay, above the buttons over the bar.
     if (!_portal.isShowing) _portal.show();
     setState(() => _fala = fala);
     _timer = Timer(const Duration(seconds: 4), () {
@@ -2122,20 +2119,8 @@ class _LojaBotaoState extends State<_LojaBotao>
   }
 
   @override
-  void didUpdateWidget(_LojaBotao old) {
-    super.didUpdateWidget(old);
-    if (widget.quieto == old.quieto) return;
-    if (widget.quieto) {
-      _brilho.stop();
-    } else {
-      _brilho.repeat(reverse: true);
-    }
-  }
-
-  @override
   void dispose() {
     _timer?.cancel();
-    _brilho.dispose();
     super.dispose();
   }
 
@@ -2151,9 +2136,9 @@ class _LojaBotaoState extends State<_LojaBotao>
         top: 0,
         child: CompositedTransformFollower(
           link: _link,
-          targetAnchor: Alignment.bottomRight,
-          followerAnchor: Alignment.topRight,
-          offset: const Offset(8, 6),
+          targetAnchor: Alignment.topCenter,
+          followerAnchor: Alignment.bottomLeft,
+          offset: const Offset(-24, -2),
           // Just decoration (the Loja button has its own label): kept out
           // of the semantics, where a full-screen overlay node would sit
           // over every button of the menu.
@@ -2161,8 +2146,11 @@ class _LojaBotaoState extends State<_LojaBotao>
             child: IgnorePointer(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
-                transitionBuilder: (child, anim) =>
-                    ScaleTransition(scale: anim, child: child),
+                transitionBuilder: (child, anim) => ScaleTransition(
+                  scale: anim,
+                  alignment: Alignment.bottomLeft,
+                  child: child,
+                ),
                 child: _fala == null
                     ? const SizedBox.shrink()
                     : _Balao(key: ValueKey(_fala), texto: _fala!),
@@ -2173,64 +2161,28 @@ class _LojaBotaoState extends State<_LojaBotao>
       ),
       child: CompositedTransformTarget(
         link: _link,
-        child: AnimatedBuilder(
-          animation: _brilho,
-          builder: (context, child) {
-            if (widget.quieto) return child!;
-            final t = Curves.easeInOut.transform(_brilho.value);
-            final borda = BorderRadius.circular(14);
-            return Container(
-              decoration: BoxDecoration(
-                borderRadius: borda,
-                boxShadow: [
-                  BoxShadow(
-                    color: Palette.accent.withValues(alpha: 0.3 + 0.45 * t),
-                    blurRadius: 6 + 12 * t,
-                    spreadRadius: 1 + 2.5 * t,
-                  ),
-                ],
-              ),
-              foregroundDecoration: BoxDecoration(
-                borderRadius: borda,
-                border: Border.all(
-                  color: Color.lerp(
-                    Palette.accent.withValues(alpha: 0.6),
-                    const Color(0xFFFFF1B8),
-                    t,
-                  )!,
-                  width: 2,
-                ),
-              ),
-              child: child,
-            );
-          },
-          child: RoundIconButton(
-            icon: Icons.storefront_rounded,
-            label: tr('Loja'),
-            badge: widget.badge,
-            iconColor: Palette.accent,
-            fill: const Color(0xFF5A3A12),
-            onTap: widget.onTap,
-          ),
+        child: ItemBarra(
+          icon: Icons.storefront_rounded,
+          nome: tr('Loja'),
+          rotulo: tr('Loja'),
+          dica: widget.fala,
+          marcado: widget.marcado,
+          onTap: widget.onTap,
         ),
       ),
     );
   }
 }
 
-/// A small balloon pointing up at the shop button.
+/// A small balloon pointing down at the shop.
 class _Balao extends StatelessWidget {
   const _Balao({super.key, required this.texto});
   final String texto;
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Padding(
-        padding: const EdgeInsets.only(right: 18),
-        child: CustomPaint(size: const Size(12, 7), painter: _PontaBalao()),
-      ),
       Container(
         constraints: const BoxConstraints(maxWidth: 170),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -2242,8 +2194,12 @@ class _Balao extends StatelessWidget {
         child: Text(
           texto,
           textAlign: TextAlign.center,
-          style: displayText(13, color: const Color(0xFF2A1458)),
+          style: displayText(15, color: const Color(0xFF2A1458)),
         ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(left: 18),
+        child: CustomPaint(size: const Size(12, 7), painter: _PontaBalao()),
       ),
     ],
   );
@@ -2253,9 +2209,9 @@ class _PontaBalao extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(size.width / 2, 0)
-      ..lineTo(size.width, size.height)
+      ..moveTo(0, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(size.width, 0)
       ..close();
     canvas.drawPath(path, Paint()..color = Colors.white);
   }
@@ -2264,163 +2220,7 @@ class _PontaBalao extends CustomPainter {
   bool shouldRepaint(_PontaBalao old) => false;
 }
 
-/// One of the cards under the top bar: wardrobe, pass, leaderboards. All
-/// on the same calm background; [cor] is the icon's.
-class _Destaque extends StatelessWidget {
-  const _Destaque({
-    required this.icon,
-    required this.cor,
-    required this.titulo,
-    required this.subtitulo,
-    required this.onTap,
-    this.pendente = false,
-    this.seta = 0,
-  });
-
-  final IconData icon;
-  final Color cor;
-  final String titulo;
-  final String subtitulo;
-  final VoidCallback onTap;
-
-  /// Something new here that the player has not opened: a dot, like a
-  /// notification.
-  final bool pendente;
-
-  /// By the subtitle: 1 for a green arrow up, -1 for a red one down.
-  final int seta;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: titulo,
-      hint: [
-        subtitulo,
-        if (seta > 0) tr('subiu'),
-        if (seta < 0) tr('caiu'),
-        if (pendente) tr('novidade'),
-      ].join(', '),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        onTap: onTap,
-        child: CartaoTingido.contorno(
-          cor,
-          16,
-          Container(
-            height: 62,
-            foregroundDecoration: pendente ? const _Bolinha() : null,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: CartaoTingido.fundo(cor, 16),
-            // Side by side when there is room; three or more to a row (with
-            // the invite) stack the icon over the words, like the tiles.
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final estreito = box.maxWidth < 120;
-                final textos = Column(
-                  mainAxisSize: estreito ? MainAxisSize.min : MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: estreito
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: estreito
-                          ? Alignment.center
-                          : Alignment.centerLeft,
-                      child: Text(
-                        titulo,
-                        maxLines: 1,
-                        style: displayText(
-                          estreito ? 14 : 15,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: estreito
-                          ? Alignment.center
-                          : Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            subtitulo,
-                            maxLines: 1,
-                            style: bodyText(
-                              12,
-                              color: CartaoTingido.subtitulo(cor),
-                            ),
-                          ),
-                          if (seta != 0)
-                            Icon(
-                              seta > 0
-                                  ? Icons.arrow_drop_up_rounded
-                                  : Icons.arrow_drop_down_rounded,
-                              size: 18,
-                              color: seta > 0
-                                  ? const Color(0xFF8CE99A)
-                                  : const Color(0xFFFF6B6B),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-                if (estreito) {
-                  // Everything shrinks to fit rather than overflow.
-                  return FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(
-                      width: box.maxWidth,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(icon, color: CartaoTingido.icone(cor), size: 20),
-                          textos,
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                return Row(
-                  children: [
-                    Icon(icon, color: CartaoTingido.icone(cor), size: 24),
-                    const SizedBox(width: 5),
-                    Expanded(child: textos),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Capi's balloon over his head when he shows himself in something new.
-/// The red dot on the top right corner of a card with something new.
-class _Bolinha extends Decoration {
-  const _Bolinha();
-
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _BolinhaPainter();
-}
-
-class _BolinhaPainter extends BoxPainter {
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final size = configuration.size!;
-    final centro = offset + Offset(size.width - 7, 7);
-    canvas.drawCircle(centro, 6.5, Paint()..color = Colors.white);
-    canvas.drawCircle(centro, 5, Paint()..color = const Color(0xFFEF4444));
-  }
-}
-
 class _SugestaoBalao extends StatelessWidget {
   const _SugestaoBalao({
     super.key,
@@ -2482,150 +2282,6 @@ class _SugestaoBalao extends StatelessWidget {
                   style: bodyText(12, color: const Color(0xFF7048E8)),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The invite, small at the end of the cards' row: a gift and how many
-/// friends to the next prize (the prize itself is read out, and shown in
-/// the invites' window).
-class _ConviteBotao extends StatelessWidget {
-  const _ConviteBotao({
-    super.key,
-    required this.store,
-    required this.onTap,
-    this.pendente = false,
-  });
-  final ProgressStore store;
-  final VoidCallback onTap;
-  final bool pendente;
-
-  @override
-  Widget build(BuildContext context) {
-    final proxima = Convites.proxima(store);
-    return Semantics(
-      button: true,
-      label: tr('Convidar amigos'),
-      hint: [
-        proxima == null
-            ? tr('Capi Embaixador! Continue chamando amigos')
-            : tr('Convide amigos e ganhe: {premio}', {'premio': proxima.texto}),
-        if (pendente) tr('novidade'),
-      ].join(', '),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        onTap: onTap,
-        child: CartaoTingido.contorno(
-          _corConvite,
-          16,
-          Container(
-            width: 58,
-            height: 62,
-            foregroundDecoration: pendente ? const _Bolinha() : null,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            decoration: CartaoTingido.fundo(_corConvite, 16),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.card_giftcard_rounded,
-                    color: CartaoTingido.icone(_corConvite),
-                    size: 24,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    proxima == null
-                        ? '${store.conviteAmigos}'
-                        : '${store.conviteAmigos}/${proxima.amigos}',
-                    maxLines: 1,
-                    style: displayText(13, color: Palette.text),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The invite card's color (its gift icon).
-const _corConvite = Color(0xFF69DB7C);
-
-/// The Infinito by "Jogar": smaller and calm, with the player's record.
-class _InfinitoBotao extends StatelessWidget {
-  const _InfinitoBotao({
-    super.key,
-    required this.recorde,
-    required this.onTap,
-    this.novo = false,
-  });
-  final int recorde;
-  final VoidCallback onTap;
-
-  /// Never played: a dot, like the other cards' news.
-  final bool novo;
-
-  static final _cor = Palette.blocks[6];
-
-  @override
-  Widget build(BuildContext context) {
-    final linha = recorde > 0
-        ? tr('Recorde {n}', {'n': formatInt(recorde)})
-        : tr('Sem metas, sem fim');
-    return Semantics(
-      button: true,
-      label: tr('Infinito'),
-      hint: [linha, if (novo) tr('novidade')].join(', '),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        onTap: onTap,
-        child: CartaoTingido.contorno(
-          _cor,
-          24,
-          Container(
-            // As tall as the big "Jogar" (64 plus its edge).
-            height: 70,
-            foregroundDecoration: novo ? const _Bolinha() : null,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-            decoration: CartaoTingido.fundo(_cor, 24),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.all_inclusive_rounded,
-                        color: CartaoTingido.icone(_cor),
-                        size: 22,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        tr('Infinito'),
-                        maxLines: 1,
-                        style: displayText(18, color: Palette.text),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    linha,
-                    maxLines: 1,
-                    style: bodyText(12, color: CartaoTingido.subtitulo(_cor)),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

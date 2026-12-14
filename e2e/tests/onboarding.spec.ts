@@ -78,7 +78,7 @@ test('"Pular tutorial" leva à fase 1; pela pausa se vai ao menu, e o guia não 
   await expect(page.getByText(PRESENTE)).toHaveCount(0);
 });
 
-test('menu que cresce: o Infinito aparece na fase 5 e o Capi aponta para ele', async ({ page }, testInfo) => {
+test('menu que cresce: o Infinito abre na fase 5 e o Capi aponta para Modos', async ({ page }, testInfo) => {
   // The daily gift already opened by itself today.
   const d = new Date();
   const giftShown = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -98,11 +98,12 @@ test('menu que cresce: o Infinito aparece na fase 5 e o Capi aponta para ele', a
   await snap(page, testInfo, `menu-modo-liberado-${testInfo.project.name}`);
   await page.getByRole('button', { name: 'Bora!' }).click();
   const jogar = (await page.getByRole('button', { name: /^Jogar · Fase 5/ }).boundingBox())!;
-  const infinito = (await page.getByRole('button', { name: /^Infinito/ }).boundingBox())!;
+  const modos = (await page.getByRole('button', { name: 'Modos' }).boundingBox())!;
   // By "Jogar", on the same line, and smaller.
-  expect(infinito.x).toBeGreaterThan(jogar.x + jogar.width);
-  expect(Math.abs(infinito.y + infinito.height / 2 - (jogar.y + jogar.height / 2))).toBeLessThan(8);
-  expect(infinito.width).toBeLessThan(jogar.width);
+  expect(modos.x).toBeGreaterThan(jogar.x + jogar.width);
+  expect(Math.abs(modos.y + modos.height / 2 - (jogar.y + jogar.height / 2))).toBeLessThan(12);
+  expect(modos.width).toBeLessThan(jogar.width);
+  await page.getByRole('button', { name: 'Modos' }).click();
   await page.getByRole('button', { name: /^Infinito/ }).click();
   await waitForState(page, (s) => s.screen === 'game' && s.mode === 'endless', 'Infinito aberto pelo menu');
 });

@@ -28,6 +28,7 @@ import '../main.dart';
 import '../testing/test_bridge.dart';
 import '../ui/level_text.dart';
 import '../ui/capi.dart';
+import '../ui/cenario_fundo.dart';
 import '../ui/dica_paga.dart';
 import '../ui/dobrar_estrelas.dart';
 import '../ui/palette.dart';
@@ -888,8 +889,8 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
-        decoration: backgroundGradient,
+      body: FundoCenario(
+        parado: widget.services.store.reduzirEfeitos,
         child: Stack(
           fit: StackFit.expand,
           children: [

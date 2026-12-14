@@ -83,6 +83,7 @@ class _Particle {
     this.spin, {
     this.gravity = 1,
     this.flat = false,
+    this.floco = false,
   });
   Offset pos;
   Offset vel;
@@ -94,14 +95,20 @@ class _Particle {
 
   /// Confetti: a thin strip that flutters instead of a square.
   final bool flat;
+
+  /// A six-pointed snowflake, floating down.
+  final bool floco;
   double age = 0;
 }
 
 /// Little squares that fly out of cleared cells and fall with gravity.
 class Sparks extends Component {
-  Sparks(this.cellSize);
+  Sparks(this.cellSize, {this.flocos = false});
 
   final double cellSize;
+
+  /// Christmas: half of what flies out of a line is snowflakes.
+  final bool flocos;
   final _rng = Random();
   final _particles = <_Particle>[];
 
@@ -109,14 +116,21 @@ class Sparks extends Component {
     for (var i = 0; i < count; i++) {
       final angle = _rng.nextDouble() * pi * 2;
       final speed = cellSize * (2.5 + _rng.nextDouble() * 4);
+      final floco = flocos && i.isOdd;
       _particles.add(
         _Particle(
           at,
           Offset(cos(angle) * speed, sin(angle) * speed - cellSize * 3),
-          i.isEven ? color : Palette.lighten(color, 0.5),
-          cellSize * (0.12 + _rng.nextDouble() * 0.14),
-          0.55 + _rng.nextDouble() * 0.35,
-          (_rng.nextDouble() - 0.5) * 12,
+          floco
+              ? Colors.white
+              : i.isEven
+              ? color
+              : Palette.lighten(color, 0.5),
+          cellSize * (floco ? 0.3 : 0.12 + _rng.nextDouble() * 0.14),
+          (floco ? 0.9 : 0.55) + _rng.nextDouble() * 0.35,
+          (_rng.nextDouble() - 0.5) * (floco ? 5 : 12),
+          gravity: floco ? 0.35 : 1,
+          floco: floco,
         )..age = -delay,
       );
     }
@@ -170,6 +184,18 @@ class Sparks extends Component {
       canvas.translate(p.pos.dx, p.pos.dy);
       canvas.rotate(p.age * p.spin);
       final s = p.size * (p.flat ? 1 : 1 - t * 0.5);
+      if (p.floco) {
+        final traco = Paint()
+          ..color = paint.color
+          ..strokeWidth = s * 0.14
+          ..strokeCap = StrokeCap.round;
+        for (var i = 0; i < 3; i++) {
+          final d = Offset(cos(i * pi / 3), sin(i * pi / 3)) * (s / 2);
+          canvas.drawLine(-d, d, traco);
+        }
+        canvas.restore();
+        continue;
+      }
       // Confetti strips flip as they fall.
       final h = p.flat ? s * 0.45 * cos(p.age * 7 + p.spin).abs() + 1 : s;
       canvas.drawRRect(

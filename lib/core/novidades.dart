@@ -240,6 +240,20 @@ abstract final class Novidades {
         DestinoNovidade.maisJogos,
       ),
     ],
+    17: [
+      Novidade(
+        'O jogo no clima de Natal',
+        'Neve no menu, peças com neve e luzinhas em volta do tabuleiro, até '
+            '6 de janeiro.',
+        DestinoNovidade.infinito,
+      ),
+      Novidade(
+        'Menu novo',
+        'Letras maiores e menos botões na tela: Loja, Roupas, Vila, Passe e '
+            'Ranking ficam embaixo. O Infinito agora está em Modos.',
+        DestinoNovidade.modos,
+      ),
+    ],
   };
 
   /// How many are shown at once.
