@@ -75,6 +75,18 @@ class _Toca implements MusicPlayer {
   Future<void> stop() async => soando = false;
 }
 
+/// A music player whose track takes a while to load (a slow network in the
+/// browser): [carregou] ends the loading.
+class _TocaDevagar extends _Toca {
+  final carregou = Completer<void>();
+
+  @override
+  Future<void> play(String file, double v) async {
+    await carregou.future;
+    await super.play(file, v);
+  }
+}
+
 /// Leaves the screen and comes back the way a phone does it, one state at
 /// a time.
 void _sair(WidgetTester t) {
@@ -349,6 +361,29 @@ void main() {
       expect(player.soando, isTrue);
       expect(player.volume, closeTo(Trilha.menu.volume, 0.01));
     });
+  });
+
+  testWidgets('música: sair e voltar com a trilha ainda carregando não a deixa '
+      'muda', (t) async {
+    final store = await _store({});
+    final player = _TocaDevagar();
+    final musica = Musica(store, player: player);
+    addTearDown(musica.dispose);
+    _voltar(t);
+    addTearDown(() => _voltar(t));
+
+    musica.tocar(Trilha.menu);
+    await t.pump(const Duration(milliseconds: 100));
+    // Another tab and back, with the track still on its way.
+    _sair(t);
+    await t.pump(const Duration(milliseconds: 300));
+    _voltar(t);
+    await t.pump(const Duration(seconds: 2));
+    // Only now does it load, and it starts at volume zero.
+    player.carregou.complete();
+    await t.pump(const Duration(seconds: 2));
+    expect(player.soando, isTrue);
+    expect(player.volume, closeTo(Trilha.menu.volume, 0.01));
   });
 
   test('ontem é o dia do calendário, não 24 horas antes', () {

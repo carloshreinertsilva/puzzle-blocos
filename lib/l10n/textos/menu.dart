@@ -60,6 +60,8 @@ const Map<String, String> enMenu = {
   'Android e iPhone agora disputam o mesmo ranking. Veja a sua posição na semana!': "Android and iPhone now share the same ranking. See where you stand this week!",
   'Torre do Capi nova': "Capi's Tower, renewed",
   'Blitz com tempo extra': 'Blitz with extra time',
+  'O Blitz espera por você': 'Blitz waits for you',
+  'Saiu do jogo no meio do Blitz? O relógio para e a partida fica em pausa até você voltar.': 'Left the game mid-Blitz? The clock stops and the match stays paused until you come back.',
   'Cada estrela que você ganha jogando, o Capi guarda outra no cofrinho. Quando encher, quebre e leve todas!': 'For every star you earn playing, Capi saves another one in the piggy bank. When it fills up, break it and take them all!',
   'Jogadas grandes dão segundos a mais e, quando o tempo acaba, um vídeo dá +10 segundos.': 'Big moves give you more seconds and, when time runs out, a video gives +10 seconds.',
   'A subida agora vai até a Lua, com o Capi torcendo por você.':
@@ -539,6 +541,8 @@ const Map<String, String> esMenu = {
   'Android e iPhone agora disputam o mesmo ranking. Veja a sua posição na semana!': 'Android y iPhone ahora compiten en el mismo ranking. ¡Mira tu posición de la semana!',
   'Torre do Capi nova': 'Nueva Torre de Capi',
   'Blitz com tempo extra': 'Blitz con tiempo extra',
+  'O Blitz espera por você': 'El Blitz te espera',
+  'Saiu do jogo no meio do Blitz? O relógio para e a partida fica em pausa até você voltar.': '¿Saliste del juego en medio del Blitz? El reloj se detiene y la partida queda en pausa hasta que vuelvas.',
   'Cada estrela que você ganha jogando, o Capi guarda outra no cofrinho. Quando encher, quebre e leve todas!': 'Por cada estrella que ganas jugando, el Capi guarda otra en la alcancía. Cuando se llene, ¡rómpela y llévatelas todas!',
   'Jogadas grandes dão segundos a mais e, quando o tempo acaba, um vídeo dá +10 segundos.': 'Las jugadas grandes dan más segundos y, cuando se acaba el tiempo, un video da +10 segundos.',
   'A subida agora vai até a Lua, com o Capi torcendo por você.':

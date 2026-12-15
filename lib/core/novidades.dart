@@ -274,6 +274,14 @@ abstract final class Novidades {
         DestinoNovidade.lembretes,
       ),
     ],
+    20: [
+      Novidade(
+        'O Blitz espera por você',
+        'Saiu do jogo no meio do Blitz? O relógio para e a partida fica em '
+            'pausa até você voltar.',
+        DestinoNovidade.blitz,
+      ),
+    ],
   };
 
   /// How many are shown at once.

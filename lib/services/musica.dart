@@ -89,7 +89,14 @@ class Musica {
         await player.pause();
         return;
       }
-      if (vez != _vez) return;
+      if (vez != _vez) {
+        // Something newer took over while the track was loading (the game
+        // left the screen and came back, say) and its fade may be over
+        // already: the track that just started silent takes the volume the
+        // music is at now. A fade still running goes on from there.
+        if (_tocando == trilha) await player.setVolume(_volume);
+        return;
+      }
       await _ir(_alvo, _entrada, vez);
     } catch (e) {
       debugPrint('Música: $e');
