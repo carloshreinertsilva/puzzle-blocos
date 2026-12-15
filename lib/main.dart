@@ -26,6 +26,7 @@ import 'services/sound/music_player.dart';
 import 'services/convites_servidor.dart';
 import 'services/duelos_servidor.dart';
 import 'services/firebase_config.dart';
+import 'services/idade_processo.dart';
 import 'services/placares.dart';
 import 'services/ranking_servidor.dart';
 import 'testing/test_bridge.dart';
@@ -39,9 +40,22 @@ import 'ui/typography.dart';
 /// From the app's start to the game on the screen (statistics).
 final _relogio = Stopwatch();
 
+/// The opening in numbers, for the `abertura` event (docs/estatisticas.md).
+/// How old the process was when the game's code started, when the phone
+/// showed the game's first picture and how long the loading took.
+int? _msProcesso;
+int? _msPrimeiraImagem;
+int? _msCarga;
+
 Future<void> main() async {
   _relogio.start();
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  unawaited(idadeDoProcessoMs(_relogio).then((ms) => _msProcesso = ms));
+  unawaited(
+    binding.waitUntilFirstFrameRasterized.then(
+      (_) => _msPrimeiraImagem = _relogio.elapsedMilliseconds,
+    ),
+  );
   // The phone's language until the saved choice is read (the opening
   // screen shows before that).
   Lingua.atual.value = escolherIdioma('auto');
@@ -81,8 +95,24 @@ Future<void> main() async {
   }
 }
 
+/// The opening screen on the phone's screen (at once on the web, where the
+/// page covers the start and the game only draws after loading). Never
+/// waits long: with the screen off no picture is drawn at all.
+Future<void> _primeiraImagem() => kIsWeb
+    ? Future<void>.value()
+    : WidgetsBinding.instance.waitUntilFirstFrameRasterized.timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {},
+      );
+
 /// Loads the saved progress and sets up sounds and ads.
 Future<AppServices> _iniciar() async {
+  // Only after the opening screen shows: Android runs all of this (and
+  // makes the sound players) on the same thread that draws, so started
+  // before, it held back the game's very first picture, which is what the
+  // Play Console counts as a slow opening.
+  await _primeiraImagem();
+  final carga = Stopwatch()..start();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     // Edge to edge on every Android, not only 15+ (where it is the default):
@@ -125,8 +155,19 @@ Future<AppServices> _iniciar() async {
       ? LojaSimulada(store)
       : LojaService.play(store) ??
             (kDebugMode ? LojaSimulada(store) : SemLoja(store));
+  _msCarga = carga.elapsedMilliseconds;
   return AppServices(store, feedback, ads, loja: loja);
 }
+
+/// What the `abertura` event carries: `ms` until the game showed, and the
+/// parts of it that are known.
+Map<String, Object> _numerosDaAbertura(ProgressStore store) => {
+  'ms': _relogio.elapsedMilliseconds,
+  'primeira': store.gamesPlayed == 0 ? 1 : 0,
+  'quadro': ?_msPrimeiraImagem,
+  'carga': ?_msCarga,
+  'processo': ?_msProcesso,
+};
 
 /// The game's language: the one picked in the settings, else the phone's.
 /// Browser tests run in Portuguese unless a language was picked (or the
@@ -142,13 +183,24 @@ Idioma escolherIdioma(String salvo) {
   return Idioma.doCelular(PlatformDispatcher.instance.locale.languageCode);
 }
 
-void _depoisDeAbrir(AppServices services) {
-  unawaited(services.loja.iniciar());
-  unawaited(services.ads.start());
+/// The game is drawn first, then the heavier services start: the ads (the
+/// consent question, then Google's SDK, which brings up a WebView), the
+/// shop and Play Games each take the drawing thread for a moment, and
+/// started together with the game they made its first screen stutter in.
+/// Nothing shows an ad or sells anything in the game's first second.
+const esperaDosServicos = Duration(milliseconds: 500);
+
+/// What starts once the game shows. Returns the wait before the heavier
+/// services, so that an app taken down before it ends (tests) calls it off.
+Timer _depoisDeAbrir(AppServices services) {
   unawaited(Analytics.start(enabled: services.store.analyticsOn));
   unawaited(Avisos.iniciar(services.store));
   unawaited(ConfigRemota.iniciar());
-  unawaited(Placares.iniciar(services.store));
+  return Timer(esperaDosServicos, () {
+    unawaited(services.ads.start());
+    unawaited(services.loja.iniciar());
+    unawaited(Placares.iniciar(services.store));
+  });
 }
 
 /// How much the phone's font size setting can enlarge the game's texts.
@@ -188,6 +240,9 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   /// A link that arrived while the opening screen was still up.
   String? _linkPendente;
 
+  /// The wait before ads, shop and Play Games start ([_depoisDeAbrir]).
+  Timer? _esperaDosServicos;
+
   @override
   void initState() {
     super.initState();
@@ -197,6 +252,7 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _esperaDosServicos?.cancel();
     _pronto.dispose();
     super.dispose();
   }
@@ -254,12 +310,9 @@ class _InicioState extends State<Inicio> with WidgetsBindingObserver {
       // The bar runs to the end while the game fades in.
       _pronto.value = true;
       setState(() => _services = services);
-      Analytics.event('abertura', {
-        'ms': _relogio.elapsedMilliseconds,
-        'primeira': services.store.gamesPlayed == 0 ? 1 : 0,
-      });
+      Analytics.event('abertura', _numerosDaAbertura(services.store));
       _abrirLinkPendente();
-      _depoisDeAbrir(services);
+      _esperaDosServicos = _depoisDeAbrir(services);
     } catch (e, pilha) {
       FlutterError.reportError(
         FlutterErrorDetails(exception: e, stack: pilha, library: 'abertura'),
