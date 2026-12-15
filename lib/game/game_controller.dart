@@ -881,7 +881,8 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Test scenarios only: replaces the board and/or the tray, then checks
+  /// Test scenarios only: replaces the board (`.` empty, `b` and `0` to `6`
+  /// blocks, `g` gem, `p` pup, `r`/`R` rocks) and/or the tray, then checks
   /// for a win or loss as if a move had just been made.
   void debugLoad({List<String>? board, List<Shape?>? tray}) {
     if (board != null) {
@@ -889,6 +890,8 @@ class GameController extends ChangeNotifier {
         for (var c = 0; c < Board.size; c++) {
           session.board.set(r, c, switch (board[r][c]) {
             'b' => const Cell.block(0),
+            // A block of color 0 to 6 (Palette.blocks).
+            final n when '0123456'.contains(n) => Cell.block(int.parse(n)),
             'g' => const Cell.block(0, gem: true),
             'p' => const Cell.block(0, pup: true),
             'r' => const Cell.rock(1),

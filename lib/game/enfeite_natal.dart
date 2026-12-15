@@ -1,10 +1,11 @@
 import 'dart:math';
 import 'dart:ui';
 
-/// Christmas trimmings of the board: snow on its top edge and a string of
-/// lights around it. They stay on the frame and never cover a cell.
+/// Christmas trimmings of the board: a string of lights all around it. They
+/// stay on the frame and never cover a cell. No snow on the board itself:
+/// it made the game hard to read (the snow falls on the landscape).
 class EnfeiteNatal {
-  EnfeiteNatal(this.painel, this.cell, {required this.acima}) {
+  EnfeiteNatal(this.painel, this.cell) {
     final gravador = PictureRecorder();
     _desenhar(Canvas(gravador));
     _fixo = gravador.endRecording();
@@ -13,10 +14,6 @@ class EnfeiteNatal {
   final RRect painel;
   final double cell;
 
-  /// Free height over the board, up to the counters at the top. The snow
-  /// gets lower where there is little, and with next to none (tablets)
-  /// there is none.
-  final double acima;
   late final Picture _fixo;
   final _luzes = <List<Offset>>[for (final _ in cores) []];
 
@@ -40,15 +37,10 @@ class EnfeiteNatal {
     // A multiple of the colors, so the string closes without a repeat.
     final n =
         (metrica.length / (cell * 0.95) / cores.length).round() * cores.length;
-    final alto = (acima / (cell * 0.23)).clamp(0.0, 1.0);
-    final temNeve = alto >= 0.6;
-    // No lights along the top: the snow is there, or the counters.
-    final neve = painel.top + cell * 0.1;
     for (var i = 0; i < n; i++) {
       final p = metrica
           .getTangentForOffset(metrica.length * (i + 0.5) / n)!
           .position;
-      if (p.dy < neve) continue;
       final cor = i % cores.length;
       _luzes[cor].add(p);
       canvas.drawCircle(p, cell * 0.095, Paint()..color = cores[cor]);
@@ -58,47 +50,6 @@ class EnfeiteNatal {
         Paint()..color = const Color(0xCCFFFFFF),
       );
     }
-
-    if (!temNeve) return;
-    // Snow: a pile with round ends, whose drops end before the first row.
-    final esq = painel.left + cell * 0.05, dir = painel.right - cell * 0.05;
-    final y = painel.top;
-    const ondas = 6, gotas = 11;
-    final passo = (dir - esq) / ondas, g = (dir - esq) / gotas;
-    final neveP = Path()
-      ..moveTo(esq, y + cell * 0.12)
-      ..quadraticBezierTo(esq - cell * 0.16, y, esq, y - cell * 0.1 * alto);
-    for (var i = 0; i < ondas; i++) {
-      neveP.quadraticBezierTo(
-        esq + passo * (i + 0.5),
-        y - cell * (i.isEven ? 0.36 : 0.28) * alto,
-        esq + passo * (i + 1),
-        y - cell * 0.1 * alto,
-      );
-    }
-    neveP.quadraticBezierTo(dir + cell * 0.16, y, dir, y + cell * 0.12);
-    for (var i = gotas; i > 0; i--) {
-      neveP.quadraticBezierTo(
-        esq + g * (i - 0.5),
-        y + cell * (i % 3 == 0 ? 0.27 : 0.19),
-        esq + g * (i - 1),
-        y + cell * (i == 1 ? 0.12 : 0.08),
-      );
-    }
-    neveP.close();
-    canvas.drawPath(
-      neveP.shift(Offset(0, cell * 0.05)),
-      Paint()..color = const Color(0x40000000),
-    );
-    canvas.drawPath(
-      neveP,
-      Paint()
-        ..shader = Gradient.linear(
-          Offset(0, y - cell * 0.25),
-          Offset(0, y + cell * 0.2),
-          const [Color(0xFFFFFFFF), Color(0xFFCFE2FA)],
-        ),
-    );
   }
 
   /// [relogio] in seconds; with [parado] the lights stay on.
