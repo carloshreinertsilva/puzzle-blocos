@@ -253,8 +253,8 @@ abstract final class Novidades {
     18: [
       Novidade(
         'O jogo no clima de Natal',
-        'O Capi abre o jogo de gorro e presente, e tem neve no menu, nas '
-            'peças e luzinhas no tabuleiro, até 6 de janeiro.',
+        'O Capi abre o jogo de gorro e presente, e tem neve caindo e '
+            'luzinhas no tabuleiro, até 6 de janeiro.',
         DestinoNovidade.infinito,
       ),
     ],
@@ -275,6 +275,12 @@ abstract final class Novidades {
       ),
     ],
     20: [
+      Novidade(
+        'Natal mais fácil de jogar',
+        'As peças ficaram sem neve, para você enxergar cada cor. A neve cai '
+            'na paisagem e o pisca-pisca agora contorna o tabuleiro todo.',
+        DestinoNovidade.infinito,
+      ),
       Novidade(
         'O Blitz espera por você',
         'Saiu do jogo no meio do Blitz? O relógio para e a partida fica em '

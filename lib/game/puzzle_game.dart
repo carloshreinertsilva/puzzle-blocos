@@ -181,7 +181,7 @@ class PuzzleGame extends FlameGame {
         WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
     if (sprites?.cellSize != cellSize) {
       sprites?.dispose();
-      sprites = BlockSprites(cellSize, ratio, neve: cenario == Cenario.natal);
+      sprites = BlockSprites(cellSize, ratio);
     }
     sparks?.removeFromParent();
     sparks = Sparks(cellSize, flocos: cenario == Cenario.natal);

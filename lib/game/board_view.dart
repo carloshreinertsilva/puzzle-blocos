@@ -32,12 +32,7 @@ class BoardView extends Component with HasGameReference<PuzzleGame> {
     if (game.cenario != Cenario.natal) return;
     if (_natal?.painel != panel) {
       _natal?.dispose();
-      _natal = EnfeiteNatal(
-        panel,
-        cell,
-        // The counters end about 14 px before the reserved height.
-        acima: max(3, panel.top - game.topInset + 11),
-      );
+      _natal = EnfeiteNatal(panel, cell);
     }
     _natal!.render(canvas, _clock, parado: game.menosEfeitos);
   }

@@ -7,6 +7,7 @@ import 'package:puzzle_blocos/main.dart';
 import 'package:puzzle_blocos/screens/game_screen.dart';
 import 'package:puzzle_blocos/services/feedback.dart';
 import 'package:puzzle_blocos/services/progress_store.dart';
+import 'package:puzzle_blocos/shop/loja_service.dart';
 import 'package:puzzle_blocos/ui/abertura.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +19,21 @@ Future<AppServices> _servicos() async {
     GameFeedback(store),
     AdCoordinator(NoAdService(), store),
   );
+}
+
+class _Anuncios extends NoAdService {
+  int inicios = 0;
+
+  @override
+  Future<void> start() async => inicios++;
+}
+
+class _Loja extends SemLoja {
+  _Loja(super.store);
+  int inicios = 0;
+
+  @override
+  Future<void> iniciar() async => inicios++;
 }
 
 String _arteNaTela(WidgetTester tester) {
@@ -56,6 +72,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(App), findsOneWidget);
     expect(find.byType(Abertura), findsNothing);
+  });
+
+  // Started together with the game, the ads (consent, Google's SDK and its
+  // WebView), the shop and Play Games took the drawing thread while the
+  // first screen came in.
+  testWidgets('ads and shop only start once the game is on the screen', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'level': 7, 'seen_menu': true});
+    final store = await ProgressStore.load();
+    final ads = _Anuncios();
+    final loja = _Loja(store);
+    final services = AppServices(
+      store,
+      GameFeedback(store),
+      AdCoordinator(ads, store),
+      loja: loja,
+    );
+    await tester.pumpWidget(Inicio(carregar: () async => services));
+    await tester.pump(Inicio.tempoMinimo);
+    await tester.pump();
+    expect(find.byType(App), findsOneWidget);
+    expect(ads.inicios, 0);
+    expect(loja.inicios, 0);
+    await tester.pump(esperaDosServicos - const Duration(milliseconds: 50));
+    expect(ads.inicios, 0);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(ads.inicios, 1);
+    expect(loja.inicios, 1);
   });
 
   testWidgets('a challenge link that arrives during the opening opens after '

@@ -234,13 +234,10 @@ class BlockArt {
 /// Pre-rendered art for each block kind at the current cell size, so the
 /// game does not rebuild gradients for every cell on every frame.
 class BlockSprites {
-  BlockSprites(this.cellSize, this.pixelRatio, {bool neve = false}) {
+  BlockSprites(this.cellSize, this.pixelRatio) {
     blocks = [
       for (final c in Palette.blocks)
-        _render((cv, r) {
-          BlockPainter.block(cv, r, c);
-          if (neve) BlockPainter.neve(cv, r);
-        }),
+        _render((cv, r) => BlockPainter.block(cv, r, c)),
     ];
     rock1 = _render((cv, r) => BlockPainter.rock(cv, r, 1));
     rock2 = _render((cv, r) => BlockPainter.rock(cv, r, 2));

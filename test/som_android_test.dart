@@ -55,6 +55,49 @@ void main() {
     GlobalAudioplayersPlatformInterface.instance = _Global();
   });
 
+  // Until 1.23.0 the 45 players were made back to back at the opening, on
+  // the thread that draws: slow openings and an ANR in the Play Console.
+  testWidgets('um tocador por som primeiro; os de reserva depois, com folga', (
+    tester,
+  ) async {
+    final feitos = <String>[];
+    final som = PlatformSoundPlayer(
+      criar: (file) async {
+        feitos.add(file);
+        return AudioPlayer();
+      },
+    );
+    var pronto = false;
+    unawaited(
+      som.loadAll(['a.wav', 'b.wav', 'c.wav']).then((_) => pronto = true),
+    );
+    await tester.pump();
+    // Every sound can already play, and nothing else was made yet.
+    expect(feitos, ['a.wav', 'b.wav', 'c.wav']);
+    expect(som.debugPlayers, {'a.wav': 1, 'b.wav': 1, 'c.wav': 1});
+    som.play('a.wav');
+    som.play('a.wav');
+    expect(plataforma.chamadas.where((c) => c == 'resume'), hasLength(2));
+
+    // One spare at a time.
+    await tester.pump(PlatformSoundPlayer.folga);
+    expect(feitos, hasLength(4));
+    await tester.pump(PlatformSoundPlayer.folga);
+    expect(feitos, hasLength(5));
+    expect(pronto, isFalse);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(PlatformSoundPlayer.folga);
+    }
+    expect(pronto, isTrue);
+    expect(som.debugPlayers, {'a.wav': 3, 'b.wav': 3, 'c.wav': 3});
+    // The plays now take turns over the three.
+    plataforma.chamadas.clear();
+    for (var i = 0; i < 6; i++) {
+      som.play('b.wav');
+    }
+    expect(plataforma.chamadas.where((c) => c == 'volume'), hasLength(3));
+  });
+
   // 1.12.1 played each sound with stop and resume sent together: the player
   // dropped the stop and every play started one more position check on every
   // frame, which Android never turned off. The Blitz got slower and slower.

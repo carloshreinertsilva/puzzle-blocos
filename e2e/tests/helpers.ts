@@ -176,7 +176,7 @@ export async function startLevel(page: Page) {
   return waitForState(page, (s) => s.screen === 'game' && s.status === 'playing', 'fase aberta');
 }
 
-/** Sets up a board/tray scenario: board as 8 strings of . b g r R; tray as shape ids. */
+/** Sets up a board/tray scenario: board as 8 strings of . b 0-6 g p r R; tray as shape ids. */
 export async function loadScenario(page: Page, scenario: { board?: string[]; tray?: (string | null)[] }) {
   const ok = await page.evaluate((json) => (window as any).__bb.load(json), JSON.stringify(scenario));
   expect(ok, 'cenário carregado').toBe(true);
