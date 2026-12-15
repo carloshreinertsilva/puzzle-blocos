@@ -34,8 +34,8 @@ void main() {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
         DestinoNovidade.infinito,
+        DestinoNovidade.blitz,
         DestinoNovidade.casa,
-        DestinoNovidade.lembretes,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -47,8 +47,8 @@ void main() {
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
         'Natal mais fácil de jogar',
+        'O Blitz espera por você',
         'Entre na Casa do Capi',
-        'O Capi chama você',
       ]);
     });
 
@@ -65,8 +65,8 @@ void main() {
         ).map((n) => n.titulo),
         [
           'Natal mais fácil de jogar',
+          'O Blitz espera por você',
           'Entre na Casa do Capi',
-          'O Capi chama você',
         ],
       );
     });
@@ -74,8 +74,8 @@ void main() {
     test('quem viu a edição 13 recebe as das edições 20 e 19', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
         DestinoNovidade.infinito,
+        DestinoNovidade.blitz,
         DestinoNovidade.casa,
-        DestinoNovidade.lembretes,
       ]);
     });
 
@@ -107,8 +107,8 @@ void main() {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
         'Natal mais fácil de jogar',
+        'O Blitz espera por você',
         'Entre na Casa do Capi',
-        'O Capi chama você',
       ]);
     });
 

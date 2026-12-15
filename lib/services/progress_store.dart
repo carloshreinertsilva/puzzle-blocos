@@ -180,12 +180,18 @@ class ProgressStore {
   // Daily challenge: the last day completed and the run of days in a row.
   static int dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
+  /// The calendar day before [d]. Not "24 hours earlier": on the days the
+  /// clocks change (daylight saving) a day has 23 or 25 hours, and 24 hours
+  /// back lands on the same day, or two days back, for an hour. A streak
+  /// was lost there.
+  static DateTime ontem(DateTime d) => DateTime(d.year, d.month, d.day - 1);
+
   bool dailyDone(DateTime day) => _prefs.getInt('dailyDone') == dayKey(day);
 
   int dailyStreak(DateTime today) {
     final last = _prefs.getInt('dailyDone');
     if (last == null) return 0;
-    final yesterday = dayKey(today.subtract(const Duration(days: 1)));
+    final yesterday = dayKey(ontem(today));
     if (last != dayKey(today) && last != yesterday) return 0;
     return _prefs.getInt('dailyStreak') ?? 0;
   }
@@ -631,7 +637,7 @@ class ProgressStore {
   int missionsStreak(DateTime today) {
     final last = _prefs.getInt('missionsDone');
     if (last == null) return 0;
-    final yesterday = dayKey(today.subtract(const Duration(days: 1)));
+    final yesterday = dayKey(ontem(today));
     if (last != dayKey(today) && last != yesterday) return 0;
     return _prefs.getInt('missionsStreak') ?? 0;
   }
