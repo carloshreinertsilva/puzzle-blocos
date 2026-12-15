@@ -26,13 +26,16 @@ Future<ProgressStore> _store(Map<String, Object> salvo) async {
 /// A video that ends (watched to the end) only when the test says so.
 class _VideoDemorado extends NoAdService {
   final fim = Completer<bool>();
+  int pedidos = 0;
 
   @override
   bool get hasVideoAds => true;
 
   @override
-  Future<bool> showRewarded(BuildContext context, RewardPlacement placement) =>
-      fim.future;
+  Future<bool> showRewarded(BuildContext context, RewardPlacement placement) {
+    pedidos++;
+    return fim.future;
+  }
 }
 
 /// An ad network that blows up when asked to show anything.
@@ -271,15 +274,20 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 100));
     await t.tap(find.bySemanticsLabel('Ferramentas'));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 600));
     expect(find.text('x0'), findsOneWidget);
 
-    await t.tap(find.bySemanticsLabel(RegExp('Ganhar Martelo')));
+    final botao = find.bySemanticsLabel(RegExp('Ganhar Martelo'));
+    await t.tap(botao);
     await t.pump(const Duration(milliseconds: 100));
-    // The video is still playing: nothing yet.
+    // The video is playing: nothing yet.
+    expect(video.pedidos, 1);
     expect(find.text('x0'), findsOneWidget);
     // A second tap meanwhile asks for no second video.
-    await t.tap(find.bySemanticsLabel(RegExp('Ganhar Martelo')));
+    await t.tap(botao);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(video.pedidos, 1);
 
     video.fim.complete(true);
     await t.pump(const Duration(milliseconds: 100));
