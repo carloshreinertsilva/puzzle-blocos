@@ -83,6 +83,12 @@ class Musica {
       _tocando = trilha;
       _volume = 0;
       await player.play(trilha.arquivo, 0);
+      if (_fora) {
+        // The game left the screen while the track was loading: it must not
+        // start playing out there. It comes back with the game.
+        await player.pause();
+        return;
+      }
       if (vez != _vez) return;
       await _ir(_alvo, _entrada, vez);
     } catch (e) {
@@ -145,15 +151,25 @@ class Musica {
     _fora = fora;
     final player = _player;
     if (player == null || !store.musicOn) return;
-    try {
-      if (fora) {
-        unawaited(player.pause());
-      } else if (_tocando != null) {
-        unawaited(player.resume());
-      } else if (_pedida != null) {
-        unawaited(tocar(_pedida!));
+    if (fora) {
+      // A change of track on its way stops here: left alone, it would start
+      // the new track with the game off the screen.
+      ++_vez;
+      _cancelarRampa();
+      unawaited(player.pause().catchError((_) {}));
+      return;
+    }
+    final pedida = _pedida;
+    if (_tocando != null && _tocando == pedida) {
+      unawaited(player.resume().catchError((_) {}));
+      // A fade cut short by leaving ends now.
+      if ((_volume - _alvo).abs() > 0.001) {
+        unawaited(_ir(_alvo, _saida, ++_vez));
       }
-    } catch (_) {}
+    } else if (pedida != null) {
+      // Nothing was playing, or the screen changed while away.
+      unawaited(tocar(pedida));
+    }
   }
 
   /// Slides the volume to [alvo] over [tempo]; ends early when a newer

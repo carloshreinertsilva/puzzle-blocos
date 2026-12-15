@@ -42,14 +42,27 @@ class GameController extends ChangeNotifier {
     this.duelTargetScore,
     this.duelRivalName,
     DateTime? today,
-  }) : today = today ?? DateTime.now() {
+    DateTime Function()? agora,
+  }) : _hojeDado = today,
+       _agora = agora ?? DateTime.now,
+       today = today ?? (agora ?? DateTime.now)() {
     _start();
   }
 
   final ProgressStore store;
   final GameFeedback feedback;
   final GameMode mode;
+
+  /// The day this screen opened (or the one a test gave): the Daily
+  /// challenge's board and its prize belong to it.
   final DateTime today;
+  final DateTime? _hojeDado;
+  final DateTime Function() _agora;
+
+  /// The day a match that ends now counts for. Not [today]: going from level
+  /// to level, the same screen stays open past midnight, and those matches
+  /// are the new day's (the Casa do Capi's streak, the day's Blitz stars).
+  DateTime get _diaDaPartida => _hojeDado ?? _agora();
 
   /// Levels mode: an earlier level played again for its missing stars (the
   /// progress does not move on).
@@ -616,7 +629,7 @@ class GameController extends ChangeNotifier {
       store.recordGame(levelWon: won);
       // Any match lights the day on the Christmas star's streak.
       if (mode != GameMode.tutorial) {
-        unawaited(CasaDoCapi.registrarPartida(store, today));
+        unawaited(CasaDoCapi.registrarPartida(store, _diaDaPartida));
       }
     }
     switch (mode) {
@@ -669,7 +682,12 @@ class GameController extends ChangeNotifier {
         final novas = dueBlitz - _blitzStarsGiven;
         _blitzStarsGiven = max(_blitzStarsGiven, dueBlitz);
         store
-            .addStarsCapped('blitz', max(0, novas), minigameStarsPerDay, today)
+            .addStarsCapped(
+              'blitz',
+              max(0, novas),
+              minigameStarsPerDay,
+              _diaDaPartida,
+            )
             .then((n) {
               starsGained += n;
               if (!_disposed) notifyListeners();
@@ -775,18 +793,25 @@ class GameController extends ChangeNotifier {
   /// else, so stocked tools give no one an edge.
   bool get toolsAllowed => !isDuel;
 
+  /// Using a tool changes the game first and saves the count after, all in
+  /// one go: nothing waits on the phone's storage in between. (It used to
+  /// wait before acting; a second tap in that moment spent a second tool on
+  /// a cell already broken, and a Blitz that ended meanwhile was left with
+  /// no result card.)
   Future<bool> selectTool(CapiTool tool) async {
     if (!playing || !toolsAllowed || store.toolCount(tool) <= 0) return false;
     Analytics.event('tool_use', {'tool': tool.name});
     if (tool == CapiTool.reroll) {
-      final ok = await store.useTool(CapiTool.reroll);
-      if (!ok) return false;
+      final salvo = store.useTool(CapiTool.reroll);
       session.useReroll();
       feedback.pick();
       _react(CapiReaction.cheer, tr('Peças novinhas na mão!'));
       onTrayRerolled?.call();
+      // A new tray that fits nowhere ends the game like any other move.
+      if (session.status != SessionStatus.playing) _finish();
       noteActivity();
       notifyListeners();
+      await salvo;
       return true;
     }
     activeToolMode = tool;
@@ -798,14 +823,17 @@ class GameController extends ChangeNotifier {
   Future<bool> executeHammer(int r, int c) async {
     if (!playing ||
         activeToolMode != CapiTool.hammer ||
-        !session.canBreakCell(r, c)) {
+        !session.canBreakCell(r, c) ||
+        store.toolCount(CapiTool.hammer) <= 0) {
       return false;
     }
-    final ok = await store.useTool(CapiTool.hammer);
-    if (!ok) return false;
     activeToolMode = null;
     final cleared = session.useHammer(r, c);
-    if (cleared == null) return false;
+    if (cleared == null) {
+      notifyListeners();
+      return false;
+    }
+    final salvo = store.useTool(CapiTool.hammer);
     feedback.clear(0, 1);
     _react(CapiReaction.cheer, tr('Quebrou!'));
     onToolUsed?.call(CapiTool.hammer, [cleared]);
@@ -814,14 +842,18 @@ class GameController extends ChangeNotifier {
     }
     noteActivity();
     notifyListeners();
+    await salvo;
     return true;
   }
 
   Future<bool> executeShovel(int r, int c) async {
-    if (!playing || activeToolMode != CapiTool.shovel) return false;
-    final ok = await store.useTool(CapiTool.shovel);
-    if (!ok) return false;
+    if (!playing ||
+        activeToolMode != CapiTool.shovel ||
+        store.toolCount(CapiTool.shovel) <= 0) {
+      return false;
+    }
     activeToolMode = null;
+    final salvo = store.useTool(CapiTool.shovel);
     final cleared = session.useShovel(r, c);
     feedback.clear(1, 2);
     _react(CapiReaction.cheer, tr('Limpou geral!'));
@@ -831,20 +863,24 @@ class GameController extends ChangeNotifier {
     }
     noteActivity();
     notifyListeners();
+    await salvo;
     return true;
   }
 
   Future<bool> executeRotate(int slot) async {
     if (!playing ||
         activeToolMode != CapiTool.rotate ||
-        !session.canRotatePiece(slot)) {
+        !session.canRotatePiece(slot) ||
+        store.toolCount(CapiTool.rotate) <= 0) {
       return false;
     }
-    final ok = await store.useTool(CapiTool.rotate);
-    if (!ok) return false;
     activeToolMode = null;
     final piece = session.useRotate(slot);
-    if (piece == null) return false;
+    if (piece == null) {
+      notifyListeners();
+      return false;
+    }
+    final salvo = store.useTool(CapiTool.rotate);
     feedback.pick();
     _react(CapiReaction.cheer, tr('Girou!'));
     onPieceRotated?.call(slot);
@@ -853,6 +889,7 @@ class GameController extends ChangeNotifier {
     }
     noteActivity();
     notifyListeners();
+    await salvo;
     return true;
   }
 
@@ -993,6 +1030,13 @@ class GameController extends ChangeNotifier {
   void setPaused(bool v) {
     paused = v;
     notifyListeners();
+  }
+
+  /// The game left the screen (the home button, a call, another app on top,
+  /// another browser tab). Where the clock counts (Blitz) the match waits on
+  /// the pause card; it used to run out, and end, with nobody looking.
+  void aoSairDaTela() {
+    if (isBlitz && playing) setPaused(true);
   }
 
   bool _disposed = false;

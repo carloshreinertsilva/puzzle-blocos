@@ -170,7 +170,13 @@ class AdCoordinator {
   }
 
   Future<bool> rewarded(BuildContext context, RewardPlacement placement) async {
-    final ok = await service.showRewarded(context, placement);
+    var ok = false;
+    try {
+      ok = await service.showRewarded(context, placement);
+    } catch (e) {
+      // The ad network failed to show it: no reward, and the game goes on.
+      debugPrint('Anúncio com recompensa: $e');
+    }
     Analytics.event('reward_ad', {
       'placement': placement.name,
       'rewarded': ok ? 1 : 0,
@@ -188,7 +194,14 @@ class AdCoordinator {
       adsRemoved: store.adsRemoved,
     );
     if (!allowed) return;
-    if (await service.showInterstitial(context)) {
+    var mostrou = false;
+    try {
+      mostrou = await service.showInterstitial(context);
+    } catch (e) {
+      // An ad that fails must never keep the next level from starting.
+      debugPrint('Anúncio entre fases: $e');
+    }
+    if (mostrou) {
       Analytics.event('interstitial_ad', {'level': completedLevel});
       await store.setLastFullscreenAt(DateTime.now());
     }

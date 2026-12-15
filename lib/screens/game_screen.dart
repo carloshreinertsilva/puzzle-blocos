@@ -339,6 +339,7 @@ class _GameScreenState extends State<GameScreen> {
     super.initState();
     if (_abertura) controller.paused = true;
     controller.addListener(_aoMudar);
+    _ciclo = AppLifecycleListener(onHide: controller.aoSairDaTela);
     WidgetsBinding.instance.addPostFrameCallback((_) => _aoMudar());
     widget.services.feedback.musica.entrarNoJogo(
       controller.isBlitz ? Trilha.blitz : Trilha.fases,
@@ -355,8 +356,13 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  /// Tells the match when the game leaves the screen (the Blitz clock
+  /// waits).
+  AppLifecycleListener? _ciclo;
+
   @override
   void dispose() {
+    _ciclo?.dispose();
     widget.services.feedback.musica.sairDoJogo();
     _desafiosTimer?.cancel();
     controller.removeListener(_aoMudar);
@@ -1554,14 +1560,34 @@ class _ToolsSheet extends StatefulWidget {
   final bool videoRewards;
   final ProgressStore store;
   final void Function(CapiTool tool) onUseTool;
-  final void Function(CapiTool tool) onRewardTool;
-  final void Function(CapiTool tool) onBuyTool;
+
+  /// Both end once the tool was given (or not): only then does the sheet
+  /// know the new count.
+  final Future<void> Function(CapiTool tool) onRewardTool;
+  final Future<void> Function(CapiTool tool) onBuyTool;
 
   @override
   State<_ToolsSheet> createState() => _ToolsSheetState();
 }
 
 class _ToolsSheetState extends State<_ToolsSheet> {
+  bool _ocupado = false;
+
+  /// Buys or earns a tool and shows the new count once it is in. The sheet
+  /// used to redraw right away, before the video ended or the purchase was
+  /// saved, and went on showing "x0" (inviting a second purchase). One at
+  /// a time: a second tap meanwhile does nothing.
+  Future<void> _obter(Future<void> Function() acao) async {
+    if (_ocupado) return;
+    _ocupado = true;
+    try {
+      await acao();
+    } finally {
+      _ocupado = false;
+      if (mounted) setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1733,10 +1759,7 @@ class _ToolsSheetState extends State<_ToolsSheet> {
                       'ferramenta': tool.label,
                     }),
                     child: InkWell(
-                      onTap: () async {
-                        widget.onRewardTool(tool);
-                        setState(() {});
-                      },
+                      onTap: () => _obter(() => widget.onRewardTool(tool)),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -1775,10 +1798,7 @@ class _ToolsSheetState extends State<_ToolsSheet> {
                   button: true,
                   label: tr('Comprar {ferramenta}', {'ferramenta': tool.label}),
                   child: InkWell(
-                    onTap: () async {
-                      widget.onBuyTool(tool);
-                      setState(() {});
-                    },
+                    onTap: () => _obter(() => widget.onBuyTool(tool)),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
