@@ -14,9 +14,11 @@ class GameFeedback {
   final Musica musica;
   final _sound = SoundPlayer();
 
+  /// In the order they load: what the first seconds of a match need first.
   static const _files = [
     'pick.wav',
     'place.wav',
+    'click.wav',
     'clear1.wav',
     'clear2.wav',
     'clear3.wav',
@@ -25,7 +27,6 @@ class GameFeedback {
     'win.wav',
     'lose.wav',
     'revive.wav',
-    'click.wav',
     'praise2.wav',
     'praise3.wav',
     'praise4.wav',

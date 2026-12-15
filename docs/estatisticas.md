@@ -56,7 +56,7 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `tower_wheel` | parou a seta da roleta do bônus (tocou em "Continuar" na Torre), antes do vídeo | multiplicador (1, 1.2, 1.5 ou 3), altura |
 | `tower_continue` | continuou a Torre depois do vídeo | altura, multiplicador que aumentou o bloco de cima |
 | `screen_open` | abriu vila, torre, obras, guarda-roupa ou missões | tela |
-| `abertura` | o jogo apareceu na tela, depois da tela de abertura | ms (desde o início do app), primeira (1 se nunca jogou) |
+| `abertura` | o jogo apareceu na tela, depois da tela de abertura | ms (do início do código do jogo até o jogo aparecer), primeira (1 se nunca jogou); a partir da versão seguinte à 1.23.0 também quadro, carga e processo (veja "Tempo de abertura") |
 | `tutorial_begin` | começou o tutorial com o Capi (primeira abertura) | — |
 | `tutorial_passo` | acertou um passo do tutorial | passo (1, 2; até a 1.18 eram 3 passos) |
 | `tutorial_fim` | terminou todos os passos do tutorial | segundos |
@@ -90,6 +90,28 @@ e veja os eventos chegando em Firebase → Analytics → **DebugView**.
 | `menu_abertura` | o menu abriu janelas sozinho (no máximo 2 por abertura) | dialogos (quantas abriram) |
 | `ranking_nome_pergunta` | o menu pediu o nome do ranking (só até a 1.20.1, quando era obrigatório) | |
 | `ranking_nome` | o jogador escolheu o nome do ranking (o automático não conta) | origem (`ranking`; até a 1.20.1 também `menu`) |
+
+## Tempo de abertura
+
+O evento `abertura` leva, em milissegundos, as partes da abertura a frio
+(só no celular; na web quem cobre o carregamento é a página):
+
+| Parâmetro | O que mede |
+|---|---|
+| `processo` | do Android criar o processo do app até o código do jogo começar (Android, bibliotecas e motor do Flutter). Só no Android, e só quando o processo nasceu para esta abertura (menos de 60 s antes). |
+| `quadro` | do início do código do jogo até o celular mostrar a primeira imagem do jogo (a tela de abertura). |
+| `carga` | quanto levou carregar o progresso salvo e montar os serviços, depois da primeira imagem. |
+| `ms` | do início do código do jogo até o jogo aparecer no lugar da tela de abertura. Nunca menos que a arte na tela + 0,9 s (`Inicio.tempoMinimo`). |
+
+`processo + quadro` é o mais perto do que a Play Console chama de tempo de
+abertura (ela marca como lenta a abertura a frio de 5 s ou mais).
+`processo + ms` é quanto o jogador esperou até poder jogar.
+
+Para ver médias por versão no Google Analytics, cadastre `ms`, `quadro`,
+`carga` e `processo` como **métricas personalizadas** de evento (Admin →
+Definições personalizadas → Métricas, unidade milissegundos) e cruze com a
+dimensão "Versão do app". Sem o cadastro, os números chegam mas não aparecem
+nos relatórios (ficam só no DebugView e na exportação para o BigQuery).
 
 ## Ver os números no terminal
 

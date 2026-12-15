@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'sound_player.dart';
 
-/// Android: a few players per sound, prepared once in low-latency mode
+/// Android: a few players per sound, prepared in low-latency mode
 /// (Android's SoundPool) and reused in turn.
 ///
 /// `FlameAudio.play` made a new player for every sound and never disposed
@@ -14,8 +14,19 @@ import 'sound_player.dart';
 /// the players piled up during a game, so sounds came late, cut off or went
 /// missing.
 class PlatformSoundPlayer implements SoundPlayer {
+  /// [criar] only in tests: a player for a sound without Android behind it.
+  PlatformSoundPlayer({Future<AudioPlayer> Function(String file)? criar})
+    : _criar = criar ?? _novo;
+
+  final Future<AudioPlayer> Function(String file) _criar;
+
   /// Enough for the same sound to overlap itself (fast clears, combos).
   static const _porSom = 3;
+
+  /// Between one spare player and the next: Android makes each player on
+  /// the thread that draws the game, so 45 in a row at the opening held the
+  /// screen back (slow openings and a "not responding" in the Play Console).
+  static const folga = Duration(milliseconds: 60);
 
   /// Game sounds mix with the player's own music instead of pausing it.
   static final _contexto = AudioContextConfig(
@@ -25,26 +36,44 @@ class PlatformSoundPlayer implements SoundPlayer {
   final _players = <String, List<AudioPlayer>>{};
   final _proximo = <String, int>{};
 
+  /// One player per sound first, in the order given, so every sound can
+  /// play as early as possible; the spares (for a sound to overlap itself)
+  /// come after, one at a time with a pause in between.
   @override
   Future<void> loadAll(List<String> files) async {
     for (final file in files) {
-      final lista = <AudioPlayer>[];
-      for (var i = 0; i < _porSom; i++) {
-        final player = AudioPlayer()
-          ..audioCache = FlameAudio.audioCache
-          // Short sounds never need their position. Left on, it asks Android
-          // for it on every frame while the player counts as playing, and in
-          // low-latency mode Android never says a sound ended.
-          ..positionUpdater = null;
-        await player.setAudioContext(_contexto);
-        await player.setPlayerMode(PlayerMode.lowLatency);
-        await player.setReleaseMode(ReleaseMode.stop);
-        await player.setSource(AssetSource(file));
-        lista.add(player);
+      await _maisUm(file);
+    }
+    for (var i = 1; i < _porSom; i++) {
+      for (final file in files) {
+        await Future<void>.delayed(folga);
+        await _maisUm(file);
       }
-      _players[file] = lista;
     }
   }
+
+  Future<void> _maisUm(String file) async =>
+      (_players[file] ??= []).add(await _criar(file));
+
+  static Future<AudioPlayer> _novo(String file) async {
+    final player = AudioPlayer()
+      ..audioCache = FlameAudio.audioCache
+      // Short sounds never need their position. Left on, it asks Android
+      // for it on every frame while the player counts as playing, and in
+      // low-latency mode Android never says a sound ended.
+      ..positionUpdater = null;
+    await player.setAudioContext(_contexto);
+    await player.setPlayerMode(PlayerMode.lowLatency);
+    await player.setReleaseMode(ReleaseMode.stop);
+    await player.setSource(AssetSource(file));
+    return player;
+  }
+
+  /// Tests only: how many players each sound has so far.
+  @visibleForTesting
+  Map<String, int> get debugPlayers => {
+    for (final MapEntry(:key, :value) in _players.entries) key: value.length,
+  };
 
   /// Tests only: players for [file] without loading real sounds.
   @visibleForTesting
