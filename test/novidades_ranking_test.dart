@@ -35,7 +35,7 @@ void main() {
       expect(novas.map((n) => n.destino), [
         DestinoNovidade.missoes,
         DestinoNovidade.passe,
-        DestinoNovidade.infinito,
+        DestinoNovidade.guardaRoupa,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -48,7 +48,7 @@ void main() {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
         'Missões e Passe de cara nova',
         'Resgate tudo com um toque',
-        'Natal mais fácil de jogar',
+        'Boia de Patinho nova',
       ]);
     });
 
@@ -66,16 +66,16 @@ void main() {
         [
           'Missões e Passe de cara nova',
           'Resgate tudo com um toque',
-          'Natal mais fácil de jogar',
+          'Boia de Patinho nova',
         ],
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 21 e 20', () {
+    test('quem viu a edição 13 recebe as das edições 22 e 21', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
         DestinoNovidade.missoes,
         DestinoNovidade.passe,
-        DestinoNovidade.infinito,
+        DestinoNovidade.guardaRoupa,
       ]);
     });
 
@@ -108,7 +108,7 @@ void main() {
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
         'Missões e Passe de cara nova',
         'Resgate tudo com um toque',
-        'Natal mais fácil de jogar',
+        'Boia de Patinho nova',
       ]);
     });
 

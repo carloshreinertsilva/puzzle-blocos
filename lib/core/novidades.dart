@@ -290,6 +290,14 @@ abstract final class Novidades {
     ],
     21: [
       Novidade(
+        'Boia de Patinho nova',
+        'Agora o Capi fica dentro da boia, com o patinho na frente. Veja no '
+            'guarda-roupa!',
+        DestinoNovidade.guardaRoupa,
+      ),
+    ],
+    22: [
+      Novidade(
         'Missões e Passe de cara nova',
         'Os prêmios aparecem de verdade, os botões cresceram e as estrelas '
             'voam até o seu saldo quando você resgata.',
