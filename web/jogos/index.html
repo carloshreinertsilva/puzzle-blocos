@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Capi Games: os jogos da capivara</title>
-  <meta name="description" content="Todos os jogos do Capi num lugar só, grátis na Play Store: CapiBlocks, CapiFind!, CapiWisp! e CapiHard.">
+  <meta name="description" content="Todos os jogos do Capi num lugar só, grátis para baixar: CapiBlocks, CapiFind!, CapiWisp! e CapiHard.">
   <meta name="theme-color" content="#1C2155">
   <meta property="og:title" content="Capi Games: os jogos da capivara">
-  <meta property="og:description" content="Blocos, lógica e reflexo. Escolha o seu, grátis na Play Store.">
+  <meta property="og:description" content="Blocos, lógica e reflexo. Escolha o seu, grátis para baixar.">
   <meta property="og:image" content="https://capiblocks.vercel.app/convite/banner.png">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -25,13 +25,16 @@
       border-radius: 20px; color: inherit; text-decoration: none; background: rgba(255,255,255,.08);
       border: 1px solid rgba(255,255,255,.12); }
     a.jogo:active { background: rgba(255,255,255,.16); }
-    a.jogo:focus-visible, .redes a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    a.jogo:focus-visible, .lojas a:focus-visible, .redes a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .jogo img { width: 72px; height: 72px; border-radius: 17px; flex: none; }
     .jogo div { flex: 1; min-width: 0; }
     .jogo h2 { font: 23px/1.1 Lilita, system-ui, sans-serif; }
     .jogo p { color: var(--dim); font-size: 14.5px; line-height: 1.35; margin-top: 3px; }
     .acao { flex: none; padding: 9px 13px; border-radius: 13px; font-weight: 800; font-size: 14px;
       color: #3A2200; background: var(--accent); box-shadow: 0 3px 0 #C98A1E; }
+    .lojas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .lojas .acao { color: #3A2200; text-decoration: none; }
+    .lojas .acao:active { filter: brightness(.92); }
     .breve { color: var(--text); background: rgba(255,255,255,.14); box-shadow: none; }
     .redes { display: flex; gap: 10px; margin-top: 20px; }
     .redes a { flex: 1; text-align: center; padding: 13px 8px; border-radius: 15px; font-weight: 800;
@@ -44,24 +47,28 @@
   <main>
     <header>
       <h1>Capi Games</h1>
-      <p data-t="sub">Os jogos da capivara, grátis na Play Store</p>
+      <p data-t="sub">Os jogos da capivara, grátis para baixar</p>
     </header>
 
     <a class="jogo" data-app="com.capiblocks.app" href="https://play.google.com/store/apps/details?id=com.capiblocks.app">
       <img src="/jogos/capiblocks.webp" alt="" width="72" height="72">
-      <div><h2>CapiBlocks</h2><p data-t="blocks">Encaixe blocos, faça combos e desafie os amigos</p></div>
-      <span class="acao" data-t="baixar">Baixar</span>
+      <div><h2>CapiBlocks</h2><p data-t="blocks">Encaixe blocos, faça combos e desafie os amigos</p><div class="lojas"><span class="acao">Google Play</span></div></div>
     </a>
     <a class="jogo" data-app="com.capifind.app" href="https://play.google.com/store/apps/details?id=com.capifind.app">
       <img src="/jogos/capifind.webp" alt="" width="72" height="72">
-      <div><h2>CapiFind!</h2><p data-t="find">Ache as capivaras usando só a lógica</p></div>
-      <span class="acao" data-t="baixar">Baixar</span>
+      <div><h2>CapiFind!</h2><p data-t="find">Ache as capivaras usando só a lógica</p><div class="lojas"><span class="acao">Google Play</span></div></div>
     </a>
-    <a class="jogo" data-app="br.dev.chstech.wisp" href="https://play.google.com/store/apps/details?id=br.dev.chstech.wisp">
+    <!-- Também na App Store: dois botões, um por loja. -->
+    <div class="jogo">
       <img src="/jogos/capiwisp.webp" alt="" width="72" height="72">
-      <div><h2>CapiWisp!</h2><p data-t="wisp">Uma lagoa nova por dia, igual para todo mundo</p></div>
-      <span class="acao" data-t="baixar">Baixar</span>
-    </a>
+      <div>
+        <h2>CapiWisp!</h2><p data-t="wisp">Uma lagoa nova por dia, igual para todo mundo</p>
+        <div class="lojas">
+          <a class="acao" href="https://apps.apple.com/app/id6844103334" aria-label="CapiWisp!, App Store">App Store</a>
+          <a class="acao" data-app="br.dev.chstech.wisp" href="https://play.google.com/store/apps/details?id=br.dev.chstech.wisp" aria-label="CapiWisp!, Google Play">Google Play</a>
+        </div>
+      </div>
+    </div>
     <!-- Quando o CapiHard sair na Play Store: trocar por um link igual aos
          de cima, com data-app="com.capihard.app". -->
     <div class="jogo">
@@ -79,12 +86,12 @@
   <script>
     (function () {
       var t = {
-        en: { sub: 'The capybara games, free on Google Play', blocks: 'Fit blocks, make combos and challenge your friends',
+        en: { sub: 'The capybara games, free to download', blocks: 'Fit blocks, make combos and challenge your friends',
           find: 'Find the capybaras using only logic', wisp: 'A new lagoon every day, the same for everyone',
-          hard: '200 dodging levels. How far can you get?', baixar: 'Get', breve: 'Soon', priv: 'Privacy' },
-        es: { sub: 'Los juegos de la capibara, gratis en Play Store', blocks: 'Encaja bloques, haz combos y desafía a tus amigos',
+          hard: '200 dodging levels. How far can you get?', breve: 'Soon', priv: 'Privacy' },
+        es: { sub: 'Los juegos de la capibara, gratis para descargar', blocks: 'Encaja bloques, haz combos y desafía a tus amigos',
           find: 'Encuentra las capibaras usando solo la lógica', wisp: 'Una laguna nueva cada día, igual para todos',
-          hard: '200 niveles de esquivar. ¿Hasta cuál llegas?', baixar: 'Bajar', breve: 'Pronto', priv: 'Privacidad' }
+          hard: '200 niveles de esquivar. ¿Hasta cuál llegas?', breve: 'Pronto', priv: 'Privacidad' }
       };
       var l = (navigator.language || 'pt').slice(0, 2).toLowerCase();
       if (l !== 'pt') {
