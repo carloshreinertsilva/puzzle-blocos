@@ -288,6 +288,14 @@ abstract final class Novidades {
         DestinoNovidade.blitz,
       ),
     ],
+    21: [
+      Novidade(
+        'Boia de Patinho nova',
+        'Agora o Capi fica dentro da boia, com o patinho na frente. Veja no '
+            'guarda-roupa!',
+        DestinoNovidade.guardaRoupa,
+      ),
+    ],
   };
 
   /// How many are shown at once.
