@@ -271,7 +271,9 @@ Qual serviço o app usa (`lib/main.dart`):
 
 Antes de pedir anúncios, o app mostra a mensagem de consentimento do Google
 (UMP) onde a lei exige; nesses lugares as configurações ganham o botão
-"Privacidade dos anúncios". Só anúncios com classificação até PG. Passo a
+"Privacidade dos anúncios". Só anúncios com classificação até PG;
+no Android, quem tem a conta da Play no Brasil (onde o jogo é 14 anos) recebe
+até T, e `anuncio_t_brasil` desliga isso (`docs/ajustes-remotos.md`). Passo a
 passo para ativar os anúncios reais: `docs/admob.md`.
 
 ## Próximas etapas

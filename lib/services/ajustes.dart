@@ -11,6 +11,7 @@ class Ajustes {
     this.carenciaSessaoMin = 5,
     this.dobrarPorDia = 10,
     this.pontosPorNivel = 20,
+    this.anuncioAdolescenteBrasil = true,
   });
 
   /// From Remote Config values (by key, see [padroes]); a missing or
@@ -24,6 +25,7 @@ class Ajustes {
       carenciaSessaoMin: ler(chaveCarencia, 2, 30),
       dobrarPorDia: ler(chaveDobrar, 0, 20),
       pontosPorNivel: ler(chavePontosPasse, 10, 40),
+      anuncioAdolescenteBrasil: ler(chaveAdolescenteBrasil, 0, 1) == 1,
     );
   }
 
@@ -32,6 +34,7 @@ class Ajustes {
   static const chaveCarencia = 'anuncio_carencia_min';
   static const chaveDobrar = 'dobrar_por_dia';
   static const chavePontosPasse = 'passe_pontos_nivel';
+  static const chaveAdolescenteBrasil = 'anuncio_t_brasil';
 
   /// The values the game ships with, by Remote Config key.
   static const padroes = <String, int>{
@@ -40,6 +43,7 @@ class Ajustes {
     chaveCarencia: 5,
     chaveDobrar: 10,
     chavePontosPasse: 20,
+    chaveAdolescenteBrasil: 1,
   };
 
   /// What the game uses now. Read once when the app opens, so a value
@@ -61,6 +65,11 @@ class Ajustes {
   /// Passe do Capi points (stars earned playing) per level. Lowering it
   /// never takes a claimed reward away (see PasseDoCapi.pontosPorNivel).
   final int pontosPorNivel;
+
+  /// Ads rated for teens (T) for players whose Play account is in Brazil,
+  /// where the game is rated 14 (see limiteDosAnuncios). Off (0): PG
+  /// everywhere, in case Google complains.
+  final bool anuncioAdolescenteBrasil;
 
   AdPolicy get anuncios => AdPolicy(
     minInterval: Duration(minutes: intervaloAnunciosMin),
