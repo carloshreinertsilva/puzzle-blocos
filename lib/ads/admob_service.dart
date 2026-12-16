@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../l10n/idioma.dart';
+import '../services/ajustes.dart';
 import '../services/analytics.dart';
 import 'ad_config.dart';
 import 'ad_service.dart';
@@ -24,6 +26,32 @@ AdService? createAdMobService() =>
 bool medirCampanhasPermitido(ConsentStatus status) =>
     status == ConsentStatus.notRequired;
 
+/// The most mature ads the game accepts. Google wants ads that fit the app's
+/// own content rating, and that rating changes by country: on Google Play
+/// the game is rated 14 in Brazil, where ads for teens (T) fit, and for
+/// everyone elsewhere, where only PG does. The rating goes by the country of
+/// the player's Play account, so [pais] must come from the store
+/// ([paisDaLoja]), never from the phone's language. Unknown country: PG.
+/// Always PG on the iPhone: the App Store rates the game on its own.
+String limiteDosAnuncios({
+  required bool android,
+  required String? pais,
+  required bool adolescenteNoBrasil,
+}) => android && adolescenteNoBrasil && pais?.toUpperCase() == 'BR'
+    ? MaxAdContentRating.t
+    : MaxAdContentRating.pg;
+
+/// The country of the player's store account (two letters, like "BR"), or
+/// null when the store does not say.
+Future<String?> paisDaLoja() async {
+  try {
+    final pais = await InAppPurchase.instance.countryCode();
+    return pais.isEmpty ? null : pais;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Real ads through Google AdMob. First asks for consent where the law
 /// requires it (Google's consent message), then keeps one rewarded video and
 /// one interstitial loaded so they show without a wait.
@@ -33,6 +61,10 @@ class AdMobService implements AdService {
 
   /// How long a player waits for a video that is still loading.
   static const _loadWait = Duration(seconds: 8);
+
+  /// How long the first ads wait for the store to tell the country. Without
+  /// an answer they go out as PG, and the limit is set right when it comes.
+  static const _esperaDoPais = Duration(seconds: 2);
 
   bool _canRequestAds = false;
   bool _sdkStarted = false;
@@ -86,14 +118,37 @@ class AdMobService implements AdService {
     if (!_canRequestAds) return;
     if (!_sdkStarted) {
       _sdkStarted = true;
-      // A cute puzzle game: only ads fit for general audiences.
-      await MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(maxAdContentRating: MaxAdContentRating.pg),
-      );
+      await _limitarAnuncios();
       await MobileAds.instance.initialize();
     }
     _loadRewarded();
     _loadInterstitial();
+  }
+
+  /// Sets [limiteDosAnuncios] before the first ad is asked for.
+  Future<void> _limitarAnuncios() async {
+    Future<void> aplicar(String? pais) =>
+        MobileAds.instance.updateRequestConfiguration(
+          RequestConfiguration(
+            maxAdContentRating: limiteDosAnuncios(
+              android: Platform.isAndroid,
+              pais: pais,
+              adolescenteNoBrasil: Ajustes.atuais.anuncioAdolescenteBrasil,
+            ),
+          ),
+        );
+    if (!Platform.isAndroid) return aplicar(null);
+    final consulta = paisDaLoja();
+    var demorou = false;
+    final pais = await consulta.timeout(
+      _esperaDoPais,
+      onTimeout: () {
+        demorou = true;
+        return null;
+      },
+    );
+    await aplicar(pais);
+    if (demorou) unawaited(consulta.then(aplicar));
   }
 
   @override

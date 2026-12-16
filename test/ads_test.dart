@@ -5,6 +5,7 @@ import 'package:puzzle_blocos/ads/ad_config.dart';
 import 'package:puzzle_blocos/ads/ad_policy.dart';
 import 'package:puzzle_blocos/ads/ad_service.dart';
 import 'package:puzzle_blocos/ads/admob.dart';
+import 'package:puzzle_blocos/ads/admob_service.dart' show limiteDosAnuncios;
 import 'package:puzzle_blocos/services/progress_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,6 +70,25 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
     expect(AdConfig.rewarded, AdConfig.testRewardedAndroid);
+  });
+
+  test('anúncios para adolescentes só no Android, com a Play do Brasil', () {
+    String limite({bool android = true, String? pais, bool ligado = true}) =>
+        limiteDosAnuncios(
+          android: android,
+          pais: pais,
+          adolescenteNoBrasil: ligado,
+        );
+    expect(limite(pais: 'BR'), 'T');
+    expect(limite(pais: 'br'), 'T');
+    // Elsewhere the game is rated for everyone.
+    for (final pais in ['PT', 'US', 'MX', '', null]) {
+      expect(limite(pais: pais), 'PG', reason: 'país: $pais');
+    }
+    // The App Store has its own rating.
+    expect(limite(android: false, pais: 'BR'), 'PG');
+    // Turned off from Remote Config.
+    expect(limite(pais: 'BR', ligado: false), 'PG');
   });
 
   test('AdMob only runs on the phones', () {

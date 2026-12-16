@@ -55,6 +55,15 @@ void main() {
     );
   });
 
+  test('anúncios para adolescentes no Brasil desligam pelo console', () {
+    expect(Ajustes.de(const {}).anuncioAdolescenteBrasil, isTrue);
+    expect(
+      Ajustes.de(const {Ajustes.chaveAdolescenteBrasil: 0})
+          .anuncioAdolescenteBrasil,
+      isFalse,
+    );
+  });
+
   test('o coordenador segue os ajustes atuais', () async {
     SharedPreferences.setMockInitialValues({});
     final store = await ProgressStore.load();
