@@ -51,7 +51,9 @@ abstract final class CapiArte {
       imagem(p.asset(pelagem));
     }
     for (final i in itens) {
-      if (i != null) imagem(ItemArte.asset(i));
+      if (i == null) continue;
+      imagem(ItemArte.asset(i));
+      if (ItemArte.todos[i]?.camadas ?? false) imagem(ItemArte.frente(i));
     }
     imagem(filhote);
   }
@@ -113,6 +115,7 @@ class ItemArte {
     this.fy = 0.5,
     this.atras = false,
     this.volta,
+    this.camadas = false,
   });
 
   /// Width, in eye distances.
@@ -131,7 +134,13 @@ class ItemArte {
   /// that part.
   final Rect? volta;
 
+  /// Capi stands inside it (the swim ring): the whole item is drawn behind
+  /// him and a second image, only its front half ([frente]), over him.
+  final bool camadas;
+
   static String asset(String id) => 'assets/capi/itens/$id.webp';
+
+  static String frente(String id) => 'assets/capi/itens/${id}_frente.webp';
 
   static const todos = {
     // Hats (ids as in CapiHat): the bottom of the hat on the head, the brim
@@ -184,7 +193,7 @@ class ItemArte {
     'asinhas': ItemArte(3.2, 0, 1.15, atras: true),
     'capa_real': ItemArte(2.6, 0, 2.05, fy: 1, atras: true),
     'mochila': ItemArte(2.4, 0, 0.85, atras: true),
-    'boia': ItemArte(2.7, 0, 1.6, fy: 0.62),
+    'boia': ItemArte(3.0, 0, 1.3, fy: 1.0 / 1.85, camadas: true),
   };
 }
 
@@ -246,8 +255,11 @@ bool pintarCapiArte(
         continue;
       }
       final volta = arte.volta;
-      if (arte.atras != atras && !(volta != null && atras)) continue;
-      final img = CapiArte.imagem(ItemArte.asset(id));
+      final nasDuas = volta != null || arte.camadas;
+      if (arte.atras != atras && !(nasDuas && atras)) continue;
+      final img = CapiArte.imagem(
+        arte.camadas && !atras ? ItemArte.frente(id) : ItemArte.asset(id),
+      );
       if (img == null) continue;
       final w = arte.largura * pose.d * s;
       final h = w * img.height / img.width;
