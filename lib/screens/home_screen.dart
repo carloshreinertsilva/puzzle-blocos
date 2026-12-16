@@ -1786,7 +1786,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: StatChip(
                 icon: Icons.star_rounded,
                 color: Palette.accent,
-                value: formatInt(store.stars),
+                numero: store.stars,
               ),
             ),
           ),

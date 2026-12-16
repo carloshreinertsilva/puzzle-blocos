@@ -158,7 +158,7 @@ class _BauAberturaState extends State<_BauAbertura>
                                   angle: tilt,
                                   alignment: Alignment.bottomCenter,
                                   child: CustomPaint(
-                                    painter: _Bau(
+                                    painter: BauPainter(
                                       tampa: _aberto ? r : 0,
                                       brilho: _aberto
                                           ? 1
@@ -366,8 +366,8 @@ class _Resultado extends StatelessWidget {
 
 /// A wooden chest with gold trim; [tampa] (0–1) swings the lid open and
 /// [brilho] makes light leak from the gap.
-class _Bau extends CustomPainter {
-  _Bau({required this.tampa, required this.brilho, required this.cor});
+class BauPainter extends CustomPainter {
+  BauPainter({required this.tampa, required this.brilho, required this.cor});
 
   final double tampa;
   final double brilho;
@@ -463,7 +463,7 @@ class _Bau extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Bau old) =>
+  bool shouldRepaint(BauPainter old) =>
       old.tampa != tampa || old.brilho != brilho || old.cor != cor;
 }
 

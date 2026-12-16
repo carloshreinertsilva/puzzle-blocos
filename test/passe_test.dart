@@ -55,6 +55,25 @@ void main() {
     }
   });
 
+  test('claiming everything gives each ready reward once, added up', () async {
+    final t = PasseDoCapi.temporada(dezembro);
+    final store = await _store({
+      'passPoints_$t': PasseDoCapi.pontosPorNivel * 8,
+      'passPremium_$t': true,
+    });
+    final pas = store.toolCount(CapiTool.shovel);
+    final premios = await PasseDoCapi.pegarTudo(store, dezembro);
+    expect(
+      {for (final r in premios) r.ferramenta: r.quantidade},
+      // Free 4 x 3 stars; premium 8, 8, 15 and 8.
+      {null: 51, CapiTool.hammer: 3, CapiTool.reroll: 3, CapiTool.shovel: 6},
+    );
+    expect(store.stars, 51);
+    expect(store.toolCount(CapiTool.shovel), pas + 6);
+    expect(PasseDoCapi.prontas(store, dezembro), 0);
+    expect(await PasseDoCapi.pegarTudo(store, dezembro), isEmpty);
+  });
+
   test('the track: 30 levels, items only where the theme puts them', () {
     expect(PasseDoCapi.niveis, 30);
     for (final agora in [novembro, dezembro, janeiro]) {

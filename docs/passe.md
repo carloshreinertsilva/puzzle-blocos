@@ -46,6 +46,13 @@ Temporadas de 30 dias (`lib/core/passe.dart`). A temporada 1 começou em
 
 ## A tela (`lib/screens/passe_sheet.dart`)
 
+- Cada prêmio aparece como ele é (`lib/ui/recompensa_arte.dart`): a ferramenta,
+  a pilha de estrelas ou o Capi vestindo o item. Os prontos ficam verdes, com o
+  botão "Resgatar"; embaixo, fixo, "Resgatar N prêmios" pega todos de uma vez.
+- Ao resgatar, um cartão mostra o que foi ganho e as estrelas voam até o saldo
+  no topo, que soma conforme elas chegam (`lib/ui/estrelas_voando.dart`). Com
+  "Reduzir efeitos", o saldo só atualiza.
+
 - Contagem regressiva da temporada (em dias; no último dia, em horas).
 - Destaque com os itens da temporada: o Capi aparece vestindo o mais raro,
   e tocar numa miniatura prova outro ("Ver {item} no Capi").
@@ -59,7 +66,7 @@ Temporadas de 30 dias (`lib/core/passe.dart`). A temporada 1 começou em
 
 ## Onde fica no jogo
 
-- **Missões Diárias:** botão "Passe" no topo, com o número de prêmios para
+- **Missões Diárias:** botão "Passe" embaixo, com o número de prêmios para
   pegar.
 - **Loja:** linha "Passe do Capi".
 - **Menu:** o contador do botão de Missões Diárias soma os prêmios do passe.

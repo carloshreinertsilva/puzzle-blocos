@@ -337,6 +337,37 @@ abstract final class PasseDoCapi {
     }
     return true;
   }
+
+  /// Claims everything ready on both tracks; returns what was given, with
+  /// the same kind of reward added up.
+  static Future<List<Recompensa>> pegarTudo(
+    ProgressStore store,
+    DateTime agora,
+  ) async {
+    final ganhos = <Recompensa>[];
+    final trilha = PasseDoCapi.trilha(agora);
+    for (var n = 1; n <= nivel(store, agora); n++) {
+      for (final premium in const [false, true]) {
+        if (!await pegar(store, agora, n, trilhaPremium: premium)) continue;
+        ganhos.add(premium ? trilha[n - 1].premium : trilha[n - 1].gratis);
+      }
+    }
+    return juntar(ganhos);
+  }
+
+  /// Stars first, then each tool, then the items.
+  static List<Recompensa> juntar(List<Recompensa> premios) {
+    int soma(CapiTool? f) => premios
+        .where((r) => r.item == null && r.ferramenta == f)
+        .fold(0, (t, r) => t + r.quantidade);
+    final estrelas = soma(null);
+    return [
+      if (estrelas > 0) Recompensa.estrelas(estrelas),
+      for (final f in CapiTool.values)
+        if (soma(f) case final n when n > 0) Recompensa.ferramenta(f, n),
+      ...premios.where((r) => r.item != null),
+    ];
+  }
 }
 
 /// A bundle of rewards, summed up: stars, tool uses and wardrobe items.

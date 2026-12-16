@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
+        DestinoNovidade.missoes,
+        DestinoNovidade.passe,
         DestinoNovidade.guardaRoupa,
-        DestinoNovidade.infinito,
-        DestinoNovidade.blitz,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,9 +46,9 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
+        'Missões e Passe de cara nova',
+        'Resgate tudo com um toque',
         'Boia de Patinho nova',
-        'Natal mais fácil de jogar',
-        'O Blitz espera por você',
       ]);
     });
 
@@ -64,18 +64,18 @@ void main() {
               d != DestinoNovidade.ranking,
         ).map((n) => n.titulo),
         [
+          'Missões e Passe de cara nova',
+          'Resgate tudo com um toque',
           'Boia de Patinho nova',
-          'Natal mais fácil de jogar',
-          'O Blitz espera por você',
         ],
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 21 e 20', () {
+    test('quem viu a edição 13 recebe as das edições 22 e 21', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
+        DestinoNovidade.missoes,
+        DestinoNovidade.passe,
         DestinoNovidade.guardaRoupa,
-        DestinoNovidade.infinito,
-        DestinoNovidade.blitz,
       ]);
     });
 
@@ -106,9 +106,9 @@ void main() {
         'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
+        'Missões e Passe de cara nova',
+        'Resgate tudo com um toque',
         'Boia de Patinho nova',
-        'Natal mais fácil de jogar',
-        'O Blitz espera por você',
       ]);
     });
 

@@ -28,3 +28,17 @@ test('passe do capi: pega prêmios grátis, libera o premium e pega o lendário'
   await waitForState(page, (s) => s.stars === 56, '+8 estrelas');
   expect((await state(page)).passe!.premium).toBe(true);
 });
+
+test('passe do capi: um toque resgata tudo o que está pronto', async ({ page }) => {
+  await openApp(page, { level: 10, stars: 0 });
+  await page.evaluate(() => (window as any).__bb.earnStars(65));
+  await waitForState(page, (s) => s.passe?.nivel === 3, 'nível 3 do passe');
+  await page.getByRole('button', { name: 'Missões Diárias' }).click();
+  await page.getByRole('button', { name: /^Passe do Capi, 3 prêmios para pegar/ }).click();
+  const tudo = page.getByRole('button', { name: 'Resgatar 3 prêmios' });
+  await tudo.click();
+  // Levels 1 to 3 of the free track: 3 stars, a shovel, 3 stars.
+  await waitForState(page, (s) => s.stars === 71, '+6 estrelas');
+  await expect(page.getByText(/^Você ganhou: 6 estrelas, 1 pá/).first()).toBeVisible();
+  await expect(tudo).toHaveCount(0);
+});

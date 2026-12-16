@@ -91,6 +91,12 @@ class GameFeedback {
     _play('lose.wav', volume: 0.6);
   }
 
+  /// A star lands on the balance; [nota] (1 to 5) rises as they arrive.
+  void estrela(int nota) {
+    _play('clear${nota.clamp(1, 5)}.wav', volume: 0.35);
+    if (store.hapticsOn) HapticFeedback.selectionClick();
+  }
+
   void revive() => _play('revive.wav');
   void click() => _play('click.wav', volume: 0.5);
 }

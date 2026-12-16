@@ -12,6 +12,7 @@ import '../services/progress_store.dart';
 import '../ui/palette.dart';
 import '../ui/typography.dart';
 import '../ui/bau_abertura.dart';
+import '../ui/estrelas_voando.dart';
 import '../ui/widgets.dart';
 import '../ui/premio.dart';
 import 'passe_sheet.dart';
@@ -48,16 +49,19 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
     }
   }
 
-  Future<void> _claimMission(DailyMission m) async {
+  final _saldo = GlobalKey<SaldoEstrelasState>();
+  final _bau = GlobalKey();
+
+  Future<void> _claimMission(DailyMission m, Rect origem) async {
     widget.services.feedback.praise(2);
     final ok = await DailyMissionsManager.claimMission(
       widget.services.store,
       m,
       _today,
     );
-    if (ok && mounted) {
-      setState(() {});
-    }
+    if (!ok || !mounted) return;
+    setState(() {});
+    _saldo.currentState?.receber(m.rewardStars, origem);
   }
 
   Future<void> _claimChest() async {
@@ -67,13 +71,23 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
     );
     if (!mounted) return;
     setState(() {});
+    // The stars wait until the chest's own show is over.
+    const estrelas = DailyMissionsManager.chestStarsReward;
+    _saldo.currentState?.segurar(estrelas);
     await showBauAbertura(
       context,
       widget.services,
       item: unlocked,
-      estrelas: DailyMissionsManager.chestStarsReward,
+      estrelas: estrelas,
     );
+    if (!mounted) return;
+    _saldo.currentState?.lancar(estrelas, _retangulo(_bau));
   }
+
+  Rect _retangulo(GlobalKey chave) => switch (chave.currentContext) {
+    final c? => retanguloDe(c),
+    null => Rect.zero,
+  };
 
   void _abrirPresente() {
     final services = widget.services;
@@ -91,7 +105,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
         child: Text(
           tr('Você já tem todos os itens do baú: ele dá 5 estrelas.'),
           textAlign: TextAlign.center,
-          style: bodyText(12, color: Palette.textDim),
+          style: bodyText(14, color: Palette.text),
         ),
       );
     }
@@ -109,7 +123,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
               '${tr('Um destes itens que você ainda não tem, escolhido pelo dia. '
               'O baú é grátis e não se compra.')}\n\n'
               '${pool.map((c) => '• ${c.label} (${c.raridade.label})').join('\n')}',
-              style: bodyText(13, color: Palette.textDim),
+              style: bodyText(15, color: Palette.text),
             ),
           ),
           actions: [
@@ -125,324 +139,329 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
       ),
       child: Text(
         tr('Pode sair 1 de {n} itens · Ver lista', {'n': pool.length}),
-        style: bodyText(12, color: Palette.accent),
+        style: bodyText(14, color: Palette.accent),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final store = widget.services.store;
+    final services = widget.services;
+    final store = services.store;
     final missions = DailyMissionsManager.missionsFor(store, _today);
-    final streak = store.missionsStreak(_today);
-    final chestAvailable = DailyMissionsManager.isChestAvailable(store, _today);
-    final chestClaimed = DailyMissionsManager.isChestClaimed(store, _today);
-
-    var completedCount = 0;
-    for (final m in missions) {
-      if (DailyMissionsManager.isCompleted(store, m, _today)) {
-        completedCount++;
-      }
-    }
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: CardPanel(
-          // Scrolls on short phones (360x640): the bonus chest at the
-          // bottom was cut off when a mission's text took two lines.
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 460),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+        decoration: BoxDecoration(
+          color: Palette.panel,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Palette.panelEdge, width: 2),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x80000000),
+              blurRadius: 30,
+              offset: Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _cabecalho(),
+            const SizedBox(height: 4),
+            // The balance stays on screen: the claimed stars fly to it.
+            Row(
               children: [
-                // Header
-                Row(
-                  children: [
-                    Image.asset(
-                      'art/missions/icone-missoes-128.png',
-                      width: 28,
-                      height: 28,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.assignment_turned_in_rounded,
-                        color: Color(0xFF818CF8),
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Semantics(
-                      header: true,
-                      label: tr('Missões Diárias'),
-                      child: Text(
-                        tr('Missões Diárias'),
-                        style: displayText(20, color: Palette.text),
-                      ),
-                    ),
-                    const Spacer(),
-                    Semantics(
-                      button: true,
-                      label: tr('Fechar'),
-                      // No tooltip: it would read "Fechar" a second time.
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Palette.textDim,
-                        ),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-
-                // Streak indicator & Wardrobe shortcut
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x33EF4444),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.local_fire_department_rounded,
-                            color: Color(0xFFEF4444),
-                            size: 16,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            trN(streak, '{n} dia', '{n} dias'),
-                            semanticsLabel: trN(
-                              streak,
-                              '{n} dia de sequência',
-                              '{n} dias de sequência',
-                            ),
-                            style: displayText(12, color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    _PasseChip(
-                      prontas: PasseDoCapi.prontas(store, DateTime.now()),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        showPasse(context, widget.services);
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: () {
-                        final nav = Navigator.of(context);
-                        nav.pop();
-                        WardrobeScreen.show(nav.context, widget.services);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0x33F59E0B),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0x55F59E0B)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.checkroom_rounded,
-                              color: Color(0xFFF59E0B),
-                              size: 16,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              tr('Guarda-Roupa'),
-                              style: displayText(
-                                12,
-                                color: const Color(0xFFF59E0B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                // The daily gift, if not taken yet today.
-                if (Presentes.disponivel(store, DateTime.now())) ...[
-                  const SizedBox(height: 10),
-                  Semantics(
-                    button: true,
-                    label: tr('Abrir o presente do dia'),
-                    excludeSemantics: true,
-                    onTap: _abrirPresente,
-                    child: GestureDetector(
-                      onTap: _abrirPresente,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0x33FFC94D),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Palette.accent),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.card_giftcard_rounded,
-                              color: Palette.accent,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                tr('Presente do dia {n} esperando!', {
-                                  'n':
-                                      PresenteDiario.dia(
-                                        store,
-                                        DateTime.now(),
-                                      ) +
-                                      1,
-                                }),
-                                style: displayText(13, color: Palette.text),
-                              ),
-                            ),
-                            Text(
-                              tr('Abrir'),
-                              style: displayText(13, color: Palette.accent),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
-
-                // Mission Cards
-                for (final m in missions) ...[
-                  _buildMissionCard(m, store),
-                  const SizedBox(height: 8),
-                ],
-
-                const SizedBox(height: 10),
-
-                // Daily Chest Section
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0x331E3A8A), Color(0x330F172A)],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: chestAvailable
-                          ? const Color(0xFFFACC15)
-                          : const Color(0x3338BDF8),
-                      width: chestAvailable ? 2 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        'art/missions/icone-bau-128.png',
-                        width: 56,
-                        height: 56,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              label: tr('Baú do Capi'),
-                              child: Text(
-                                tr('Baú do Capi'),
-                                style: displayText(16, color: Colors.white),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            if (chestClaimed)
-                              Text(
-                                tr('Aberto! Volte amanhã'),
-                                style: bodyText(
-                                  12,
-                                  color: const Color(0xFF34D399),
-                                ),
-                              )
-                            else if (chestAvailable)
-                              Text(
-                                tr('Pronto para abrir! (+5★ e um item)'),
-                                style: bodyText(
-                                  12,
-                                  color: const Color(0xFFFDE047),
-                                ),
-                              )
-                            else
-                              Text(
-                                tr('Complete as 3 missões ({n}/3)', {
-                                  'n': completedCount,
-                                }),
-                                style: bodyText(12, color: Palette.textDim),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (chestAvailable)
-                        Semantics(
-                          button: true,
-                          label: tr('Abrir Baú do Capi'),
-                          child: ElevatedButton(
-                            onPressed: _claimChest,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFF59E0B),
-                              foregroundColor: const Color(0xFF3A1D0D),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text(
-                              tr('Abrir!'),
-                              style: displayText(
-                                14,
-                                color: const Color(0xFF3A1D0D),
-                              ),
-                            ),
-                          ),
-                        )
-                      else if (chestClaimed)
-                        const Icon(
-                          Icons.check_circle_rounded,
-                          color: Color(0xFF34D399),
-                          size: 28,
-                        ),
-                    ],
-                  ),
-                ),
-                // No surprises: the chest shows every item it can give.
-                if (!chestClaimed) _chestPoolLine(store),
-                if (widget.services.ads.hasVideoAds) ...[
-                  const SizedBox(height: 10),
-                  _bauBonus(store),
-                ],
+                SaldoEstrelas(key: _saldo, services: services),
+                const Spacer(),
+                _sequencia(store.missionsStreak(_today)),
               ],
             ),
+            const SizedBox(height: 10),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // The daily gift, if not taken yet today.
+                    if (Presentes.disponivel(store, DateTime.now())) ...[
+                      _presente(store),
+                      const SizedBox(height: 8),
+                    ],
+                    for (final m in missions) ...[
+                      _buildMissionCard(m, store),
+                      const SizedBox(height: 8),
+                    ],
+                    _bauDoDia(store, missions),
+                    if (services.ads.hasVideoAds) ...[
+                      const SizedBox(height: 8),
+                      _bauBonus(store),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _atalhos(store),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cabecalho() => Row(
+    children: [
+      const Icon(
+        Icons.assignment_turned_in_rounded,
+        color: Color(0xFF9DA5FF),
+        size: 30,
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Semantics(
+          header: true,
+          label: tr('Missões Diárias'),
+          excludeSemantics: true,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(tr('Missões Diárias'), style: displayText(24)),
           ),
         ),
       ),
+      // Its own node: merged into the dialog's, it would lose its name.
+      Semantics(
+        container: true,
+        button: true,
+        label: tr('Fechar'),
+        excludeSemantics: true,
+        onTap: () => Navigator.of(context).pop(),
+        child: IconButton(
+          icon: const Icon(Icons.close_rounded, color: Palette.text, size: 28),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+    ],
+  );
+
+  Widget _sequencia(int dias) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Icon(
+        Icons.local_fire_department_rounded,
+        color: Palette.accentDeep,
+        size: 24,
+      ),
+      const SizedBox(width: 4),
+      Text(
+        trN(dias, '{n} dia', '{n} dias'),
+        semanticsLabel: trN(
+          dias,
+          '{n} dia de sequência',
+          '{n} dias de sequência',
+        ),
+        style: displayText(17),
+      ),
+    ],
+  );
+
+  Widget _presente(ProgressStore store) => Semantics(
+    button: true,
+    label: tr('Abrir o presente do dia'),
+    excludeSemantics: true,
+    onTap: _abrirPresente,
+    child: GestureDetector(
+      onTap: _abrirPresente,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: const Color(0x33FFC94D),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Palette.accent, width: 2),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.card_giftcard_rounded,
+              color: Palette.accent,
+              size: 30,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                tr('Presente do dia {n} esperando!', {
+                  'n': PresenteDiario.dia(store, DateTime.now()) + 1,
+                }),
+                style: displayText(16),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              height: 40,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Palette.accent,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Palette.darken(Palette.accent, 0.35),
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                tr('Abrir'),
+                style: displayText(17, color: const Color(0xFF3A2200)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// The day's chest: one step lit per mission done, then a big button.
+  Widget _bauDoDia(ProgressStore store, List<DailyMission> missions) {
+    final pronto = DailyMissionsManager.isChestAvailable(store, _today);
+    final aberto = DailyMissionsManager.isChestClaimed(store, _today);
+    final feitas = missions
+        .where((m) => DailyMissionsManager.isCompleted(store, m, _today))
+        .length;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: pronto ? const Color(0x33FFC94D) : const Color(0xFF1B2050),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: pronto ? Palette.accent : Palette.panelEdge,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              CustomPaint(
+                key: _bau,
+                size: const Size.square(76),
+                painter: BauPainter(
+                  tampa: aberto ? 1 : 0,
+                  brilho: pronto ? 0.8 : 0,
+                  cor: Palette.accent,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr('Baú do Capi'), style: displayText(20)),
+                    const SizedBox(height: 2),
+                    Text(
+                      aberto
+                          ? tr('Aberto! Volte amanhã')
+                          : pronto
+                          ? tr('Pronto para abrir! (+5★ e um item)')
+                          : tr('Complete as 3 missões ({n}/3)', {'n': feitas}),
+                      style: bodyText(
+                        15,
+                        color: aberto
+                            ? Palette.good
+                            : pronto
+                            ? Palette.accent
+                            : Palette.text,
+                      ),
+                    ),
+                    if (!aberto && !pronto) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (var i = 0; i < missions.length; i++)
+                            Expanded(
+                              child: Container(
+                                height: 10,
+                                margin: EdgeInsets.only(left: i == 0 ? 0 : 5),
+                                decoration: BoxDecoration(
+                                  color: i < feitas
+                                      ? Palette.good
+                                      : const Color(0x33FFFFFF),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (aberto)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Palette.good,
+                  size: 34,
+                ),
+            ],
+          ),
+          if (pronto) ...[
+            const SizedBox(height: 10),
+            ChunkyButton(
+              label: tr('Abrir!'),
+              semanticLabel: tr('Abrir Baú do Capi'),
+              icon: Icons.lock_open_rounded,
+              onTap: _claimChest,
+            ),
+          ],
+          // No surprises: the chest shows every item it can give.
+          if (!aberto) _chestPoolLine(store),
+        ],
+      ),
+    );
+  }
+
+  /// Where the prizes go: the Passe and the wardrobe, always in reach.
+  Widget _atalhos(ProgressStore store) {
+    final prontas = PasseDoCapi.prontas(store, DateTime.now());
+    return Row(
+      children: [
+        Expanded(
+          child: _Atalho(
+            icone: Icons.military_tech_rounded,
+            texto: tr('Passe'),
+            cor: Palette.darken(Palette.blocks[6], 0.2),
+            rotulo: prontas > 0
+                ? tr('Passe do Capi, {n} prêmios para pegar', {'n': prontas})
+                : tr('Passe do Capi'),
+            prontas: prontas,
+            onTap: () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              showPasse(nav.context, widget.services);
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Atalho(
+            icone: Icons.checkroom_rounded,
+            texto: tr('Guarda-Roupa'),
+            cor: Palette.blocks[5],
+            rotulo: tr('Guarda-Roupa'),
+            onTap: () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              WardrobeScreen.show(nav.context, widget.services);
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -450,65 +469,89 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
   /// up front: nothing random.
   Widget _bauBonus(ProgressStore store) {
     final aberto = store.isBonusChestClaimed(_today);
-    return Semantics(
-      button: !aberto,
-      label: aberto
-          ? tr('Baú bônus aberto. Volte amanhã')
-          : tr('Abrir baú bônus: +{n} estrelas com vídeo', {
-              'n': bauBonusEstrelas,
-            }),
-      excludeSemantics: true,
-      onTap: aberto ? null : _abrirBauBonus,
-      child: Material(
-        color: const Color(0x2234D399),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: aberto ? null : _abrirBauBonus,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.smart_display_rounded,
-                  color: Color(0xFF34D399),
-                  size: 28,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    aberto
-                        ? tr('Baú bônus aberto! Volte amanhã')
-                        : tr('Baú bônus: +{n}★ com um vídeo', {
-                            'n': bauBonusEstrelas,
-                          }),
-                    style: displayText(14, color: Colors.white),
-                  ),
-                ),
-                if (aberto)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF34D399),
-                  )
-                else
-                  const Icon(
-                    Icons.play_circle_fill_rounded,
-                    color: Color(0xFF34D399),
-                  ),
-              ],
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B2050),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Palette.panelEdge, width: 2),
+      ),
+      child: Row(
+        children: [
+          // The chest with its star: what is inside, before the video.
+          SizedBox.square(
+            dimension: 60,
+            child: CustomPaint(
+              painter: BauPainter(
+                tampa: aberto ? 1 : 0,
+                brilho: 0,
+                cor: Palette.accent,
+              ),
+              child: aberto
+                  ? null
+                  : const Align(
+                      alignment: Alignment(1.3, 1.2),
+                      child: PilhaEstrelas(quantidade: 1, size: 34),
+                    ),
             ),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Semantics(
+              container: true,
+              label: aberto ? tr('Baú bônus aberto. Volte amanhã') : null,
+              excludeSemantics: aberto,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr('Baú bônus'), style: displayText(18)),
+                  const SizedBox(height: 2),
+                  Text(
+                    aberto ? tr('Aberto! Volte amanhã') : tr('Veja um vídeo'),
+                    style: bodyText(
+                      15,
+                      color: aberto ? Palette.good : Palette.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (aberto)
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Palette.good,
+              size: 34,
+            )
+          else
+            SizedBox(
+              key: _bonus,
+              width: 112,
+              child: ChunkyButton(
+                label: '+$bauBonusEstrelas ★',
+                semanticLabel: tr('Abrir baú bônus: +{n} estrelas com vídeo', {
+                  'n': bauBonusEstrelas,
+                }),
+                icon: Icons.smart_display_rounded,
+                color: Palette.good,
+                textColor: const Color(0xFF0B3D1A),
+                onTap: _abrirBauBonus,
+              ),
+            ),
+        ],
       ),
     );
   }
 
+  final _bonus = GlobalKey();
   bool _abrindoBonus = false;
 
   Future<void> _abrirBauBonus() async {
     final store = widget.services.store;
     if (_abrindoBonus || store.isBonusChestClaimed(_today)) return;
     _abrindoBonus = true;
+    final origem = _retangulo(_bonus);
     try {
       final ok = await widget.services.ads.rewarded(
         context,
@@ -519,6 +562,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
       await store.addStars(bauBonusEstrelas);
       widget.services.feedback.praise(3);
       if (mounted) {
+        _saldo.currentState?.receber(bauBonusEstrelas, origem);
         mostrarPremio(
           context,
           tr('+{n} ★ do baú extra!', {'n': bauBonusEstrelas}),
@@ -532,205 +576,194 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
   }
 
   Widget _buildMissionCard(DailyMission m, ProgressStore store) {
-    final prog = store.dailyMissionProgress(_today, m.index);
-    final isDone = DailyMissionsManager.isCompleted(store, m, _today);
-    final isClaimed = DailyMissionsManager.isClaimed(store, m, _today);
-    final ratio = (prog / m.target).clamp(0.0, 1.0);
+    final pronta = DailyMissionsManager.isCompleted(store, m, _today);
+    final pega = DailyMissionsManager.isClaimed(store, m, _today);
+    final resgatar = pronta && !pega;
+    final (icone, cor) = switch (m.type) {
+      DailyMissionType.clearLines => (
+        Icons.table_rows_rounded,
+        Palette.blocks[4],
+      ),
+      DailyMissionType.makeCombos => (Icons.bolt_rounded, Palette.blocks[1]),
+      DailyMissionType.playLevels => (Icons.flag_rounded, Palette.blocks[3]),
+      DailyMissionType.playEndless => (
+        Icons.all_inclusive_rounded,
+        Palette.blocks[6],
+      ),
+      DailyMissionType.playBlitz => (Icons.timer_rounded, Palette.blocks[0]),
+      DailyMissionType.playTower => (
+        Icons.location_city_rounded,
+        Palette.blocks[5],
+      ),
+    };
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0x22FFFFFF),
-        borderRadius: BorderRadius.circular(14),
+        color: resgatar
+            ? const Color(0x3351CF66)
+            : pega
+            ? const Color(0x11FFFFFF)
+            : const Color(0x1FFFFFFF),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDone ? const Color(0x4434D399) : const Color(0x11FFFFFF),
+          color: resgatar ? Palette.good : const Color(0x1FFFFFFF),
+          width: 2,
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: pega ? Palette.darken(cor, 0.55) : cor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  icone,
+                  color: pega ? Colors.white60 : Colors.white,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   m.description,
-                  style: displayText(14, color: Palette.text),
+                  style: displayText(
+                    17,
+                    color: pega ? Palette.textDim : Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              if (isClaimed)
+              if (pega)
                 Semantics(
                   label: tr('Concluída'),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0x2234D399),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.check_rounded,
-                          color: Color(0xFF34D399),
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          tr('Concluída'),
-                          style: displayText(
-                            11,
-                            color: const Color(0xFF34D399),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: const Icon(
+                    Icons.check_circle_rounded,
+                    color: Palette.good,
+                    size: 34,
                   ),
                 )
-              else if (isDone)
-                Semantics(
-                  button: true,
-                  label: tr('Resgatar {n} estrelas', {'n': m.rewardStars}),
-                  child: ElevatedButton(
-                    onPressed: () => _claimMission(m),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      tr('+{n}★ Resgatar', {'n': m.rewardStars}),
-                      style: displayText(12, color: Colors.white),
-                    ),
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0x22FBBF24),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '+${m.rewardStars}★',
-                    style: displayText(12, color: const Color(0xFFFBBF24)),
-                  ),
+              else if (!resgatar) ...[
+                // What it pays, next to what it asks.
+                Text(
+                  '+${m.rewardStars}',
+                  style: displayText(20, color: Palette.accent),
                 ),
+                const SizedBox(width: 3),
+                const PilhaEstrelas(quantidade: 1, size: 26),
+              ],
             ],
           ),
-          const SizedBox(height: 6),
-          // Progress bar
-          Stack(
-            children: [
-              Container(
-                height: 8,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0x33000000),
-                  borderRadius: BorderRadius.circular(4),
-                ),
+          if (resgatar) ...[
+            const SizedBox(height: 10),
+            Builder(
+              builder: (botao) => ChunkyButton(
+                label: tr('Resgatar +{n}', {'n': m.rewardStars}),
+                semanticLabel: tr('Resgatar {n} estrelas', {
+                  'n': m.rewardStars,
+                }),
+                icon: Icons.star_rounded,
+                color: Palette.good,
+                textColor: const Color(0xFF0B3D1A),
+                onTap: () => _claimMission(m, retanguloDe(botao)),
               ),
-              FractionallySizedBox(
-                widthFactor: ratio,
-                child: Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF38BDF8), Color(0xFF34D399)],
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                tr(m.type.shortTitle),
-                style: bodyText(12, color: Palette.textDim),
-              ),
-              Text(
-                '$prog / ${m.target}',
-                style: displayText(
-                  11,
-                  color: isDone ? const Color(0xFF34D399) : Palette.textDim,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ] else if (!pega) ...[
+            const SizedBox(height: 10),
+            _barra(store.dailyMissionProgress(_today, m.index), m.target, cor),
+          ],
         ],
       ),
     );
   }
+
+  /// The progress, with the count written over the bar.
+  Widget _barra(int feito, int alvo, Color cor) => ClipRRect(
+    borderRadius: BorderRadius.circular(11),
+    child: SizedBox(
+      height: 22,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: Color(0x66000000)),
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: (feito / alvo).clamp(0.0, 1.0),
+            child: ColoredBox(color: Palette.darken(cor, 0.15)),
+          ),
+          Center(
+            child: Text(
+              '${formatInt(feito)} / ${formatInt(alvo)}',
+              style: displayText(14, color: Colors.white, shadows: textDrop),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
-/// Opens the Passe do Capi; a dot shows rewards waiting.
-class _PasseChip extends StatelessWidget {
-  const _PasseChip({required this.prontas, required this.onTap});
+/// A shortcut at the bottom; a badge counts the rewards waiting.
+class _Atalho extends StatelessWidget {
+  const _Atalho({
+    required this.icone,
+    required this.texto,
+    required this.rotulo,
+    required this.cor,
+    required this.onTap,
+    this.prontas = 0,
+  });
+  final IconData icone;
+  final String texto;
+
+  /// What a screen reader says.
+  final String rotulo;
+  final Color cor;
   final int prontas;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: prontas > 0
-        ? tr('Passe do Capi, {n} prêmios para pegar', {'n': prontas})
-        : tr('Passe do Capi'),
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0x33FFC94D),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0x88FFC94D)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.military_tech_rounded,
-              color: Palette.accent,
-              size: 16,
-            ),
-            const SizedBox(width: 4),
-            Text(tr('Passe'), style: displayText(12, color: Palette.accent)),
-            if (prontas > 0) ...[
-              const SizedBox(width: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      ChunkyButton(
+        label: texto,
+        semanticLabel: rotulo,
+        icon: icone,
+        color: cor,
+        textColor: Colors.white,
+        onTap: onTap,
+      ),
+      if (prontas > 0)
+        Positioned(
+          top: -8,
+          right: -4,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 28),
+                height: 28,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
                 decoration: BoxDecoration(
-                  color: Palette.danger,
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFFD63031),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white, width: 2),
                 ),
                 child: Text(
                   '$prontas',
-                  style: displayText(12, color: Colors.white),
+                  style: displayText(15, color: Colors.white),
                 ),
               ),
-            ],
-          ],
+            ),
+          ),
         ),
-      ),
-    ),
+    ],
   );
 }
