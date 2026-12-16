@@ -288,6 +288,20 @@ abstract final class Novidades {
         DestinoNovidade.blitz,
       ),
     ],
+    21: [
+      Novidade(
+        'Missões e Passe de cara nova',
+        'Os prêmios aparecem de verdade, os botões cresceram e as estrelas '
+            'voam até o seu saldo quando você resgata.',
+        DestinoNovidade.missoes,
+      ),
+      Novidade(
+        'Resgate tudo com um toque',
+        'No Passe do Capi, um botão só pega todos os prêmios que já estão '
+            'prontos.',
+        DestinoNovidade.passe,
+      ),
+    ],
   };
 
   /// How many are shown at once.

@@ -338,6 +338,21 @@ const Map<String, String> enMenu = {
   '+{n} ★ do baú extra!': '+{n} ★ from the bonus chest!',
   'Concluída': 'Done',
   'Resgatar {n} estrelas': 'Claim {n} stars',
+  'Resgatar +{n}': 'Claim +{n}',
+  'Resgatar': 'Claim',
+  'Resgatar {n} prêmio': 'Claim {n} prize',
+  'Resgatar {n} prêmios': 'Claim {n} prizes',
+  'Você ganhou!': 'You got it!',
+  'Completo!': 'Complete!',
+  'Ganhe estrelas jogando para subir de nível!':
+      'Earn stars by playing to level up!',
+  'Missões e Passe de cara nova': 'A new look for Missions and the Pass',
+  'Os prêmios aparecem de verdade, os botões cresceram e as estrelas voam até o seu saldo quando você resgata.':
+      'You see the real prizes, the buttons are bigger, and the stars fly to '
+      'your balance when you claim them.',
+  'Resgate tudo com um toque': 'Claim everything with one tap',
+  'No Passe do Capi, um botão só pega todos os prêmios que já estão prontos.':
+      'In the Capi Pass, a single button claims every prize that is ready.',
   '+{n}★ Resgatar': '+{n}★ Claim',
   'Passe do Capi, {n} prêmios para pegar': 'Capi Pass, {n} rewards to claim',
   'Passe do Capi': 'Capi Pass',
@@ -827,6 +842,22 @@ const Map<String, String> esMenu = {
   '+{n} ★ do baú extra!': '¡+{n} ★ del cofre extra!',
   'Concluída': 'Completada',
   'Resgatar {n} estrelas': 'Reclamar {n} estrellas',
+  'Resgatar +{n}': 'Reclamar +{n}',
+  'Resgatar': 'Reclamar',
+  'Resgatar {n} prêmio': 'Reclamar {n} premio',
+  'Resgatar {n} prêmios': 'Reclamar {n} premios',
+  'Você ganhou!': '¡Ganaste!',
+  'Completo!': '¡Completo!',
+  'Ganhe estrelas jogando para subir de nível!':
+      '¡Gana estrellas jugando para subir de nivel!',
+  'Missões e Passe de cara nova': 'Misiones y Pase con nuevo aspecto',
+  'Os prêmios aparecem de verdade, os botões cresceram e as estrelas voam até o seu saldo quando você resgata.':
+      'Los premios se ven de verdad, los botones son más grandes y las '
+      'estrellas vuelan hasta tu saldo cuando los reclamas.',
+  'Resgate tudo com um toque': 'Reclama todo con un toque',
+  'No Passe do Capi, um botão só pega todos os prêmios que já estão prontos.':
+      'En el Pase de Capi, un solo botón reclama todos los premios que ya '
+      'están listos.',
   '+{n}★ Resgatar': '+{n}★ Reclamar',
   'Passe do Capi, {n} prêmios para pegar':
       'Pase de Capi, {n} premios por reclamar',

@@ -9,7 +9,9 @@ import '../services/progress_store.dart';
 import '../shop/loja_service.dart';
 import '../shop/produtos.dart';
 import '../ui/capi.dart';
+import '../ui/estrelas_voando.dart';
 import '../ui/palette.dart';
+import '../ui/recompensa_arte.dart';
 import '../ui/typography.dart';
 import '../ui/widgets.dart';
 
@@ -17,6 +19,10 @@ import '../ui/widgets.dart';
 /// side, every reward visible from the start.
 Future<void> showPasse(BuildContext context, AppServices services) {
   Analytics.event('screen_open', {'screen': 'passe'});
+  // Almost the whole screen, below the status bar (the sheet itself does
+  // not see that padding).
+  final tela = MediaQuery.of(context);
+  final altura = tela.size.height - tela.padding.top - 12;
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -24,7 +30,7 @@ Future<void> showPasse(BuildContext context, AppServices services) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (context) => _Passe(services: services),
+    builder: (context) => _Passe(services: services, altura: altura),
   );
 }
 
@@ -32,8 +38,9 @@ Future<void> showPasse(BuildContext context, AppServices services) {
 typedef _ItemDaTemporada = ({Cosmetic item, String origem});
 
 class _Passe extends StatefulWidget {
-  const _Passe({required this.services});
+  const _Passe({required this.services, required this.altura});
   final AppServices services;
+  final double altura;
 
   @override
   State<_Passe> createState() => _PasseState();
@@ -49,8 +56,11 @@ class _PasseState extends State<_Passe> {
   ProgressStore get _store => widget.services.store;
   LojaService get _loja => widget.services.loja;
 
-  /// Height of one level on the track.
-  static const _alturaNivel = 60.0;
+  /// Height of one level on the track: taller with a button to claim.
+  static const _alturaNivel = 104.0;
+  static const _alturaPronto = 142.0;
+
+  final _saldo = GlobalKey<SaldoEstrelasState>();
 
   /// Width of the track's middle column (the line, the levels and Capi).
   static const _larguraTrilha = 50.0;
@@ -72,18 +82,35 @@ class _PasseState extends State<_Passe> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _pegar(int n, {required bool premium}) async {
+  Future<void> _pegar(int n, Rect origem, {required bool premium}) async {
+    final agora = DateTime.now();
     final ok = await PasseDoCapi.pegar(
       _store,
-      DateTime.now(),
+      agora,
       n,
       trilhaPremium: premium,
     );
     if (!ok || !mounted) return;
-    widget.services.feedback.praise(2);
-    final nivel = PasseDoCapi.trilha(DateTime.now())[n - 1];
-    final r = premium ? nivel.premium : nivel.gratis;
-    setState(() => _aviso = tr('Você ganhou: {premio}!', {'premio': r.texto}));
+    final nivel = PasseDoCapi.trilha(agora)[n - 1];
+    _ganhou([premium ? nivel.premium : nivel.gratis], origem);
+  }
+
+  Future<void> _pegarTudo(Rect origem) async {
+    final premios = await PasseDoCapi.pegarTudo(_store, DateTime.now());
+    if (premios.isEmpty || !mounted) return;
+    _ganhou(premios, origem);
+  }
+
+  /// Shows the prizes big and sends the stars flying to the balance.
+  void _ganhou(List<Recompensa> premios, Rect origem) {
+    widget.services.feedback.praise(premios.length > 1 ? 3 : 2);
+    setState(() {});
+    mostrarGanho(context, premios);
+    for (final r in premios) {
+      if (r.item == null && r.ferramenta == null) {
+        _saldo.currentState?.receber(r.quantidade, origem);
+      }
+    }
   }
 
   Future<void> _comprar() async {
@@ -91,6 +118,11 @@ class _PasseState extends State<_Passe> {
     setState(() => _comprando = true);
     final r = await _loja.comprar(Produto.passeCapi);
     if (!mounted) return;
+    if (r == ResultadoCompra.ok) {
+      if (_exclusivo case final item?) {
+        mostrarGanho(context, [Recompensa.item(item.id)]);
+      }
+    }
     setState(() {
       _comprando = false;
       _aviso = switch (r) {
@@ -151,33 +183,43 @@ class _PasseState extends State<_Passe> {
     final dentro = nivel >= PasseDoCapi.niveis ? porNivel : pontos % porNivel;
     final itens = _itensDaTemporada(agora);
 
+    final prontas = PasseDoCapi.prontas(_store, agora);
+
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-        ),
+        constraints: BoxConstraints(maxHeight: widget.altura),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   const Icon(
                     Icons.military_tech_rounded,
                     color: Palette.accent,
-                    size: 28,
+                    size: 30,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(
-                        tr('Passe do Capi'),
-                        style: displayText(22, color: Palette.text),
+                      label: tr('Passe do Capi'),
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          tr('Passe do Capi'),
+                          style: displayText(24),
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  // Always on screen: the claimed stars fly to it.
+                  SaldoEstrelas(key: _saldo, services: widget.services),
                   Semantics(
                     button: true,
                     label: tr('Fechar'),
@@ -186,7 +228,8 @@ class _PasseState extends State<_Passe> {
                     child: IconButton(
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: Palette.textDim,
+                        color: Palette.text,
+                        size: 28,
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -202,27 +245,45 @@ class _PasseState extends State<_Passe> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _contagem(agora, tema, temporada),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       _progresso(nivel, dentro, porNivel),
                       if (itens.isNotEmpty) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         _destaque(itens),
                       ],
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       premium ? _premiumAtivo() : _premiumCta(agora),
                       if (_aviso != null) ...[
                         const SizedBox(height: 6),
-                        _texto(_aviso!, bodyText(13, color: Palette.good)),
+                        _texto(_aviso!, bodyText(15, color: Palette.good)),
                       ],
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       _cabecalhoTrilha(premium),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       for (var n = 1; n <= PasseDoCapi.niveis; n++)
                         _linha(n, nivel, premium),
                     ],
                   ),
                 ),
               ),
+              // Prizes waiting anywhere on the track: one button, always
+              // in reach.
+              if (prontas > 0) ...[
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (botao) => ChunkyButton(
+                    label: trN(
+                      prontas,
+                      'Resgatar {n} prêmio',
+                      'Resgatar {n} prêmios',
+                    ),
+                    icon: Icons.redeem_rounded,
+                    color: Palette.good,
+                    textColor: const Color(0xFF0B3D1A),
+                    onTap: () => _pegarTudo(retanguloDe(botao)),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -273,7 +334,7 @@ class _PasseState extends State<_Passe> {
               {'t': temporada},
             );
     }
-    final cor = ultimoDia ? Palette.accentDeep : Palette.textDim;
+    final cor = ultimoDia ? Palette.accentDeep : Palette.text;
     return Semantics(
       container: true,
       label: texto,
@@ -288,7 +349,7 @@ class _PasseState extends State<_Passe> {
               texto,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: bodyText(13, color: cor),
+              style: bodyText(14, color: cor),
             ),
           ),
         ],
@@ -303,29 +364,38 @@ class _PasseState extends State<_Passe> {
       children: [
         _texto(
           tr('Nível {n} de {total}', {'n': nivel, 'total': PasseDoCapi.niveis}),
-          displayText(16, color: Palette.accent),
+          displayText(20, color: Palette.accent),
         ),
         const SizedBox(height: 4),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: dentro / porNivel,
-            minHeight: 10,
-            backgroundColor: const Color(0x22FFFFFF),
-            color: Palette.accent,
+          borderRadius: BorderRadius.circular(11),
+          child: SizedBox(
+            height: 22,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                LinearProgressIndicator(
+                  value: dentro / porNivel,
+                  backgroundColor: const Color(0x33FFFFFF),
+                  color: Palette.accentDeep,
+                ),
+                Center(
+                  child: Text(
+                    completo ? tr('Completo!') : '$dentro / $porNivel',
+                    style: displayText(14, shadows: textDrop),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           completo
               ? tr('Passe completo nesta temporada!')
-              : tr(
-                  'Cada estrela ganha jogando vale 1 ponto: '
-                  '{feitos}/{total} para o próximo nível.',
-                  {'feitos': dentro, 'total': porNivel},
-                ),
+              : tr('Ganhe estrelas jogando para subir de nível!'),
           textAlign: TextAlign.center,
-          style: bodyText(12, color: Palette.textDim),
+          style: bodyText(14, color: Palette.text),
         ),
       ],
     );
@@ -348,64 +418,68 @@ class _PasseState extends State<_Passe> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: item.raridade.color, width: 1.6),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Capi(
-            size: 68,
-            mood: CapiMood.cheer,
-            look: CapiLook.of(_store).wearing(item),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  container: true,
-                  label: tr('{item}, {raridade}: {origem}', {
-                    'item': item.label,
-                    'raridade': item.raridade.label.toLowerCase(),
-                    'origem': escolhido.origem,
-                  }),
-                  excludeSemantics: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: displayText(16, color: item.raridade.color),
-                      ),
-                      Text(
-                        tem
-                            ? tr('{raridade} · já é seu', {
-                                'raridade': item.raridade.label,
-                              })
-                            : '${item.raridade.label} · ${escolhido.origem}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: bodyText(12, color: Palette.textDim),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+          Row(
+            children: [
+              Capi(
+                size: 84,
+                mood: CapiMood.cheer,
+                look: CapiLook.of(_store).wearing(item),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final e in itens) _miniatura(e, e.item == item),
+                    Semantics(
+                      container: true,
+                      label: tr('{item}, {raridade}: {origem}', {
+                        'item': item.label,
+                        'raridade': item.raridade.label.toLowerCase(),
+                        'origem': escolhido.origem,
+                      }),
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: displayText(19, color: item.raridade.color),
+                          ),
+                          Text(
+                            tem
+                                ? tr('{raridade} · já é seu', {
+                                    'raridade': item.raridade.label,
+                                  })
+                                : '${item.raridade.label} · ${escolhido.origem}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: bodyText(14, color: Palette.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        for (final e in itens) _miniatura(e, e.item == item),
+                      ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  tr('Só neste mês. Depois, é seu para sempre.'),
-                  maxLines: 2,
-                  style: bodyText(12, color: Palette.textDim),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Só neste mês. Depois, é seu para sempre.'),
+            textAlign: TextAlign.center,
+            style: bodyText(14, color: Palette.text),
           ),
         ],
       ),
@@ -476,13 +550,13 @@ class _PasseState extends State<_Passe> {
     padding: const EdgeInsets.only(top: 2),
     child: Row(
       children: [
-        Icon(icone, size: 15, color: Palette.accent),
+        Icon(icone, size: 18, color: Palette.accent),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             texto,
             maxLines: 2,
-            style: bodyText(12, color: Palette.text),
+            style: bodyText(14, color: Palette.text),
           ),
         ),
       ],
@@ -501,7 +575,7 @@ class _PasseState extends State<_Passe> {
       children: [
         Text(
           tr('Premium ativo nesta temporada'),
-          style: displayText(13, color: Palette.accent),
+          style: displayText(16, color: Palette.accent),
         ),
         _vantagens(),
       ],
@@ -513,7 +587,7 @@ class _PasseState extends State<_Passe> {
       return Text(
         tr('A trilha premium sai no app Android (Google Play).'),
         textAlign: TextAlign.center,
-        style: bodyText(12, color: Palette.textDim),
+        style: bodyText(14, color: Palette.text),
       );
     }
     final preco = _loja.preco(Produto.passeCapi);
@@ -544,7 +618,7 @@ class _PasseState extends State<_Passe> {
                 : tr('Comprando agora, você recebe na hora: {premios}.', {
                     'premios': naHora.texto,
                   }),
-            displayText(13, color: Palette.accent),
+            displayText(16, color: Palette.accent),
           ),
           const SizedBox(height: 4),
           _vantagens(),
@@ -562,7 +636,7 @@ class _PasseState extends State<_Passe> {
                         'tentar de novo.',
                       ),
                 textAlign: TextAlign.center,
-                style: bodyText(12, color: Palette.textDim),
+                style: bodyText(14, color: Palette.text),
               ),
             ),
           ChunkyButton(
@@ -588,7 +662,7 @@ class _PasseState extends State<_Passe> {
         child: Text(
           tr('Grátis'),
           textAlign: TextAlign.center,
-          style: displayText(13, color: Palette.text),
+          style: displayText(16, color: Palette.text),
         ),
       ),
       const SizedBox(width: _larguraTrilha),
@@ -597,10 +671,10 @@ class _PasseState extends State<_Passe> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (!premium) ...[
-              const Icon(Icons.lock_rounded, size: 13, color: Palette.accent),
+              const Icon(Icons.lock_rounded, size: 17, color: Palette.accent),
               const SizedBox(width: 3),
             ],
-            Text(tr('Premium'), style: displayText(13, color: Palette.accent)),
+            Text(tr('Premium'), style: displayText(16, color: Palette.accent)),
           ],
         ),
       ),
@@ -613,10 +687,15 @@ class _PasseState extends State<_Passe> {
     final alcancado = n <= nivel;
     final aqui = n == nivel + 1;
     final nivelPasse = PasseDoCapi.trilha(DateTime.now())[n - 1];
+    final hoje = DateTime.now();
+    final alta =
+        PasseDoCapi.podePegar(_store, hoje, n, trilhaPremium: false) ||
+        PasseDoCapi.podePegar(_store, hoje, n, trilhaPremium: true);
+    final altura = alta ? _alturaPronto : _alturaNivel;
     const linhaFeita = Palette.accent;
     const linhaFalta = Color(0x33FFFFFF);
     return SizedBox(
-      height: _alturaNivel,
+      height: altura,
       child: Row(
         children: [
           Expanded(
@@ -631,7 +710,7 @@ class _PasseState extends State<_Passe> {
                   // The track line: above the level, then below it.
                   Positioned(
                     top: 0,
-                    bottom: _alturaNivel / 2,
+                    bottom: altura / 2,
                     child: Container(
                       width: 4,
                       color: n == 1
@@ -640,7 +719,7 @@ class _PasseState extends State<_Passe> {
                     ),
                   ),
                   Positioned(
-                    top: _alturaNivel / 2,
+                    top: altura / 2,
                     bottom: 0,
                     child: Container(
                       width: 4,
@@ -653,8 +732,8 @@ class _PasseState extends State<_Passe> {
                     const Capi(size: 50, mood: CapiMood.cheer)
                   else
                     Container(
-                      width: 30,
-                      height: 30,
+                      width: 36,
+                      height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
@@ -667,7 +746,7 @@ class _PasseState extends State<_Passe> {
                       child: Text(
                         '$n',
                         style: displayText(
-                          13,
+                          17,
                           color: alcancado
                               ? const Color(0xFF3A2200)
                               : Palette.text,
@@ -714,91 +793,121 @@ class _PasseState extends State<_Passe> {
         : !aberta
         ? tr('bloqueado')
         : tr('nível {n}', {'n': n});
-    final borda =
-        item?.raridade.color ??
-        (premium
-            ? Palette.accent.withValues(alpha: 0.6)
-            : const Color(0x33FFFFFF));
+    final borda = pode
+        ? Palette.good
+        : item?.raridade.color ??
+              (premium
+                  ? Palette.accent.withValues(alpha: 0.5)
+                  : const Color(0x33FFFFFF));
     final fundo = pode
-        ? Palette.accent.withValues(alpha: 0.25)
+        ? Palette.good.withValues(alpha: 0.2)
         : premium
-        ? Palette.accent.withValues(alpha: 0.08)
-        : const Color(0x14FFFFFF);
+        ? Palette.accent.withValues(alpha: 0.1)
+        : const Color(0x18FFFFFF);
 
+    // The prize itself, big; its name; and, once reached, the button.
     final celula = Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: fundo,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: borda, width: pode ? 2 : 1),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borda, width: pode ? 2.5 : 1.5),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          SizedBox.square(
-            dimension: 34,
-            child: item != null
-                ? CustomPaint(
-                    painter: CapiPainter(
-                      mood: CapiMood.happy,
-                      t: 0,
-                      hat: const CapiLook().wearing(item).hat,
-                      look: const CapiLook().wearing(item),
+          Positioned.fill(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Opacity(
+                  opacity: pegou ? 0.45 : 1,
+                  child: ArteRecompensa(r, size: 54),
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    r.texto,
+                    maxLines: 1,
+                    style: displayText(
+                      15,
+                      color: pegou ? Palette.textDim : Colors.white,
                     ),
-                  )
-                : Icon(
-                    r.ferramenta != null
-                        ? Icons.handyman_rounded
-                        : Icons.star_rounded,
-                    color: Palette.accent,
-                    size: 22,
                   ),
-          ),
-          const SizedBox(width: 3),
-          Expanded(
-            child: Text(
-              r.texto,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: bodyText(12, color: Palette.text),
+                ),
+                if (pode) ...[
+                  const SizedBox(height: 5),
+                  Container(
+                    height: 34,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: Palette.good,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Palette.darken(Palette.good, 0.45),
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        tr('Resgatar'),
+                        style: displayText(17, color: const Color(0xFF0B3D1A)),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           if (pegou)
-            const Icon(
-              Icons.check_circle_rounded,
-              color: Palette.good,
-              size: 18,
+            const Positioned(
+              top: 0,
+              right: 0,
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: Palette.good,
+                size: 28,
+              ),
             )
           else if (!aberta)
-            const Icon(Icons.lock_rounded, color: Palette.accent, size: 16)
-          else if (pode)
-            const Icon(Icons.redeem_rounded, color: Palette.accent, size: 20),
+            const Positioned(
+              top: 0,
+              right: 0,
+              child: Icon(Icons.lock_rounded, color: Palette.accent, size: 20),
+            ),
         ],
       ),
     );
 
-    return Semantics(
-      button: pode,
-      label: premium
-          ? tr('Nível {n} premium: {premio}, {estado}', {
-              'n': n,
-              'premio': r.texto,
-              'estado': estado,
-            })
-          : tr('Nível {n} grátis: {premio}, {estado}', {
-              'n': n,
-              'premio': r.texto,
-              'estado': estado,
-            }),
-      excludeSemantics: true,
-      onTap: pode ? () => _pegar(n, premium: premium) : null,
-      child: GestureDetector(
-        onTap: pode ? () => _pegar(n, premium: premium) : null,
-        child: Opacity(
-          opacity: pegou ? 0.7 : (aberta ? 1 : 0.75),
-          child: celula,
-        ),
-      ),
+    return Builder(
+      builder: (caixa) {
+        void pegar() => _pegar(n, retanguloDe(caixa), premium: premium);
+        return Semantics(
+          button: pode,
+          label: premium
+              ? tr('Nível {n} premium: {premio}, {estado}', {
+                  'n': n,
+                  'premio': r.texto,
+                  'estado': estado,
+                })
+              : tr('Nível {n} grátis: {premio}, {estado}', {
+                  'n': n,
+                  'premio': r.texto,
+                  'estado': estado,
+                }),
+          excludeSemantics: true,
+          onTap: pode ? pegar : null,
+          child: GestureDetector(
+            onTap: pode ? pegar : null,
+            child: RepaintBoundary(child: celula),
+          ),
+        );
+      },
     );
   }
 }

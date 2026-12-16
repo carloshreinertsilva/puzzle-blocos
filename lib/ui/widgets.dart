@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../l10n/idioma.dart';
 import 'block_painter.dart';
 import 'capi.dart';
+import 'estrelas_voando.dart';
 import 'palette.dart';
 import 'pup.dart';
 import 'typography.dart';
@@ -567,7 +568,7 @@ class StarCount extends StatelessWidget {
         children: [
           const Icon(Icons.star_rounded, color: Palette.accent, size: 24),
           const SizedBox(width: 4),
-          Text('$stars', style: displayText(20)),
+          NumeroVivo(stars, style: displayText(20)),
         ],
       ),
     ),

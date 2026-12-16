@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/level.dart';
 import '../l10n/idioma.dart';
 import 'block_painter.dart';
+import 'estrelas_voando.dart';
 import 'palette.dart';
 import 'typography.dart';
 import 'widgets.dart';
@@ -99,11 +100,15 @@ class StatChip extends StatelessWidget {
     super.key,
     required this.icon,
     required this.color,
-    required this.value,
+    this.value = '',
+    this.numero,
   });
   final IconData icon;
   final Color color;
   final String value;
+
+  /// Instead of [value]: a number that counts to its new value.
+  final int? numero;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -118,7 +123,10 @@ class StatChip extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 22),
         const SizedBox(width: 6),
-        Text(value, style: displayText(18)),
+        if (numero case final n?)
+          NumeroVivo(n, style: displayText(18))
+        else
+          Text(value, style: displayText(18)),
       ],
     ),
   );
