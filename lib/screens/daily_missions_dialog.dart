@@ -234,10 +234,13 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
           ),
         ),
       ),
+      // Its own node: merged into the dialog's, it would lose its name.
       Semantics(
+        container: true,
         button: true,
         label: tr('Fechar'),
-        // No tooltip: it would read "Fechar" a second time.
+        excludeSemantics: true,
+        onTap: () => Navigator.of(context).pop(),
         child: IconButton(
           icon: const Icon(Icons.close_rounded, color: Palette.text, size: 28),
           onPressed: () => Navigator.of(context).pop(),
@@ -305,6 +308,12 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
               decoration: BoxDecoration(
                 color: Palette.accent,
                 borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Palette.darken(Palette.accent, 0.35),
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Text(
                 tr('Abrir'),
@@ -426,6 +435,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
           child: _Atalho(
             icone: Icons.military_tech_rounded,
             texto: tr('Passe'),
+            cor: Palette.darken(Palette.blocks[6], 0.2),
             rotulo: prontas > 0
                 ? tr('Passe do Capi, {n} prêmios para pegar', {'n': prontas})
                 : tr('Passe do Capi'),
@@ -442,6 +452,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
           child: _Atalho(
             icone: Icons.checkroom_rounded,
             texto: tr('Guarda-Roupa'),
+            cor: Palette.blocks[5],
             rotulo: tr('Guarda-Roupa'),
             onTap: () {
               final nav = Navigator.of(context);
@@ -458,57 +469,77 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
   /// up front: nothing random.
   Widget _bauBonus(ProgressStore store) {
     final aberto = store.isBonusChestClaimed(_today);
-    return Semantics(
-      button: !aberto,
-      label: aberto
-          ? tr('Baú bônus aberto. Volte amanhã')
-          : tr('Abrir baú bônus: +{n} estrelas com vídeo', {
-              'n': bauBonusEstrelas,
-            }),
-      excludeSemantics: true,
-      onTap: aberto ? null : _abrirBauBonus,
-      child: Material(
-        key: _bonus,
-        color: const Color(0x3334D399),
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: aberto ? null : _abrirBauBonus,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.smart_display_rounded,
-                  color: Color(0xFF34D399),
-                  size: 28,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    aberto
-                        ? tr('Baú bônus aberto! Volte amanhã')
-                        : tr('Baú bônus: +{n}★ com um vídeo', {
-                            'n': bauBonusEstrelas,
-                          }),
-                    style: displayText(16, color: Colors.white),
-                  ),
-                ),
-                if (aberto)
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF34D399),
-                  )
-                else
-                  const Icon(
-                    Icons.play_circle_fill_rounded,
-                    color: Color(0xFF34D399),
-                    size: 36,
-                  ),
-              ],
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B2050),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Palette.panelEdge, width: 2),
+      ),
+      child: Row(
+        children: [
+          // The chest with its star: what is inside, before the video.
+          SizedBox.square(
+            dimension: 60,
+            child: CustomPaint(
+              painter: BauPainter(
+                tampa: aberto ? 1 : 0,
+                brilho: 0,
+                cor: Palette.accent,
+              ),
+              child: aberto
+                  ? null
+                  : const Align(
+                      alignment: Alignment(1.3, 1.2),
+                      child: PilhaEstrelas(quantidade: 1, size: 34),
+                    ),
             ),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Semantics(
+              container: true,
+              label: aberto ? tr('Baú bônus aberto. Volte amanhã') : null,
+              excludeSemantics: aberto,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr('Baú bônus'), style: displayText(18)),
+                  const SizedBox(height: 2),
+                  Text(
+                    aberto ? tr('Aberto! Volte amanhã') : tr('Veja um vídeo'),
+                    style: bodyText(
+                      15,
+                      color: aberto ? Palette.good : Palette.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (aberto)
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Palette.good,
+              size: 34,
+            )
+          else
+            SizedBox(
+              key: _bonus,
+              width: 112,
+              child: ChunkyButton(
+                label: '+$bauBonusEstrelas ★',
+                semanticLabel: tr('Abrir baú bônus: +{n} estrelas com vídeo', {
+                  'n': bauBonusEstrelas,
+                }),
+                icon: Icons.smart_display_rounded,
+                color: Palette.good,
+                textColor: const Color(0xFF0B3D1A),
+                onTap: _abrirBauBonus,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -520,6 +551,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
     final store = widget.services.store;
     if (_abrindoBonus || store.isBonusChestClaimed(_today)) return;
     _abrindoBonus = true;
+    final origem = _retangulo(_bonus);
     try {
       final ok = await widget.services.ads.rewarded(
         context,
@@ -530,7 +562,7 @@ class _DailyMissionsDialogState extends State<DailyMissionsDialog> {
       await store.addStars(bauBonusEstrelas);
       widget.services.feedback.praise(3);
       if (mounted) {
-        _saldo.currentState?.receber(bauBonusEstrelas, _retangulo(_bonus));
+        _saldo.currentState?.receber(bauBonusEstrelas, origem);
         mostrarPremio(
           context,
           tr('+{n} ★ do baú extra!', {'n': bauBonusEstrelas}),
@@ -683,6 +715,7 @@ class _Atalho extends StatelessWidget {
     required this.icone,
     required this.texto,
     required this.rotulo,
+    required this.cor,
     required this.onTap,
     this.prontas = 0,
   });
@@ -691,54 +724,46 @@ class _Atalho extends StatelessWidget {
 
   /// What a screen reader says.
   final String rotulo;
+  final Color cor;
   final int prontas;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: rotulo,
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: const Color(0x22FFC94D),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x88FFC94D), width: 1.5),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icone, color: Palette.accent, size: 22),
-              const SizedBox(width: 6),
-              Text(texto, style: displayText(16, color: Palette.accent)),
-              if (prontas > 0) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD63031),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '$prontas',
-                    style: displayText(15, color: Colors.white),
-                  ),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      ChunkyButton(
+        label: texto,
+        semanticLabel: rotulo,
+        icon: icone,
+        color: cor,
+        textColor: Colors.white,
+        onTap: onTap,
+      ),
+      if (prontas > 0)
+        Positioned(
+          top: -8,
+          right: -4,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 28),
+                height: 28,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD63031),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white, width: 2),
                 ),
-              ],
-            ],
+                child: Text(
+                  '$prontas',
+                  style: displayText(15, color: Colors.white),
+                ),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
+    ],
   );
 }
