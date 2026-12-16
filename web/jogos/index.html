@@ -35,7 +35,6 @@
     .lojas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     .lojas .acao { color: #3A2200; text-decoration: none; }
     .lojas .acao:active { filter: brightness(.92); }
-    .breve { color: var(--text); background: rgba(255,255,255,.14); box-shadow: none; }
     .redes { display: flex; gap: 10px; margin-top: 20px; }
     .redes a { flex: 1; text-align: center; padding: 13px 8px; border-radius: 15px; font-weight: 800;
       text-decoration: none; color: #1C2155; background: #E7E3FF; box-shadow: 0 4px 0 #9C93D6; }
@@ -64,17 +63,21 @@
       <div>
         <h2>CapiWisp!</h2><p data-t="wisp">Uma lagoa nova por dia, igual para todo mundo</p>
         <div class="lojas">
-          <a class="acao" href="https://apps.apple.com/app/id6844103334" aria-label="CapiWisp!, App Store">App Store</a>
+          <a class="acao" data-apple="id6844103334" href="https://apps.apple.com/br/app/id6844103334" aria-label="CapiWisp!, App Store">App Store</a>
           <a class="acao" data-app="br.dev.chstech.wisp" href="https://play.google.com/store/apps/details?id=br.dev.chstech.wisp" aria-label="CapiWisp!, Google Play">Google Play</a>
         </div>
       </div>
     </div>
-    <!-- Quando o CapiHard sair na Play Store: trocar por um link igual aos
-         de cima, com data-app="com.capihard.app". -->
+    <!-- Quando o CapiHard sair na Play Store: acrescentar o botão do Google
+         Play, igual ao do CapiWisp!, com data-app="com.capihard.app". -->
     <div class="jogo">
       <img src="/jogos/capihard.webp" alt="" width="72" height="72">
-      <div><h2>CapiHard</h2><p data-t="hard">200 fases de desviar. Até qual você chega?</p></div>
-      <span class="acao breve" data-t="breve">Em breve</span>
+      <div>
+        <h2>CapiHard</h2><p data-t="hard">200 fases de desviar. Até qual você chega?</p>
+        <div class="lojas">
+          <a class="acao" data-apple="id6845837345" href="https://apps.apple.com/br/app/id6845837345" aria-label="CapiHard, App Store">App Store</a>
+        </div>
+      </div>
     </div>
 
     <nav class="redes">
@@ -88,16 +91,23 @@
       var t = {
         en: { sub: 'The capybara games, free to download', blocks: 'Fit blocks, make combos and challenge your friends',
           find: 'Find the capybaras using only logic', wisp: 'A new lagoon every day, the same for everyone',
-          hard: '200 dodging levels. How far can you get?', breve: 'Soon', priv: 'Privacy' },
+          hard: '200 dodging levels. How far can you get?', priv: 'Privacy' },
         es: { sub: 'Los juegos de la capibara, gratis para descargar', blocks: 'Encaja bloques, haz combos y desafía a tus amigos',
           find: 'Encuentra las capibaras usando solo la lógica', wisp: 'Una laguna nueva cada día, igual para todos',
-          hard: '200 niveles de esquivar. ¿Hasta cuál llegas?', breve: 'Pronto', priv: 'Privacidad' }
+          hard: '200 niveles de esquivar. ¿Hasta cuál llegas?', priv: 'Privacidad' }
       };
       var l = (navigator.language || 'pt').slice(0, 2).toLowerCase();
       if (l !== 'pt') {
         l = t[l] ? l : 'en';
         document.documentElement.lang = l;
         document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[l][e.dataset.t]; });
+      }
+      // App Store: a página brasileira, em português; fora do Brasil, o link
+      // sem país, que abre a loja de cada um.
+      if (!/^pt(-br)?$/i.test(navigator.language || 'pt')) {
+        document.querySelectorAll('[data-apple]').forEach(function (a) {
+          a.href = 'https://apps.apple.com/app/' + a.dataset.apple;
+        });
       }
       // De onde a pessoa veio (/jogos?de=instagram): a Play Store passa isso
       // ao app na instalação, e o Analytics mostra a origem.
