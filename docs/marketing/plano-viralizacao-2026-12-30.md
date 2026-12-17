@@ -1,6 +1,9 @@
 # Plano de viralização: 30/12/2026 a 05/01/2027
 
-**Situação:** proposta de 16/12. Nada gravado, publicado ou agendado.
+**Situação (17/12):** as 7 peças estão gravadas. A pedido do Carlos, três foram
+antecipadas para aproveitar o lançamento e estão agendadas no Instagram e no
+TikTok: 4 (17/12, 21h30), 1 (18/12, 15h) e 2 (18/12, 21h30). As outras quatro
+esperam o OK. Os dias 30/12, 31/12 e 02/01 ficaram vagos.
 
 Aplica ao @playcapigames o prompt do carrossel de @maestroprompts
 (<https://www.instagram.com/p/Dg2JpKOljGM/>): diagnóstico, diretriz, engenharia
@@ -106,10 +109,10 @@ em 29/12. Cada peça tem um objetivo só.
 
 | # | Dia | Jogo | Gancho | Objetivo único |
 |---|---|---|---|---|
-| 1 | Qua 30/12 | CapiWisp! | Este vídeo acaba *quando eu bater* | Ver até o fim |
-| 2 | Qui 31/12 | CapiWisp! | Todo grupo tem *esses três* | Envio |
+| 1 | Sex 18/12, 15h (era 30/12) | CapiWisp! | Este vídeo acaba *quando eu bater* | Ver até o fim |
+| 2 | Sex 18/12, 21h30 (era 31/12) | CapiWisp! | Todo grupo tem *esses três* | Envio |
 | 3 | Sex 01/01 | CapiWisp! | Meu 2027 *começou assim* | Envio por identificação |
-| 4 | Sáb 02/01 | CapiHard | Era só *atravessar* | Levar a fórmula a outro jogo |
+| 4 | Qui 17/12, 21h30 (era 02/01) | CapiHard | Era só *atravessar* | Levar a fórmula a outro jogo |
 | 5 | Dom 03/01 | CapiWisp! | Parece fácil, *né?* (tela cheia) | Testar o efeito das bordas |
 | 6 | Seg 04/01 | CapiFind! | Uma delas está *mentindo* | Ver de novo |
 | 7 | Ter 05/01 | CapiBlocks | Seu tabuleiro *morre aqui* | Salvamento |
