@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
 import '../services/analytics.dart';
 import '../services/progress_store.dart';
@@ -25,15 +27,25 @@ class LojaPlay extends LojaService {
     super.store, {
     @visibleForTesting bool? android,
     @visibleForTesting Future<void> Function()? sincronizarAppStore,
+    @visibleForTesting Future<List<PurchaseDetails>> Function()? comprasAbertas,
   }) : _android = android ?? Platform.isAndroid,
-       _sincronizar = sincronizarAppStore;
+       _sincronizar = sincronizarAppStore,
+       _comprasAbertas = comprasAbertas ?? _abertasNaAppStore;
 
   final bool _android;
   final Future<void> Function()? _sincronizar;
+  final Future<List<PurchaseDetails>> Function() _comprasAbertas;
 
   /// How long the App Store's answer may take after the purchase sheet
   /// closed before the purchase is given up as failed.
   static const esperaAppStore = Duration(seconds: 20);
+
+  /// How long the store may take to list the products: without a limit, a
+  /// store that never answers would leave the buttons on "Abrindo…".
+  static const esperaProdutos = Duration(seconds: 30);
+
+  /// How long finishing a purchase may hold back its "done" on iPhone.
+  static const esperaFinalizar = Duration(seconds: 5);
 
   /// One-time products that came back during a restore (null otherwise).
   Set<String>? _restauradas;
@@ -83,9 +95,9 @@ class LojaPlay extends LojaService {
     );
     try {
       if (!await _iap.isAvailable()) return;
-      final resposta = await _iap.queryProductDetails({
-        for (final p in Produto.values) p.id,
-      });
+      final resposta = await _iap
+          .queryProductDetails({for (final p in Produto.values) p.id})
+          .timeout(esperaProdutos);
       for (final d in resposta.productDetails) {
         _detalhes[d.id] = d;
       }
@@ -110,7 +122,30 @@ class LojaPlay extends LojaService {
   Future<ResultadoCompra> comprar(Produto produto) async {
     if (!_detalhes.containsKey(produto.id)) await iniciar();
     final detalhes = _detalhes[produto.id];
-    if (detalhes == null) return ResultadoCompra.indisponivel;
+    if (detalhes == null) {
+      return _falhou(produto, 'sem_produto', ResultadoCompra.indisponivel);
+    }
+    // An earlier try still waiting (its screen was closed) ends quietly.
+    _terminar(produto.id, ResultadoCompra.cancelada);
+    final resultado = await _pagar(produto, detalhes);
+    if (resultado != null) return resultado;
+    // A purchase of this product was paid before and never finished with
+    // the App Store: it is delivered now, without charging again. If it had
+    // been delivered already, finishing it is enough to buy another.
+    if (await _entregarAberta(produto)) return ResultadoCompra.ok;
+    return await _pagar(produto, detalhes) ??
+        _falhou(produto, _compraAberta, ResultadoCompra.erro);
+  }
+
+  /// StoreKit 2 refuses to sell a product with a purchase not finished.
+  static const _compraAberta = 'storekit_duplicate_product_object';
+
+  /// Opens the store's payment; null when the App Store still holds an
+  /// earlier purchase of [produto] ([_compraAberta]).
+  Future<ResultadoCompra?> _pagar(
+    Produto produto,
+    ProductDetails detalhes,
+  ) async {
     final espera = _esperando[produto.id] = Completer<ResultadoCompra>();
     final param = PurchaseParam(productDetails: detalhes);
     try {
@@ -124,7 +159,10 @@ class LojaPlay extends LojaService {
             )
           : await _iap.buyNonConsumable(purchaseParam: param);
       if (!iniciou) {
-        _terminar(produto.id, ResultadoCompra.erro);
+        _terminar(
+          produto.id,
+          _falhou(produto, 'nao_iniciou', ResultadoCompra.erro),
+        );
       } else if (!_android && !espera.isCompleted) {
         // With StoreKit 2 the purchase is over when buy returns, and its
         // answer is already on the stream. If it never comes, the button
@@ -132,14 +170,73 @@ class LojaPlay extends LojaService {
         _limites[produto.id]?.cancel();
         _limites[produto.id] = Timer(esperaAppStore, () {
           if (identical(_esperando[produto.id], espera)) {
-            _terminar(produto.id, ResultadoCompra.erro);
+            _terminar(
+              produto.id,
+              _falhou(produto, 'sem_resposta', ResultadoCompra.erro),
+            );
           }
         });
       }
-    } catch (_) {
-      _terminar(produto.id, ResultadoCompra.erro);
+    } catch (e) {
+      final motivo = _motivo(e);
+      if (!_android && motivo == _compraAberta) {
+        _esperando.remove(produto.id);
+        return null;
+      }
+      // Closing the App Store's sign-in comes as an exception, and it is
+      // the player's choice, not a failure.
+      _terminar(
+        produto.id,
+        motivo == 'userCancelled'
+            ? ResultadoCompra.cancelada
+            : _falhou(produto, motivo, ResultadoCompra.erro),
+      );
     }
     return espera.future;
+  }
+
+  /// Delivers and finishes what the App Store still holds of [produto].
+  /// Returns whether something was delivered now.
+  Future<bool> _entregarAberta(Produto produto) async {
+    var entregue = false;
+    try {
+      for (final compra in await _comprasAbertas()) {
+        if (compra.productID != produto.id) continue;
+        // In line with the stream, which may be bringing the same purchase.
+        await (_fila = _fila.then((_) async {
+          final nova = !_jaEntregue(produto, _idDaCompra(compra));
+          await _recebidas([compra]);
+          if (nova && _jaEntregue(produto, _idDaCompra(compra))) {
+            entregue = true;
+          }
+        }));
+      }
+    } catch (_) {
+      // Not found or not delivered: the caller tries the payment again.
+    }
+    return entregue;
+  }
+
+  /// Notes why a purchase failed (the screen only says to try again).
+  static ResultadoCompra _falhou(
+    Produto produto,
+    String motivo,
+    ResultadoCompra resultado,
+  ) {
+    Analytics.event('compra_erro', {'produto': produto.id, 'motivo': motivo});
+    return resultado;
+  }
+
+  /// The error's code, without the text after it: StoreKit's own errors
+  /// come as "systemError(Error Domain=... Code=825 ...)".
+  static String _motivo(Object erro) {
+    final texto = erro is PlatformException
+        ? erro.code
+        : erro.runtimeType.toString();
+    final codigo =
+        RegExp(r'^.*?Code=-?\d+').stringMatch(texto) ??
+        texto.split('(').first.trim();
+    return codigo.length > 100 ? codigo.substring(0, 100) : codigo;
   }
 
   /// The purchases come back through the purchase stream, so it must be
@@ -232,6 +329,16 @@ class LojaPlay extends LojaService {
             });
           }
         }
+        if (!_android) {
+          // Finished before saying "done": StoreKit refuses to sell the same
+          // product again until then. Delivered already, so a slow or failed
+          // finish is not an error (the App Store sends the purchase again).
+          try {
+            await _confirmar(compra, produto).timeout(esperaFinalizar);
+          } catch (_) {}
+          _terminar(id, ResultadoCompra.ok);
+          return;
+        }
         _terminar(id, ResultadoCompra.ok);
         await _confirmar(compra, produto);
       case PurchaseStatus.canceled:
@@ -271,6 +378,22 @@ class LojaPlay extends LojaService {
     }
     await _encerrar(compra);
   }
+
+  /// The purchases the App Store still holds as not finished.
+  static Future<List<PurchaseDetails>> _abertasNaAppStore() async => [
+    for (final t in await SK2Transaction.unfinishedTransactions())
+      SK2PurchaseDetails(
+        productID: t.productId,
+        purchaseID: t.id,
+        verificationData: PurchaseVerificationData(
+          localVerificationData: t.jsonRepresentation ?? '',
+          serverVerificationData: t.receiptData ?? '',
+          source: 'app_store',
+        ),
+        transactionDate: t.purchaseDate,
+        status: PurchaseStatus.purchased,
+      ),
+  ];
 
   Future<void> _encerrar(PurchaseDetails compra) async {
     if (compra.pendingCompletePurchase) await _iap.completePurchase(compra);
