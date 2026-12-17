@@ -18,7 +18,8 @@ anchor") e a compra não anda. A **0.4.17** passou a usar
   https://github.com/flutter/flutter/issues/194373
 - correção: https://github.com/flutter/packages/pull/13410
 
-Não foi reproduzido por nós: é preciso comprar num iPhone com iOS 27 (passo 2).
+O erro não foi reproduzido por nós na versão antiga; com a correção, as compras
+funcionaram no iOS 27.2.1 (passo 2).
 
 Conferido e descartado: o contrato de apps pagos está **Ativo** (5/11/2026 a
 5/11/2027), assim como a conta bancária e os formulários fiscais.
@@ -40,7 +41,7 @@ por `e2e/tests/revisao_apple.spec.ts`.
 
 1. ~~Mesclar e mandar ao TestFlight.~~ Feito em 16/12: 1.24.0 (44), Xcode 27.1.
 2. ~~Comprar pelo TestFlight.~~ O Carlos fez 2 compras em 16/12, as duas com
-   sucesso. Confirmar com ele a versão do iOS antes de citar o iOS 27.
+   sucesso, num iPhone com iOS 27.2.1 (a mesma versão da recusa).
 3. No App Store Connect, trocar a versão para **1.24.0**, escolher o build
    **44**, trocar as Notas e o anexo
    (`capiblocks-iap-steps-1.24.0-44.png`, as 11 capturas numa imagem só).
@@ -78,10 +79,6 @@ D. Welcome offer (oferta_boas_vindas): one-time offer for players who have not b
 
 ## Resposta à Apple
 
-Trocar `@@TESTE@@` pelo que foi de fato testado. Com iOS 27 confirmado: "We
-tested In-App Purchases through TestFlight on an iPhone running iOS 27 and
-they completed successfully."
-
 ```text
 Hello App Review team,
 
@@ -89,7 +86,7 @@ Thank you for the review and the device details. We have submitted build 1.24.0 
 
 The previous build started purchases with StoreKit's Product.purchase(options:), without indicating the screen where the payment sheet should appear, which can fail on iOS 27. The new build uses Product.purchase(confirmIn:options:) and is built with Xcode 27.
 
-@@TESTE@@
+We tested In-App Purchases through TestFlight on an iPhone running iOS 27.2.1 and they completed successfully.
 
 The path to the Shop also changed since the last build. From a new install:
 1. Tap "Skip" at the top right of the tutorial, then "Let's go!".
