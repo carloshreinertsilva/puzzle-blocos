@@ -34,24 +34,33 @@ no `pubspec.yaml`. Só afeta o iPhone.
 A fase 1 agora começa logo depois do tutorial, e a Loja foi para a barra de
 baixo do menu. Os passos que estavam nas Notas (Loja no alto, ao lado da
 engrenagem) não servem mais: as Notas, a resposta e as capturas de
-`passo-a-passo/` foram refeitas para a **1.24.0 (44)**. O caminho é conferido
+`passo-a-passo/` foram refeitas para a **1.24.0 (45)**. O caminho é conferido
 por `e2e/tests/revisao_apple.spec.ts`.
 
 ## Roteiro do reenvio
 
-1. ~~Mesclar e mandar ao TestFlight.~~ Feito em 16/12: 1.24.0 (44), Xcode 27.1.
-2. ~~Comprar pelo TestFlight.~~ O Carlos fez 2 compras em 16/12, as duas com
-   sucesso, num iPhone com iOS 27.2.1 (a mesma versão da recusa).
+1. ~~Mandar ao TestFlight.~~ 1.24.0 (44) em 16/12 e 1.24.0 (45) em 17/12, com
+   as correções da revisão das 15 compras (PR 169). Xcode 27.
+2. ~~Comprar pelo TestFlight.~~ O Carlos comprou com sucesso no build 44, num
+   iPhone com iOS 27.2.1 (a mesma versão da recusa), e aprovou o teste do
+   build 45 em 17/12.
 3. No App Store Connect, trocar a versão para **1.24.0**, escolher o build
-   **44**, trocar as Notas e o anexo
-   (`capiblocks-iap-steps-1.24.0-44.png`, as 11 capturas numa imagem só).
+   **45**, trocar as Notas e o anexo
+   (`capiblocks-iap-steps-1.24.0-45.png`, as 11 capturas numa imagem só).
 4. Responder com o texto abaixo, "Atualizar revisão" e "Reenviar para Revisão
    do app", só com o OK do Carlos.
+
+## Depois da aprovação
+
+O cadastro das compras fica bloqueado enquanto elas estão no envio. Falta
+corrigir a descrição do `pacote_inicial` (diz 300 estrelas; o jogo entrega 500,
+a Cartola VIP e o kit) e incluir nomes e descrições em inglês e espanhol nas
+15 compras (hoje só em português).
 
 ## Notas para o revisor (limite de 4.000 caracteres)
 
 ```text
-No login needed. In-App Purchases in build 1.24.0 (44). Screenshots of every step are in the attachment (numbers in parentheses).
+No login needed. In-App Purchases in build 1.24.0 (45). Screenshots of every step are in the attachment (numbers in parentheses).
 
 RESTORE PURCHASES: Capi's Shop has a "Restore purchases" button right under its title; Settings (gear icon on the main menu) has the same option. Tapping either calls StoreKit's AppStore.sync().
 
@@ -82,9 +91,11 @@ D. Welcome offer (oferta_boas_vindas): one-time offer for players who have not b
 ```text
 Hello App Review team,
 
-Thank you for the review and the device details. We have submitted build 1.24.0 (44), which changes how purchases are started on iOS 27.
+Thank you for the review and the device details. We have submitted build 1.24.0 (45), which changes how purchases are started on iOS 27.
 
 The previous build started purchases with StoreKit's Product.purchase(options:), without indicating the screen where the payment sheet should appear, which can fail on iOS 27. The new build uses Product.purchase(confirmIn:options:) and is built with Xcode 27.
+
+This build also fixes cases where buying the same item again, or an earlier unfinished purchase, could show an error.
 
 We tested In-App Purchases through TestFlight on an iPhone running iOS 27.2.1 and they completed successfully.
 
