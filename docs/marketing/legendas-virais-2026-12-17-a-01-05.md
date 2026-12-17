@@ -35,3 +35,15 @@ legenda do CapiHard de 23/12 leva também o link da App Store.
 - **03/01 CapiWisp!** (agendado, 12h) Um dedo só. O que pode dar errado? 🦫 Manda para quem se garante. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
 - **04/01 CapiFind!** (agendado, 12h) Deu tempo de pegar a mentirosa? 🔎 Manda para quem acha tudo em 3 segundos. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
 - **05/01 CapiBlocks (carrossel)** (agendado, 12h) Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas
+
+## Dia 2: revanche do CapiWisp! (17/12)
+
+Pedido do Carlos em 17/12. Reel de 10 s em tela cheia, na lagoa do dia, com batida em 330 m.
+Agendado no Instagram às 14:31 e no TikTok às 14:30 (o TikTok só aceita minutos de 5 em 5).
+
+- **17/12 CapiWisp!** 330 m ontem, 330 m hoje. Amanhã eu passo — ou não? 🦫🌊 Segue o @playcapigames pra ver a tentativa de amanhã. CapiWisp! é grátis na App Store e no Google Play: procura pelo nome. #capiwisp #capivara #jogosmobile #jogodiario
+
+Para a revanche ser o único Reel da tarde, três posts do Instagram saíram de 17/12, sempre para as 12h:
+CapiWisp! em inglês em 30/12, CapiBlocks "nao-coloca-ai" em 31/12 e CapiHard "era-so-atravessar" em 02/01.
+No TikTok, que não deixa mudar a data, os três continuam em 17/12 até o Carlos decidir.
+O CapiFind! "falta-uma-cade" já tinha saído às 12h nas duas redes.
