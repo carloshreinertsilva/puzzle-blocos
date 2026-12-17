@@ -4,6 +4,10 @@ As mesmas no Instagram e no TikTok. Tudo às 12h, menos onde está escrito.
 
 ## Trocas (17 a 23/12)
 
+Feitas em 17/12, com o OK do Carlos: os 7 novos estão agendados no Instagram e
+no TikTok, e os 7 antigos foram excluídos das duas redes. No Instagram, a
+legenda do CapiHard de 23/12 leva também o link da App Store.
+
 | Quando | Arquivo novo | Sai |
 |---|---|---|
 | Qui 17/12, 12h | falta-uma-cade | CapiFind! 9 segundos |
