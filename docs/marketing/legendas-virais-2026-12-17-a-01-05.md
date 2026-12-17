@@ -45,5 +45,5 @@ Agendado no Instagram às 14:31 e no TikTok às 14:30 (o TikTok só aceita minut
 
 Para a revanche ser o único Reel da tarde, três posts do Instagram saíram de 17/12, sempre para as 12h:
 CapiWisp! em inglês em 30/12, CapiBlocks "nao-coloca-ai" em 31/12 e CapiHard "era-so-atravessar" em 02/01.
-No TikTok, que não deixa mudar a data, os três continuam em 17/12 até o Carlos decidir.
+No TikTok, que não deixa mudar a data, os três saem em 17/12 mesmo (15h, 19h30 e 21h30), por decisão do Carlos.
 O CapiFind! "falta-uma-cade" já tinha saído às 12h nas duas redes.
