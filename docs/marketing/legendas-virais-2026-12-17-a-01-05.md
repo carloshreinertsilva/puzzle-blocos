@@ -1,0 +1,33 @@
+# Legendas dos posts virais
+
+As mesmas no Instagram e no TikTok. Tudo às 12h, menos onde está escrito.
+
+## Trocas (17 a 23/12)
+
+| Quando | Arquivo novo | Sai |
+|---|---|---|
+| Qui 17/12, 12h | falta-uma-cade | CapiFind! 9 segundos |
+| Qui 17/12, 19h30 | nao-coloca-ai | CapiBlocks peça reta |
+| Sáb 19/12, 12h | isso-te-da-agonia | CapiBlocks 3 dicas |
+| Dom 20/12, 12h | a-cada-tronco-acelera | CapiBlocks nota do combo |
+| Seg 21/12, 12h | eu-e-minha-mae | CapiWisp! filhotes |
+| Ter 22/12, 19h30 | meu-tio-na-ceia | CapiBlocks casa, estrela |
+| Qua 23/12, 19h30 | so-quer-um-abraco | CapiBlocks casa, enfeite |
+
+- **17/12 CapiFind!** Achou antes do 1? 👀 Manda para quem nunca acha nada nem dentro de casa. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
+- **17/12 CapiBlocks** O encaixe estava ali. Estava ALI 😩 Manda para quem faz isso de propósito. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #humor
+- **19/12 CapiBlocks** Assistiu até encaixar, né? 😮‍💨 Manda para quem não aguentou. CapiBlocks é grátis no Google Play. #capiblocks #capivara #satisfatorio #puzzle #jogosmobile
+- **20/12 CapiWisp!** No 3x eu ainda estava tranquilo 😅 Manda para quem acha tudo devagar. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- **21/12 CapiWisp!** “Filho, esse jogo veio com defeito” 🦫 Manda para a sua mãe. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #mae #humor #jogosmobile
+- **22/12 CapiBlocks** 20 pontos. O recorde era 5.230 🎄 Manda para o seu tio antes da ceia. CapiBlocks é grátis no Google Play. #capiblocks #capivara #natal #familia #humor
+- **23/12 CapiHard** Era carinho. Eu acho 🐊 Manda para aquela pessoa grudenta. CapiHard é grátis na App Store. #capihard #capivara #jogodificil #iphone #humor
+
+## Plano (30/12 a 05/01)
+
+- **30/12 CapiWisp!** Eu avisei que acabava 😅 Manda para quem teria batido no primeiro tronco. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- **31/12 CapiWisp!** O terceiro vai dizer que a tela travou 📱 Manda para ele. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #amigos #jogosmobile #humor
+- **01/01 CapiWisp!** Primeira tentativa do ano: um tronco. Segunda: melhorou 🎆 Manda para quem já tropeçou em 2027. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #anonovo #2027 #humor
+- **02/01 CapiHard** Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store. #capihard #capivara #jogodificil #iphone #jogosmobile
+- **03/01 CapiWisp!** Um dedo só. O que pode dar errado? 🦫 Manda para quem se garante. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- **04/01 CapiFind!** Deu tempo de pegar a mentirosa? 🔎 Manda para quem acha tudo em 3 segundos. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
+- **05/01 CapiBlocks (carrossel)** Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas

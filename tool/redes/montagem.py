@@ -66,7 +66,8 @@ class Trecho:
     último quadro por mais N segundos. escuro: 0..1 (noite). zoom: aproxima
     devagar até esse fator. vel: velocidade (0.5 = câmera lenta). recorte:
     (x, y, largura) de um pedaço da gravação para aproximar, 9:16 (4:5 se
-    deitado). deitado: a gravação é 1080x1350 e ocupa a largura toda."""
+    deitado). deitado: a gravação é 1080x1350 e ocupa a largura toda.
+    cheio: a gravação 9:16 ocupa a tela inteira, sem faixas desfocadas."""
 
     arquivo: str
     de: float = 0.0
@@ -77,6 +78,7 @@ class Trecho:
     vel: float = 1.0
     recorte: tuple | None = None
     deitado: bool = False
+    cheio: bool = False
 
 
 @dataclass
@@ -133,6 +135,8 @@ class Video:
     musica_de: float = 0.0  # de que segundo da trilha começar
     musica_vol: float = 1.0
     musica_ate: float | None = None  # corta a trilha nesse segundo (ex.: para trocar de música)
+    fade_fim: float = 0.6  # 0 = corte seco, para o vídeo repetir sem emenda
+    comprimir: bool = False  # para trilha com picos (batidas), que sairia baixa
     trechos: list[Trecho] = field(default_factory=list)
     camadas: list = field(default_factory=list)
     sons: list[Som] = field(default_factory=list)
@@ -189,6 +193,8 @@ def _juntar(trechos: list[Trecho], saida: Path, tmp: Path):
         # tamanho da cena (sw x sh) e a caixa dela na tela final
         sw, sh = (DW, DH) if t.deitado else (W, H)
         jw, jh, jx, jy = (DW, DH, 0, FAIXA) if t.deitado else (JW, JH, JX, JY)
+        if t.cheio:
+            jw, jh, jx, jy = W, H, 0, 0
         src = [f'scale={sw}:{sh}:force_original_aspect_ratio=decrease',
                f'pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2:color=0x1b2440', f'fps={FPS}']
         if t.recorte:
@@ -315,9 +321,12 @@ def _sonorizar(mudo: Path, v: Video, saida: Path):
         )
         mistura.append(f'[s{n}]')
         n += 1
+    fim = f'afade=t=out:st={max(dur - v.fade_fim, 0)}:d={v.fade_fim},' if v.fade_fim > 0 else ''
+    if v.comprimir:
+        fim = 'acompressor=threshold=0.06:ratio=5:attack=3:release=90:makeup=3,' + fim
     filtros.append(
         f"{''.join(mistura)}amix=inputs={len(mistura)}:normalize=0:duration=longest,"
-        f'atrim=0:{dur},afade=t=out:st={max(dur - 0.6, 0)}:d=0.6,loudnorm=I=-14:TP=-1.5:LRA=11[a]'
+        f'atrim=0:{dur},{fim}loudnorm=I=-14:TP=-1.5:LRA=11[a]'
     )
     _ff([*entradas, '-filter_complex', ';'.join(filtros), '-map', '0:v', '-map', '[a]',
          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(dur),
