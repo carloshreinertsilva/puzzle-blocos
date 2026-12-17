@@ -51,7 +51,7 @@ por `e2e/tests/revisao_apple.spec.ts`.
 ## Notas para o revisor (limite de 4.000 caracteres)
 
 ```text
-In-App Purchases in build 1.24.0 (44). Screenshots of every step are in the attachment (numbers in parentheses).
+No login needed. In-App Purchases in build 1.24.0 (44). Screenshots of every step are in the attachment (numbers in parentheses).
 
 RESTORE PURCHASES: Capi's Shop has a "Restore purchases" button right under its title; Settings (gear icon on the main menu) has the same option. Tapping either calls StoreKit's AppStore.sync().
 
