@@ -3,7 +3,7 @@
 **Situação (17/12):** as 7 peças estão gravadas. A pedido do Carlos, três foram
 antecipadas para aproveitar o lançamento e estão agendadas no Instagram e no
 TikTok: 4 (17/12, 21h30), 1 (18/12, 15h) e 2 (18/12, 21h30). As outras quatro
-esperam o OK. Os dias 30/12, 31/12 e 02/01 ficaram vagos.
+(01, 03, 04 e 05/01, 12h) foram agendadas em 17/12 nas duas redes. Os dias 30/12, 31/12 e 02/01 ficaram vagos.
 
 Aplica ao @playcapigames o prompt do carrossel de @maestroprompts
 (<https://www.instagram.com/p/Dg2JpKOljGM/>): diagnóstico, diretriz, engenharia

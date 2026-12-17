@@ -30,8 +30,8 @@ legenda do CapiHard de 23/12 leva também o link da App Store.
 
 - **18/12 15h CapiWisp!** (agendado) Eu avisei que acabava 😅 Manda para quem teria batido no primeiro tronco. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
 - **18/12 21h30 CapiWisp!** (agendado) O terceiro vai dizer que a tela travou 📱 Manda para ele. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #amigos #jogosmobile #humor
-- **01/01 CapiWisp!** Primeira tentativa do ano: um tronco. Segunda: melhorou 🎆 Manda para quem já tropeçou em 2027. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #anonovo #2027 #humor
+- **01/01 CapiWisp!** (agendado, 12h) Primeira tentativa do ano: um tronco. Segunda: melhorou 🎆 Manda para quem já tropeçou em 2027. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #anonovo #2027 #humor
 - **17/12 21h30 CapiHard** (agendado) Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store. #capihard #capivara #jogodificil #iphone #jogosmobile
-- **03/01 CapiWisp!** Um dedo só. O que pode dar errado? 🦫 Manda para quem se garante. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
-- **04/01 CapiFind!** Deu tempo de pegar a mentirosa? 🔎 Manda para quem acha tudo em 3 segundos. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
-- **05/01 CapiBlocks (carrossel)** Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas
+- **03/01 CapiWisp!** (agendado, 12h) Um dedo só. O que pode dar errado? 🦫 Manda para quem se garante. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- **04/01 CapiFind!** (agendado, 12h) Deu tempo de pegar a mentirosa? 🔎 Manda para quem acha tudo em 3 segundos. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
+- **05/01 CapiBlocks (carrossel)** (agendado, 12h) Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas
