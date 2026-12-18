@@ -47,3 +47,11 @@ Para a revanche ser o único Reel da tarde, três posts do Instagram saíram de 
 CapiWisp! em inglês em 30/12, CapiBlocks "nao-coloca-ai" em 31/12 e CapiHard "era-so-atravessar" em 02/01.
 No TikTok, que não deixa mudar a data, os três saem em 17/12 mesmo (15h, 19h30 e 21h30), por decisão do Carlos.
 O CapiFind! "falta-uma-cade" já tinha saído às 12h nas duas redes.
+
+## Dia 3: o CapiWisp! passa dos 330 m (18/12)
+
+Dia 2 contra Dia 1, lido em 18/12 às 9h40: no Instagram, 157 views contra 1.208; no TikTok, 70 contra 111. Nenhum seguidor novo, e no TikTok o tempo médio caiu de 5,1 s para 2,8 s.
+Mudança no Dia 3: resultado no primeiro segundo ("Dia 3: PASSEI dos 330 m"), fim pedindo a marca nos comentários
+em vez de "segue". Vídeo `2026-12-18_capiwisp_dia3-passei_v1.mp4` (lagoa de 18/12, bate nos 414 m). Publicar só com OK do Carlos.
+
+- Legenda: Dia 3: passei dos 330 m! Parei em 414 m 💥 Qual é a sua melhor marca no CapiWisp!? Comenta o número 👇 CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogodiario #desafio #fyp
