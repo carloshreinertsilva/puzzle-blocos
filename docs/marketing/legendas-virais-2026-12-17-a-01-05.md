@@ -52,6 +52,6 @@ O CapiFind! "falta-uma-cade" já tinha saído às 12h nas duas redes.
 
 Dia 2 contra Dia 1, lido em 18/12 às 9h40: no Instagram, 157 views contra 1.208; no TikTok, 70 contra 111. Nenhum seguidor novo, e no TikTok o tempo médio caiu de 5,1 s para 2,8 s.
 Mudança no Dia 3: resultado no primeiro segundo ("Dia 3: PASSEI dos 330 m"), fim pedindo a marca nos comentários
-em vez de "segue". Vídeo `2026-12-18_capiwisp_dia3-passei_v1.mp4` (lagoa de 18/12, bate nos 414 m). Publicar só com OK do Carlos.
+em vez de "segue". Vídeo `2026-12-18_capiwisp_dia3-passei_v1.mp4` (lagoa de 18/12, bate nos 414 m). Agendado com OK do Carlos para sáb 19/12 às 9h, no Instagram e no TikTok.
 
 - Legenda: Dia 3: passei dos 330 m! Parei em 414 m 💥 Qual é a sua melhor marca no CapiWisp!? Comenta o número 👇 CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogodiario #desafio #fyp
