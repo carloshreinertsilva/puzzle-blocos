@@ -60,7 +60,7 @@ em vez de "segue". Vídeo `2026-12-18_capiwisp_dia3-passei_v1.mp4` (lagoa de 18/
 
 O CapiHard está público na Google Play (conferido em 19/12) e na App Store. Daqui em diante, todo post do CapiHard
 cita as duas lojas na legenda, na tarja e no cartão final, e usa #android junto de #iphone.
-Três vídeos refeitos, **aguardando o OK do Carlos para trocar**. Até a troca, seguem agendados os antigos, só com a App Store.
+Três vídeos refeitos e **trocados em 19/12, com o OK do Carlos**: os 5 novos estão agendados e os 5 antigos, só com a App Store, foram excluídos.
 Nenhum tem locução. O "Qual jogo do Capi é a sua cara?" (21/12) não cita loja e não muda.
 
 | Quando | Redes | Arquivo novo |
