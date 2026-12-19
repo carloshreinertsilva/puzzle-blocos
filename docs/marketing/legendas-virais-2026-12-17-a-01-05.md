@@ -55,3 +55,20 @@ Mudança no Dia 3: resultado no primeiro segundo ("Dia 3: PASSEI dos 330 m"), fi
 em vez de "segue". Vídeo `2026-12-18_capiwisp_dia3-passei_v1.mp4` (lagoa de 18/12, bate nos 414 m). Agendado com OK do Carlos para sáb 19/12 às 9h, no Instagram e no TikTok.
 
 - Legenda: Dia 3: passei dos 330 m! Parei em 414 m 💥 Qual é a sua melhor marca no CapiWisp!? Comenta o número 👇 CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogodiario #desafio #fyp
+
+## CapiHard nas duas lojas (19/12)
+
+O CapiHard está público na Google Play (conferido em 19/12) e na App Store. Daqui em diante, todo post do CapiHard
+cita as duas lojas na legenda, na tarja e no cartão final, e usa #android junto de #iphone.
+Três vídeos refeitos, **aguardando o OK do Carlos para trocar**. Até a troca, seguem agendados os antigos, só com a App Store.
+Nenhum tem locução. O "Qual jogo do Capi é a sua cara?" (21/12) não cita loja e não muda.
+
+| Quando | Redes | Arquivo novo |
+|---|---|---|
+| Ter 22/12, 12h | Instagram e TikTok | 2026-12-22_capihard_fase1-vs-200_v3.mp4 |
+| Qua 23/12, 19h30 | Instagram e TikTok | 2026-12-23_capihard_so-quer-um-abraco_v2.mp4 |
+| Sáb 02/01, 12h | Só Instagram (no TikTok saiu em 17/12) | 2027-01-02_capihard_era-so-atravessar_v2.mp4 |
+
+- **22/12** Eu na fase 1 vs. eu na fase 200 💀 Até qual fase você chega? CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #jogodificil #android #iphone
+- **23/12** Era carinho. Eu acho 🐊 Manda para aquela pessoa grudenta. CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #humor #android #iphone
+- **02/01** Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #jogodificil #android #iphone

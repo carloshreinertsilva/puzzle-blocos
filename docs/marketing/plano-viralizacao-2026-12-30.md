@@ -177,8 +177,8 @@ outro ritmo (6) e outro formato (7). Se algo cair, sabemos o que mudou.
 - **Por que para um desconhecido:** promete algo fácil e quebra a promessa em
   2 s.
 - **O que testa:** se "parece fácil, mas..." funciona fora do CapiWisp!.
-- **Legenda:** Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store. #capihard #capivara #jogodificil #iphone #jogosmobile
-- **Cuidados:** tom adulto, sem filhotes; citar só a App Store, sem Android.
+- **Legenda:** Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #jogodificil #android #iphone
+- **Cuidados:** tom adulto, sem filhotes; desde 19/12, citar App Store e Google Play.
 
 ### 5 · CapiWisp! · "Parece fácil, né?" em tela cheia · 9 s
 
