@@ -502,6 +502,9 @@ const Map<String, String> enMenu = {
       '200 dodging levels. How far can you get?',
   'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
       'Meet CapiFind! and CapiWisp! under More games, in Settings.',
+  'O CapiHard chegou!': 'CapiHard is here!',
+  'São 200 fases de desviar. Baixe grátis no botão Mais jogos, em Configurações.':
+      '200 dodging levels. Get it for free under More games, in Settings.',
 };
 
 const Map<String, String> esMenu = {
@@ -1011,4 +1014,6 @@ const Map<String, String> esMenu = {
       '200 niveles de esquivar. ¿Hasta cuál llegas?',
   'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
       'Conoce CapiFind! y CapiWisp! en el botón Más juegos, en Ajustes.',
+  'O CapiHard chegou!': '¡Llegó CapiHard!',
+  'São 200 fases de desviar. Baixe grátis no botão Mais jogos, em Configurações.': 'Son 200 niveles de esquivar. Descárgalo gratis en el botón Más juegos, en Ajustes.',
 };

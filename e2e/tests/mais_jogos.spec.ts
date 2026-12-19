@@ -11,10 +11,9 @@ test('mais jogos: folha nas Configurações', async ({ page }, testInfo) => {
   const mais = page.getByRole('button', { name: 'Mais jogos' });
   await mais.scrollIntoViewIfNeeded();
   await mais.click();
-  for (const nome of ['Baixar CapiFind!', 'Baixar CapiWisp!', 'Instagram', 'TikTok']) {
+  for (const nome of ['Baixar CapiFind!', 'Baixar CapiWisp!', 'Baixar CapiHard', 'Instagram', 'TikTok']) {
     await expect(page.getByRole('button', { name: nome, exact: true })).toBeInViewport();
   }
-  await expect(page.getByRole('button', { name: 'Baixar CapiHard' })).toHaveCount(0);
   // Without a GPU the icons take a while to appear.
   await page.waitForTimeout(2_500);
   await snap(page, testInfo, `mais-jogos-${testInfo.project.name}`);
