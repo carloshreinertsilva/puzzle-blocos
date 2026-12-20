@@ -33,9 +33,9 @@ void main() {
         'para trás', () {
       final novas = Novidades.pendentes(1);
       expect(novas.map((n) => n.destino), [
+        DestinoNovidade.maisJogos,
         DestinoNovidade.missoes,
         DestinoNovidade.passe,
-        DestinoNovidade.guardaRoupa,
       ]);
       expect(iconeDaNovidade(DestinoNovidade.blitz), Icons.bolt_rounded);
       expect(
@@ -46,9 +46,9 @@ void main() {
 
     test('quem viu a edição 2 recebe as três mais novas', () {
       expect(Novidades.pendentes(2).map((n) => n.titulo), [
+        'O CapiHard chegou!',
         'Missões e Passe de cara nova',
         'Resgate tudo com um toque',
-        'Boia de Patinho nova',
       ]);
     });
 
@@ -71,11 +71,11 @@ void main() {
       );
     });
 
-    test('quem viu a edição 13 recebe as das edições 22 e 21', () {
+    test('quem viu a edição 13 recebe as das edições 23 e 22', () {
       expect(Novidades.pendentes(13).map((n) => n.destino), [
+        DestinoNovidade.maisJogos,
         DestinoNovidade.missoes,
         DestinoNovidade.passe,
-        DestinoNovidade.guardaRoupa,
       ]);
     });
 
@@ -106,9 +106,9 @@ void main() {
         'da 8', () {
       expect(Novidades.edicoes[8]!.length, greaterThan(Novidades.porVez));
       expect(Novidades.pendentes(7).map((n) => n.titulo), [
+        'O CapiHard chegou!',
         'Missões e Passe de cara nova',
         'Resgate tudo com um toque',
-        'Boia de Patinho nova',
       ]);
     });
 

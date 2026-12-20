@@ -310,6 +310,14 @@ abstract final class Novidades {
         DestinoNovidade.passe,
       ),
     ],
+    23: [
+      Novidade(
+        'O CapiHard chegou!',
+        'São 200 fases de desviar. Baixe grátis no botão Mais jogos, em '
+            'Configurações.',
+        DestinoNovidade.maisJogos,
+      ),
+    ],
   };
 
   /// How many are shown at once.

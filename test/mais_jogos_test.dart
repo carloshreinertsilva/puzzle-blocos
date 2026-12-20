@@ -38,7 +38,10 @@ void main() {
     final amanha = agora.add(const Duration(days: 1));
     expect(jogo(s, amanha), OutroJogo.capiwisp);
     await s.setMaisJogosMostrado('capiwisp', amanha);
-    expect(jogo(s, amanha.add(const Duration(days: 1))), OutroJogo.capifind);
+    final depois = amanha.add(const Duration(days: 1));
+    expect(jogo(s, depois), OutroJogo.capihard);
+    await s.setMaisJogosMostrado('capihard', depois);
+    expect(jogo(s, depois.add(const Duration(days: 1))), OutroJogo.capifind);
   });
 
   test('depois de "Agora não", só em 7 dias', () async {
@@ -54,6 +57,8 @@ void main() {
     await s.addMaisJogosTocado('capifind');
     expect(jogo(s, agora), OutroJogo.capiwisp);
     await s.addMaisJogosTocado('capiwisp');
+    expect(jogo(s, agora), OutroJogo.capihard);
+    await s.addMaisJogosTocado('capihard');
     expect(jogo(s, agora), isNull);
   });
 
@@ -72,7 +77,7 @@ void main() {
     expect(jogo(await _store(), agora), isNull);
   });
 
-  test('jogo fora da loja não aparece', () {
-    expect(MaisJogos.disponiveis, isNot(contains(OutroJogo.capihard)));
+  test('os três jogos que estão na Google Play aparecem', () {
+    expect(MaisJogos.disponiveis, OutroJogo.values);
   });
 }

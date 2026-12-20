@@ -3,19 +3,17 @@ import '../services/plataforma.dart';
 import '../services/progress_store.dart';
 import 'cartao_convite.dart';
 
-/// The other games of the family, shown in "Mais jogos" (Settings) and, now
-/// and then, in a card after a win (screens/mais_jogos.dart).
+/// The other games of the family that are on Google Play, shown in "Mais
+/// jogos" (Settings) and, now and then, in a card after a win
+/// (screens/mais_jogos.dart).
 enum OutroJogo {
   capifind('CapiFind!', 'com.capifind.app'),
   capiwisp('CapiWisp!', 'br.dev.chstech.wisp'),
+  capihard('CapiHard', 'com.capihard.app');
 
-  /// Not on Google Play yet: turn it on when its page opens.
-  capihard('CapiHard', 'com.capihard.app', naLoja: false);
-
-  const OutroJogo(this.nome, this.pacote, {this.naLoja = true});
+  const OutroJogo(this.nome, this.pacote);
   final String nome;
   final String pacote;
-  final bool naLoja;
 
   String get icone => 'assets/jogos/$name.webp';
 
@@ -44,12 +42,8 @@ abstract final class MaisJogos {
 
   /// The games to show. None on the iPhone: Apple refuses apps that point
   /// to Google Play, and no other game is on the App Store yet.
-  static List<OutroJogo> get disponiveis => noIPhone
-      ? const []
-      : [
-          for (final j in OutroJogo.values)
-            if (j.naLoja) j,
-        ];
+  static List<OutroJogo> get disponiveis =>
+      noIPhone ? const [] : OutroJogo.values;
 
   /// The game for the card now, back on the menu, or null for no card: only
   /// after a win ([venceu]), from the second day on, at most once a day, and
