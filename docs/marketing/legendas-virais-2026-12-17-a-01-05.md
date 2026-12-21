@@ -72,3 +72,17 @@ Nenhum tem locução. O "Qual jogo do Capi é a sua cara?" (21/12) não cita loj
 - **22/12** Eu na fase 1 vs. eu na fase 200 💀 Até qual fase você chega? CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #jogodificil #android #iphone
 - **23/12** Era carinho. Eu acho 🐊 Manda para aquela pessoa grudenta. CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #humor #android #iphone
 - **02/01** Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store e no Google Play: é só procurar pelo nome. #capihard #capivara #jogodificil #android #iphone
+
+## Dia 6: escalada 3x → 6x do CapiWisp! (22/12, aguardando aprovação)
+
+Pedido do Carlos em 21/12. O Reel dos filhotes de 21/12, 12h, fica como estava.
+Corrida nova na lagoa de 22/12 (473 m), sem repetir as imagens do Dia 5. 10,4 s:
+3x 😌 → 4x 😐 → 5x 😬 → 6x 😱, corte seco na batida com 💥, "1x? 2x? 3x? 4x? 👇"
+por 1 s e 0,9 s de tela final (logo + "CapiWisp! — free / grátis"). Arquivos em
+`D:\Claude\voz\envio\virais` (instagram, tiktok e capa); roteiro em
+`D:\Claude\midia\virais-2026-12\dia6.py`.
+
+- Legenda: Eu devia ter parado no 4x 😅 Em qual velocidade você bateria? I should've stopped at 4x. At what speed would you crash? Comment 1x, 2x, 3x or 4x 👇 CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- Comentário fixado (no minuto da publicação): At what speed do you crash? / Em qual velocidade você bate? Comment only the number 👇 1x 2x 3x 4x
+- Horário: 22/12 às 12h já tem o CapiHard "Eu na fase 1 vs. eu na fase 200" nas duas redes; o horário do Dia 6 depende da escolha do Carlos.
+- Comentário fixado sugerido para os filhotes de 21/12: Veio com defeito ou é talento? 😅 / Bug or skill? Comment 👇 (só com OK do Carlos).
