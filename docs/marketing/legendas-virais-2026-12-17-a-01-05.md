@@ -97,4 +97,7 @@ Pedido do Carlos em 22/12, repassado pela sessão do CapiFind!: divulgar como la
 
 **Legenda (Instagram e TikTok):** CapiFind! chegou na App Store 📱🔎 Agora dá para jogar no iPhone e no Android. Uma capivara por linha, por coluna e por cor, e nenhuma encosta na outra. Achou a primeira em 4 segundos? Comenta SIM ou NÃO 👇 CapiFind! just landed on the App Store. Free on iPhone and Android. CapiFind! é grátis na App Store e no Google Play. #capifind #capivara #puzzle #logica #iphone
 
-**Pendente:** as legendas do CapiFind! de 24/12, 29/12 e 04/01 ainda dizem "grátis no Google Play". Elas passam a citar as duas lojas.
+**Feito em 22/12:** os posts do CapiFind! de 24/12, 29/12 e 04/01 agora dizem "grátis na App Store e no Google Play", no Instagram e no TikTok. Os horários continuam os mesmos (12h).
+- **Instagram:** a legenda do carrossel de 24/12 foi editada direto. Os reels de 29/12 e 04/01 não salvavam a edição, então foram agendados de novo em versão v2 e os antigos (ainda não publicados) foram excluídos.
+- **TikTok:** o TikTok não deixa editar post agendado. Os três posts foram agendados de novo e os antigos, excluídos.
+- **Vídeos v2:** `D:\Claude\midia\virais-2026-12\capifind_duas_lojas.py` refaz os dois vídeos com a faixa "CapiFind! App Store e Google Play" e os dois selos no fim.
