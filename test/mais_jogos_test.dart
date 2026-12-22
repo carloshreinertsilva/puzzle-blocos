@@ -70,14 +70,21 @@ void main() {
     expect(jogo(s, agora.add(const Duration(minutes: 4))), isNotNull);
   });
 
-  test('no iPhone não há jogo nenhum (nada de Google Play)', () async {
+  test('no iPhone, só jogos da App Store (nada de Google Play)', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    expect(MaisJogos.disponiveis, isEmpty);
-    expect(jogo(await _store(), agora), isNull);
+    expect(MaisJogos.disponiveis.map((j) => j.link), [
+      'https://apps.apple.com/app/id6845125037',
+      'https://apps.apple.com/app/id6844103334',
+      'https://apps.apple.com/app/id6845837345',
+    ]);
+    expect(jogo(await _store(), agora), OutroJogo.capifind);
   });
 
   test('os três jogos que estão na Google Play aparecem', () {
     expect(MaisJogos.disponiveis, OutroJogo.values);
+    for (final j in OutroJogo.values) {
+      expect(j.link, startsWith('https://play.google.com/'));
+    }
   });
 }
