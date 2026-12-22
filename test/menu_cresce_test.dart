@@ -252,16 +252,16 @@ void main() {
 
     test('novidades que levam a algo escondido ficam de fora', () {
       final todas = Novidades.pendentes(-1);
-      expect(todas.map((n) => n.destino), contains(DestinoNovidade.passe));
-      final semPasse = Novidades.pendentes(
+      expect(todas.map((n) => n.destino), contains(DestinoNovidade.maisJogos));
+      final semMaisJogos = Novidades.pendentes(
         -1,
-        visivel: (d) => d != DestinoNovidade.passe,
+        visivel: (d) => d != DestinoNovidade.maisJogos,
       );
       expect(
-        semPasse.map((n) => n.destino),
-        isNot(contains(DestinoNovidade.passe)),
+        semMaisJogos.map((n) => n.destino),
+        isNot(contains(DestinoNovidade.maisJogos)),
       );
-      expect(semPasse, hasLength(Novidades.porVez));
+      expect(semMaisJogos, hasLength(Novidades.porVez));
     });
   });
 }

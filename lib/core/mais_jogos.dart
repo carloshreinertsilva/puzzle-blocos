@@ -3,17 +3,21 @@ import '../services/plataforma.dart';
 import '../services/progress_store.dart';
 import 'cartao_convite.dart';
 
-/// The other games of the family that are on Google Play, shown in "Mais
-/// jogos" (Settings) and, now and then, in a card after a win
+/// The other games of the family, shown in "Mais jogos" (Settings) and,
+/// now and then, in a card after a win
 /// (screens/mais_jogos.dart).
 enum OutroJogo {
-  capifind('CapiFind!', 'com.capifind.app'),
-  capiwisp('CapiWisp!', 'br.dev.chstech.wisp'),
-  capihard('CapiHard', 'com.capihard.app');
+  capifind('CapiFind!', 'com.capifind.app', '6845125037'),
+  capiwisp('CapiWisp!', 'br.dev.chstech.wisp', '6844103334'),
+  capihard('CapiHard', 'com.capihard.app', '6845837345');
 
-  const OutroJogo(this.nome, this.pacote);
+  const OutroJogo(this.nome, this.pacote, this.idAppStore);
   final String nome;
   final String pacote;
+
+  /// The game's number on the App Store; null while it is not there (and
+  /// then it is not shown on the iPhone).
+  final String? idAppStore;
 
   String get icone => 'assets/jogos/$name.webp';
 
@@ -23,11 +27,14 @@ enum OutroJogo {
     capihard => tr('200 fases de desviar. Até qual você chega?'),
   };
 
-  /// The Google Play page, saying the player came from this game.
-  String get link =>
-      'https://play.google.com/store/apps/details?id=$pacote'
-      '&referrer=utm_source%3Dcapiblocks%26utm_medium%3Dapp'
-      '%26utm_campaign%3Dmais_jogos';
+  /// The game's page on this device's store: the App Store on the iPhone
+  /// (Apple refuses apps that point to Google Play), or Google Play, saying
+  /// the player came from this game.
+  String get link => noIPhone
+      ? 'https://apps.apple.com/app/id$idAppStore'
+      : 'https://play.google.com/store/apps/details?id=$pacote'
+            '&referrer=utm_source%3Dcapiblocks%26utm_medium%3Dapp'
+            '%26utm_campaign%3Dmais_jogos';
 }
 
 abstract final class MaisJogos {
@@ -40,10 +47,11 @@ abstract final class MaisJogos {
   /// How long the card stays away after "Agora não".
   static const pausaDepoisDeNao = Duration(days: 7);
 
-  /// The games to show. None on the iPhone: Apple refuses apps that point
-  /// to Google Play, and no other game is on the App Store yet.
-  static List<OutroJogo> get disponiveis =>
-      noIPhone ? const [] : OutroJogo.values;
+  /// The games to show: on the iPhone, only the ones on the App Store.
+  static List<OutroJogo> get disponiveis => [
+    for (final j in OutroJogo.values)
+      if (!noIPhone || j.idAppStore != null) j,
+  ];
 
   /// The game for the card now, back on the menu, or null for no card: only
   /// after a win ([venceu]), from the second day on, at most once a day, and

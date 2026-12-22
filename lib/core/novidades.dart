@@ -318,6 +318,14 @@ abstract final class Novidades {
         DestinoNovidade.maisJogos,
       ),
     ],
+    24: [
+      Novidade(
+        'Já jogou o CapiFind!?',
+        'Descubra onde as capivaras se escondem usando só a lógica. Baixe '
+            'grátis no botão Mais jogos, em Configurações.',
+        DestinoNovidade.maisJogos,
+      ),
+    ],
   };
 
   /// How many are shown at once.

@@ -503,6 +503,10 @@ const Map<String, String> enMenu = {
   'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
       'Meet CapiFind! and CapiWisp! under More games, in Settings.',
   'O CapiHard chegou!': 'CapiHard is here!',
+  'Já jogou o CapiFind!?': 'Have you played CapiFind! yet?',
+  'Descubra onde as capivaras se escondem usando só a lógica. Baixe grátis no botão Mais jogos, em Configurações.':
+      'Find out where the capybaras are hiding using only logic. Get it '
+      'free from the More games button, in Settings.',
   'São 200 fases de desviar. Baixe grátis no botão Mais jogos, em Configurações.':
       '200 dodging levels. Get it for free under More games, in Settings.',
 };
@@ -1015,5 +1019,9 @@ const Map<String, String> esMenu = {
   'Conheça o CapiFind! e o CapiWisp! no botão Mais jogos, em Configurações.':
       'Conoce CapiFind! y CapiWisp! en el botón Más juegos, en Ajustes.',
   'O CapiHard chegou!': '¡Llegó CapiHard!',
+  'Já jogou o CapiFind!?': '¿Ya jugaste CapiFind!?',
+  'Descubra onde as capivaras se escondem usando só a lógica. Baixe grátis no botão Mais jogos, em Configurações.':
+      'Descubre dónde se esconden las capibaras usando solo la lógica. '
+      'Descárgalo gratis en el botón Más juegos, en Ajustes.',
   'São 200 fases de desviar. Baixe grátis no botão Mais jogos, em Configurações.': 'Son 200 niveles de esquivar. Descárgalo gratis en el botón Más juegos, en Ajustes.',
 };
