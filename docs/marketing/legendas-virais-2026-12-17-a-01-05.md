@@ -86,3 +86,15 @@ por 1 s e 0,9 s de tela final (logo + "CapiWisp! — free / grátis"). Arquivos 
 - Comentário fixado (no minuto da publicação): At what speed do you crash? / Em qual velocidade você bate? Comment only the number 👇 1x 2x 3x 4x
 - Agendado em 21/12 com o OK do Carlos para 22/12 às 15h no Instagram e no TikTok, com a capa (o CapiHard segue às 12h). O comentário fixado sai por uma tarefa agendada às 15h03 (capiwisp-dia6-comentario-fixado).
 - Comentário fixado sugerido para os filhotes de 21/12: Veio com defeito ou é talento? 😅 / Bug or skill? Comment 👇 (só com OK do Carlos).
+
+## Lançamento do CapiFind! na App Store (23/12, 15h)
+
+Pedido do Carlos em 22/12, repassado pela sessão do CapiFind!: divulgar como lançamento na App Store. A versão no ar é a 0.3.2, grátis no iPhone desde 22/12 e no Android desde 10/12. Álbum de capis, animação de fim de fase e pacote de ajudas são da 0.4.0 e ainda não entram nos posts.
+
+- **Vídeo:** `D:\Claude\midia\virais-2026-12\lancamento_capifind.py` reaproveita a partida da fase 14 de "Onde está a primeira?" (11,4 s). O texto em tela vai de "Chegou no iPhone" a "Agora no iPhone e no Android", com os selos da App Store e do Google Play no fim.
+- **Agendado** para 23/12 às 15h no Instagram (com capa, sem alerta de direitos autorais) e no TikTok (com capa, GMT-3).
+- **Story** com o mesmo vídeo publicado no Instagram em 22/12 às 12h02.
+
+**Legenda (Instagram e TikTok):** CapiFind! chegou na App Store 📱🔎 Agora dá para jogar no iPhone e no Android. Uma capivara por linha, por coluna e por cor, e nenhuma encosta na outra. Achou a primeira em 4 segundos? Comenta SIM ou NÃO 👇 CapiFind! just landed on the App Store. Free on iPhone and Android. CapiFind! é grátis na App Store e no Google Play. #capifind #capivara #puzzle #logica #iphone
+
+**Pendente:** as legendas do CapiFind! de 24/12, 29/12 e 04/01 ainda dizem "grátis no Google Play". Elas passam a citar as duas lojas.
