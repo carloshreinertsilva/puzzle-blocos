@@ -34,7 +34,7 @@ legenda do CapiHard de 23/12 leva também o link da App Store.
 - **17/12 21h30 CapiHard** (agendado) Eram poucos passos. Eu contei 💀 Manda para quem não desiste nunca. CapiHard é grátis na App Store. #capihard #capivara #jogodificil #iphone #jogosmobile
 - **03/01 CapiWisp!** (agendado, 12h) Um dedo só. O que pode dar errado? 🦫 Manda para quem se garante. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
 - **04/01 CapiFind!** (agendado, 12h) Deu tempo de pegar a mentirosa? 🔎 Manda para quem acha tudo em 3 segundos. CapiFind! é grátis no Google Play. #capifind #capivara #puzzle #desafio #logica
-- **05/01 CapiBlocks (carrossel)** (agendado, 12h) Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas
+- **05/01 CapiBlocks (carrossel)** (agendado, 12h, só no TikTok desde 27/12) Três erros que enchem o tabuleiro 🧱 Salva para a próxima partida. CapiBlocks é grátis no Google Play. #capiblocks #capivara #jogodeblocos #puzzle #dicas
 
 ## Dia 2: revanche do CapiWisp! (17/12)
 
@@ -101,3 +101,23 @@ Pedido do Carlos em 22/12, repassado pela sessão do CapiFind!: divulgar como la
 - **Instagram:** a legenda do carrossel de 24/12 foi editada direto. Os reels de 29/12 e 04/01 não salvavam a edição, então foram agendados de novo em versão v2 e os antigos (ainda não publicados) foram excluídos.
 - **TikTok:** o TikTok não deixa editar post agendado. Os três posts foram agendados de novo e os antigos, excluídos.
 - **Vídeos v2:** `D:\Claude\midia\virais-2026-12\capifind_duas_lojas.py` refaz os dois vídeos com a faixa "CapiFind! App Store e Google Play" e os dois selos no fim.
+
+## Trocas no Instagram (27/12)
+
+Com o OK do Carlos em 27/12 ("Pode trocar"), o CapiWisp! entrou no lugar dos dois posts do CapiBlocks no
+Instagram. Motivo: nenhum dos últimos 9 Reels do CapiBlocks passou de 160 views, e de 20 a 26/12 o CapiWisp! fez 79% das
+views com 5 de 13 posts. Os dois agendamentos antigos foram excluídos sem terem sido publicados (mover para
+rascunhos deu "Update failed"); os arquivos continuam em `D:\Claude\midia\virais-2026-12`.
+O carrossel de 05/01 segue no TikTok.
+
+| Quando | Entra | Sai |
+|---|---|---|
+| Qui 31/12, 12h | `2026-12-31_capiwisp_ultima-lagoa_v1` (3x a 6x, bate em 546 m) | CapiBlocks nao-coloca-ai |
+| Ter 05/01, 12h | `2027-01-05_capiwisp_nao-pisca_v1` (3x a 6x, bate em 642 m) | CapiBlocks, carrossel dos três erros |
+
+- **31/12 CapiWisp!** A última lagoa de 2026 🎆 Parei em 546 m. Até onde você chega hoje? Todo dia tem uma lagoa nova: segue o @playcapigames e vem junto. CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+- **05/01 CapiWisp!** No 6x não dá tempo de piscar 😳 Parei em 642 m. Você piscou? Comenta SIM ou NÃO 👇 CapiWisp! é grátis na App Store e no Google Play. #capiwisp #capivara #jogosmobile #desafio #fyp
+
+**Teste:** o de 31/12 mostra o motivo para seguir aos 2 s ("Todo dia tem outra: segue e vem junto"); o de 05/01
+usa a mesma receita sem o convite. Comparar seguidores novos e tempo médio em 07/01.
+Montagem: `trocas.py`, `planejar_trocas.mjs` e `gravar_plano_1.14.js`, na mesma pasta dos vídeos.
