@@ -122,6 +122,8 @@ O carrossel de 05/01 segue no TikTok.
 usa a mesma receita sem o convite. Comparar seguidores novos e tempo médio em 07/01.
 Montagem: `trocas.py`, `planejar_trocas.mjs` e `gravar_plano_1.14.js`, na mesma pasta dos vídeos.
 
+**TikTok (28/12):** o dia 31/12 estava vago; o mesmo vídeo e a mesma legenda de 31/12 foram agendados lá, às 12h.
+
 ## Lançamento do CapiMatch! (30/12 a 06/01)
 
 Vídeos e textos da sessão CapiMatch! - Dev, que relatou a aprovação do Carlos em 28/12. Agendados em 28/12 no Instagram e no
