@@ -121,3 +121,21 @@ O carrossel de 05/01 segue no TikTok.
 **Teste:** o de 31/12 mostra o motivo para seguir aos 2 s ("Todo dia tem outra: segue e vem junto"); o de 05/01
 usa a mesma receita sem o convite. Comparar seguidores novos e tempo médio em 07/01.
 Montagem: `trocas.py`, `planejar_trocas.mjs` e `gravar_plano_1.14.js`, na mesma pasta dos vídeos.
+
+## Lançamento do CapiMatch! (30/12 a 06/01)
+
+Vídeos e textos da sessão CapiMatch! - Dev, que relatou a aprovação do Carlos em 28/12. Agendados em 28/12 no Instagram e no
+TikTok, sem custo. As datas ficam fora de 31/12 e 05/01 para não misturar com os testes do CapiWisp!.
+Originais em `D:\Claude\midia\capimatch-lancamento\videos`; versões de envio (menos de 10 MB) em `D:\Claude\midia\virais-2026-12\videos`.
+
+| Vídeo | TikTok | Instagram |
+|---|---|---|
+| `2026-12-30_capimatch_sobe_v1` | 30/12, 12h | 30/12, 19h30 |
+| `2027-01-02_capimatch_ultima_v1` | 02/01, 12h | 02/01, 19h30 |
+| `2027-01-06_capimatch_x11_v1` | 06/01, 12h | 06/01, 12h |
+
+- **30/12** Nesse jogo a fruta não cai: ela boia 🦫🌊 Junte 3, solte os combos e veja a lagoa explodir. CapiMatch! é grátis na App Store e no Google Play. Qual é a sua fruta: acerola, caju, limão, jabuticaba ou coco? #capimatch #capivara #jogosmobile #puzzle #jogobrasileiro
+- **02/01** Uma jogada. Faltando 590 pontos. Eu já ia desistir 😅 Terminei com 4.400! Você tentaria ou recomeçava? Comenta TENTO ou RECOMEÇO. CapiMatch! é grátis na App Store e no Google Play. #capimatch #capivara #jogosmobile #desafio #fyp
+- **06/01** Fiz uma jogada só e o jogo não parou mais 🤯 Conta aí: quantos combos deu? Comenta o seu recorde. CapiMatch! é grátis na App Store e no Google Play. #capimatch #capivara #satisfying #jogosmobile #fyp
+
+Comentários fixados: na manhã seguinte a cada vídeo, pela gestão diária (textos em `D:\Claude\_painel\gestao\diario.md`).
