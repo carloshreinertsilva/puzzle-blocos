@@ -74,8 +74,13 @@ import 'village_screen.dart';
 import 'tower_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.services});
+  const HomeScreen({super.key, required this.services, this.abrirVila = false});
   final AppServices services;
+
+  /// Opens Capi's village over the menu once the opening windows are done
+  /// (the iPhone opens on the village, see ModoVila). Not on the first
+  /// menu, where Capi's guide comes first.
+  final bool abrirVila;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -115,7 +120,13 @@ class _HomeScreenState extends State<HomeScreen> {
     } else {
       _talvezSugerir();
       // Let the menu show first, then the gift (and any update) over it.
-      _abertura = Timer(const Duration(milliseconds: 600), _abrirFila);
+      _abertura = Timer(const Duration(milliseconds: 600), () async {
+        await _abrirFila();
+        if (!widget.abrirVila || !mounted) return;
+        // Not over a match or another screen opened meanwhile.
+        if (ModalRoute.of(context)?.isCurrent == false) return;
+        await _openVillage();
+      });
     }
     if (Avaliacao.noCelular) {
       _telaTimer = Timer.periodic(Avaliacao.passo, (_) => _contarTela());

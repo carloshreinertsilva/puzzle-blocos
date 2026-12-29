@@ -125,6 +125,25 @@ const Map<String, String> enVila = {
       "It won't close up like this. Take a piece out and I'll show you!",
   'Do zero! Arraste as peças para o desenho.':
       'From scratch! Drag the pieces into the drawing.',
+  // The village first, on the iPhone (lib/core/modo_vila.dart).
+  'Arraste a peça brilhante para o lugar marcado no desenho!':
+      'Drag the glowing piece to the marked spot on the drawing!',
+  'Isso! Agora a próxima, no lugar que brilha.':
+      'Yes! Now the next one, on the glowing spot.',
+  'Essa é por minha conta! Toque em Construir e monte a obra de '
+          '{item}.':
+      "This one's on me! Tap Build and put together the blueprint for {item}.",
+  'Oi, eu sou o Capi! Bora construir a minha vila? Cada coisa nasce '
+          'de uma obra: encaixe as peças no desenho. A primeira é por minha '
+          'conta!':
+      "Hi, I'm Capi! Shall we build my village? Everything starts as a "
+      'blueprint: fit the pieces into the drawing. The first one is on me!',
+  'A vila já tem cara de lar! As próximas obras custam estrelas: '
+          'bora ganhar nas fases?':
+      'The village already feels like home! The next builds cost stars: '
+      "let's earn them in the levels!",
+  'Construir · grátis': 'Build · free',
+  '{item}, grátis': '{item}, free',
 };
 
 const Map<String, String> esVila = {
@@ -252,4 +271,23 @@ const Map<String, String> esVila = {
       'Así como está, no cierra. ¡Quita una pieza y te muestro!',
   'Do zero! Arraste as peças para o desenho.':
       '¡Desde cero! Arrastra las piezas al dibujo.',
+  // The village first, on the iPhone (lib/core/modo_vila.dart).
+  'Arraste a peça brilhante para o lugar marcado no desenho!':
+      '¡Arrastra la pieza brillante al lugar marcado en el dibujo!',
+  'Isso! Agora a próxima, no lugar que brilha.':
+      '¡Eso! Ahora la siguiente, en el lugar que brilla.',
+  'Essa é por minha conta! Toque em Construir e monte a obra de '
+          '{item}.':
+      '¡Esta corre por mi cuenta! Toca Construir y arma la obra de {item}.',
+  'Oi, eu sou o Capi! Bora construir a minha vila? Cada coisa nasce '
+          'de uma obra: encaixe as peças no desenho. A primeira é por minha '
+          'conta!':
+      '¡Hola, soy Capi! ¿Construimos mi aldea? Cada cosa nace de una obra: '
+      'encaja las piezas en el dibujo. ¡La primera corre por mi cuenta!',
+  'A vila já tem cara de lar! As próximas obras custam estrelas: '
+          'bora ganhar nas fases?':
+      '¡La aldea ya parece un hogar! Las próximas obras cuestan estrellas: '
+      '¿las ganamos en los niveles?',
+  'Construir · grátis': 'Construir · gratis',
+  '{item}, grátis': '{item}, gratis',
 };
