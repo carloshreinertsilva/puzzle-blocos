@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../ads/ad_service.dart';
 import '../core/casa.dart';
+import '../core/modo_vila.dart';
 import '../core/blueprint.dart';
 import '../core/board.dart';
 import '../core/shapes.dart';
@@ -57,6 +58,11 @@ class _ObraScreenState extends State<ObraScreen>
 
   bool get _village => widget.item != null;
 
+  /// The very first obra (village first, on the iPhone): Capi shows where
+  /// each piece goes.
+  late final bool _guiada =
+      _village && ModoVila.obraGuiada(widget.services.store);
+
   @override
   void initState() {
     super.initState();
@@ -75,7 +81,9 @@ class _ObraScreenState extends State<ObraScreen>
     final bp = item == null
         ? Blueprints.level(_number)
         : Blueprints.forItem(item.id, item.namePt, Village.items.indexOf(item));
-    _obra = ObraController(bp)..addListener(_changed);
+    _obra = ObraController(bp);
+    if (_guiada) _obra.guide();
+    _obra.addListener(_changed);
     _pieceKeys.clear();
     _showCard = false;
     _preview = null;
@@ -229,6 +237,7 @@ class _ObraScreenState extends State<ObraScreen>
                           onTap: () {
                             widget.services.feedback.click();
                             _obra.restart();
+                            if (_guiada) _obra.guide();
                           },
                         ),
                       ],
@@ -313,6 +322,7 @@ class _ObraScreenState extends State<ObraScreen>
     setState(() => _preview = null);
     if (_obra.place(piece, r, c)) {
       widget.services.feedback.place();
+      if (_guiada) _obra.guide();
     } else {
       widget.services.feedback.pick();
     }
@@ -331,6 +341,7 @@ class _ObraScreenState extends State<ObraScreen>
           if (piece != null) {
             widget.services.feedback.pick();
             _obra.remove(piece);
+            if (_guiada) _obra.guide();
           }
         },
         child: AnimatedBuilder(

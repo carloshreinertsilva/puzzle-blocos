@@ -126,6 +126,20 @@ class ObraController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The guided obra (the very first one): Capi shows where the next piece
+  /// goes, without it counting as a hint. Nothing when the board can't be
+  /// finished from here.
+  void guide() {
+    if (solved) return;
+    hint = Blueprints.hint(blueprint, filled, unplaced);
+    if (hint != null) {
+      line = unplaced.length == blueprint.pieces.length
+          ? tr('Arraste a peça brilhante para o lugar marcado no desenho!')
+          : tr('Isso! Agora a próxima, no lugar que brilha.');
+    }
+    notifyListeners();
+  }
+
   /// Clears the drawing; every piece taken back counts as an undo.
   void restart() {
     undos += placed.where((p) => p != null).length;

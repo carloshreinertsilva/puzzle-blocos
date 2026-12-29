@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/modo_vila.dart';
 import '../game/game_controller.dart';
 import '../game/onboarding.dart';
 import '../l10n/idioma.dart';
@@ -9,6 +10,7 @@ import '../services/web_url.dart';
 import '../ui/palette.dart';
 import 'game_screen.dart';
 import 'home_screen.dart';
+import 'village_screen.dart';
 
 /// Picks where the app opens: the tutorial for a new player, then level 1
 /// straight away, and the menu once it is won (or left from the pause),
@@ -72,6 +74,17 @@ class _RootState extends State<Root> {
         decoration: backgroundGradient,
         child: SizedBox.expand(),
       );
+    } else if (ModoVila.comecoPendente(store)) {
+      // The iPhone starts in Capi's village: the first things are built
+      // with obras, then "Jogar" goes to the tutorial and level 1.
+      child = VillageScreen(
+        key: const ValueKey('comeco-vila'),
+        services: widget.services,
+        onJogar: () async {
+          await store.markSeen(ModoVila.comecoVisto);
+          _advance();
+        },
+      );
     } else if (!Onboarding.tutorialDone(store)) {
       child = GameScreen(
         key: const ValueKey('tutorial'),
@@ -90,6 +103,7 @@ class _RootState extends State<Root> {
       child = HomeScreen(
         key: const ValueKey('home'),
         services: widget.services,
+        abrirVila: ModoVila.ativo,
       );
     }
     return AnimatedSwitcher(

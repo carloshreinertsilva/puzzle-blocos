@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../core/casa.dart';
+import '../core/modo_vila.dart';
 import '../core/village.dart';
 import '../services/avaliacao.dart';
 import '../services/analytics.dart';
@@ -25,9 +26,13 @@ import 'obra_screen.dart';
 /// Capi's village: a floating island that fills up with things built with
 /// the stars earned in the levels. Pops with `true` when the player wants to
 /// go play for more stars.
+///
+/// With [onJogar] it is the app's first screen (a new player on the
+/// iPhone, see ModoVila): no way back, and "Jogar" calls it instead.
 class VillageScreen extends StatefulWidget {
-  const VillageScreen({super.key, required this.services});
+  const VillageScreen({super.key, required this.services, this.onJogar});
   final AppServices services;
+  final VoidCallback? onJogar;
 
   @override
   State<VillageScreen> createState() => _VillageScreenState();
@@ -128,6 +133,17 @@ class _VillageScreenState extends State<VillageScreen>
 
   List<String> get _built => widget.services.store.villageItems;
 
+  /// What [item] costs now (the first ones are free on the iPhone).
+  int _custo(VillageItem item) => ModoVila.custo(item, widget.services.store);
+
+  bool get _comeco => widget.onJogar != null;
+
+  void _jogar() {
+    final onJogar = widget.onJogar;
+    if (onJogar != null) return onJogar();
+    Navigator.of(context).pop(true);
+  }
+
   /// The item picked in the market.
   VillageItem? get _selected {
     final id = _model.selected;
@@ -142,7 +158,14 @@ class _VillageScreenState extends State<VillageScreen>
   }
 
   String _lineFor(VillageItem item) {
-    final missing = item.cost - _stars;
+    final missing = _custo(item) - _stars;
+    if (_custo(item) == 0) {
+      return tr(
+        'Essa é por minha conta! Toque em Construir e monte a obra de '
+        '{item}.',
+        {'item': item.nameInline},
+      );
+    }
     return missing > 0
         ? trN(
             missing,
@@ -162,6 +185,19 @@ class _VillageScreenState extends State<VillageScreen>
   String _idleLine() {
     final next = _selected ?? Village.suggestion(_built);
     if (next == null) return tr('A vila ficou linda! Obrigado, construtor!');
+    if (_built.isEmpty && ModoVila.ativo) {
+      return tr(
+        'Oi, eu sou o Capi! Bora construir a minha vila? Cada coisa nasce '
+        'de uma obra: encaixe as peças no desenho. A primeira é por minha '
+        'conta!',
+      );
+    }
+    if (_comeco && _built.length >= ModoVila.gratis) {
+      return tr(
+        'A vila já tem cara de lar! As próximas obras custam estrelas: '
+        'bora ganhar nas fases?',
+      );
+    }
     if (_built.isEmpty) {
       return tr(
         'Bem-vindo à minha ilha! Escolha no mercado o que a gente '
@@ -182,7 +218,8 @@ class _VillageScreenState extends State<VillageScreen>
 
   Future<void> _build(VillageItem item) async {
     final store = widget.services.store;
-    if (_model.building != null || store.stars < item.cost) return;
+    final custo = _custo(item);
+    if (_model.building != null || store.stars < custo) return;
     // First the obra: the item's drawing, filled with pieces. The stars
     // are only spent once it is done.
     widget.services.feedback.click();
@@ -199,7 +236,7 @@ class _VillageScreenState extends State<VillageScreen>
       if (mounted) setState(() => _line = _idleLine());
       return;
     }
-    if (!await store.spendStars(item.cost)) return;
+    if (!await store.spendStars(custo)) return;
     await store.addVillageItem(item.id);
     if (!mounted) return;
     // Let the obra fade out first, so the drop is seen from the top.
@@ -260,7 +297,7 @@ class _VillageScreenState extends State<VillageScreen>
     final jogar = await abrirCasa(context, widget.services);
     if (!mounted) return;
     if (kTestBridge) TestBridge.instance.screen = 'village';
-    if (jogar == true) return Navigator.of(context).pop(true);
+    if (jogar == true) return _jogar();
     setState(() {});
   }
 
@@ -278,11 +315,14 @@ class _VillageScreenState extends State<VillageScreen>
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
                 child: Row(
                   children: [
-                    RoundIconButton(
-                      icon: Icons.arrow_back_rounded,
-                      label: tr('Voltar'),
-                      onTap: () => Navigator.of(context).pop(false),
-                    ),
+                    if (_comeco)
+                      const SizedBox(width: 48)
+                    else
+                      RoundIconButton(
+                        icon: Icons.arrow_back_rounded,
+                        label: tr('Voltar'),
+                        onTap: () => Navigator.of(context).pop(false),
+                      ),
                     Expanded(
                       child: Center(
                         child: OutlinedTitle(tr('Vila do Capi'), size: 28),
@@ -368,7 +408,7 @@ class _VillageScreenState extends State<VillageScreen>
   /// The village market: everything left to build, cheapest first. The
   /// player picks one (its spot glows on the island), then builds it.
   Widget _mercado(List<VillageItem> left, VillageItem? sel) {
-    final canBuild = sel != null && _stars >= sel.cost;
+    final canBuild = sel != null && _stars >= _custo(sel);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       decoration: BoxDecoration(
@@ -410,8 +450,9 @@ class _VillageScreenState extends State<VillageScreen>
                     if (i > 0) const SizedBox(width: 8),
                     _ItemCard(
                       item: item,
+                      custo: _custo(item),
                       selected: item.id == sel?.id,
-                      affordable: _stars >= item.cost,
+                      affordable: _stars >= _custo(item),
                       onTap: () => _select(item),
                     ),
                   ],
@@ -427,7 +468,9 @@ class _VillageScreenState extends State<VillageScreen>
             )
           else if (canBuild)
             ChunkyButton(
-              label: tr('Construir · {n} ★', {'n': sel.cost}),
+              label: _custo(sel) == 0
+                  ? tr('Construir · grátis')
+                  : tr('Construir · {n} ★', {'n': _custo(sel)}),
               semanticLabel: tr('Construir {item}', {'item': sel.name}),
               icon: Icons.construction_rounded,
               color: Palette.good,
@@ -436,13 +479,14 @@ class _VillageScreenState extends State<VillageScreen>
             )
           else ...[
             ChunkyButton(
-              label: tr('Faltam {n} ★ · Jogar', {'n': sel.cost - _stars}),
+              label: tr('Faltam {n} ★ · Jogar', {'n': _custo(sel) - _stars}),
               semanticLabel: tr('Jogar'),
               icon: Icons.play_arrow_rounded,
-              onTap: () => Navigator.of(context).pop(true),
+              onTap: _jogar,
             ),
-            if (_pacotePara(sel.cost - _stars) case final pacote?)
-              _completar(pacote),
+            if (!_comeco)
+              if (_pacotePara(_custo(sel) - _stars) case final pacote?)
+                _completar(pacote),
           ],
         ],
       ),
@@ -558,12 +602,14 @@ class _Bubble extends StatelessWidget {
 class _ItemCard extends StatelessWidget {
   const _ItemCard({
     required this.item,
+    required this.custo,
     required this.selected,
     required this.affordable,
     required this.onTap,
   });
 
   final VillageItem item;
+  final int custo;
   final bool selected;
   final bool affordable;
   final VoidCallback onTap;
@@ -572,7 +618,9 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: tr('{item}, {n} estrelas', {'item': item.name, 'n': item.cost}),
+    label: custo == 0
+        ? tr('{item}, grátis', {'item': item.name})
+        : tr('{item}, {n} estrelas', {'item': item.name, 'n': custo}),
     excludeSemantics: true,
     onTap: onTap,
     child: GestureDetector(
@@ -612,7 +660,7 @@ class _ItemCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 2),
                 Text(
-                  '${item.cost}',
+                  custo == 0 ? tr('Grátis') : '$custo',
                   style: displayText(
                     14,
                     color: affordable ? Palette.accent : Palette.textDim,
