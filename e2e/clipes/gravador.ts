@@ -75,7 +75,11 @@ export class Gravador {
     private nome: string,
     private saida = join(__dirname, 'saida'),
     /** Tamanho do MP4 e se o cartão final mostra as lojas. */
-    private formato = { largura: 1080, altura: 1920, semLojas: false },
+    private formato: { largura: number; altura: number; semLojas: boolean; semMarca?: boolean } = {
+      largura: 1080,
+      altura: 1920,
+      semLojas: false,
+    },
   ) {
     this.pasta = join(this.saida, `.quadros-${nome}`);
   }
@@ -104,7 +108,9 @@ export class Gravador {
     await this.page.evaluate((m) => (window as any).__clipe.marca(m), marca(LOJAS.appStore, this.formato.semLojas));
     // A fonte do jogo, para a legenda (carrega em tempo real).
     await this.page.evaluate(() => (window as any).__clipe.fonte);
-    this.inicio = this.n;
+    // Sem marca (cenas brutas para montar depois): a logo de abertura fica
+    // no passado e não aparece.
+    this.inicio = this.formato.semMarca ? this.n - 10 * FPS : this.n;
     await this.quadro();
   }
 
@@ -256,9 +262,12 @@ export class Gravador {
    * lojas) por [ms] e monta o MP4. Devolve o caminho do MP4.
    */
   async terminar(convite = CONVITE_PADRAO, ms = 3200): Promise<string> {
-    await this.esperar(500);
-    this.fim = { de: this.n, convite };
-    await this.esperar(ms);
+    // ms = 0: sem cartão final (cenas brutas para montar depois).
+    if (ms > 0) {
+      await this.esperar(500);
+      this.fim = { de: this.n, convite };
+      await this.esperar(ms);
+    }
     const mp4 = join(this.saida, `${this.nome}.mp4`);
     execFileSync('ffmpeg', [
       '-y', '-loglevel', 'error',
