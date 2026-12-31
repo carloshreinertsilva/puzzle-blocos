@@ -1,3 +1,4 @@
+import AppTrackingTransparency
 import Flutter
 import UIKit
 import UserNotifications
@@ -16,5 +17,22 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Apple's tracking question (lib/services/rastreamento.dart).
+    let canal = FlutterMethodChannel(
+      name: "capiblocks/rastreamento",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    canal.setMethodCallHandler { call, result in
+      switch call.method {
+      case "precisaPedir":
+        result(ATTrackingManager.trackingAuthorizationStatus == .notDetermined)
+      case "pedir":
+        ATTrackingManager.requestTrackingAuthorization { _ in
+          DispatchQueue.main.async { result(nil) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }

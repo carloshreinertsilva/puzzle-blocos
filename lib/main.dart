@@ -35,6 +35,7 @@ import 'shop/loja_service.dart';
 import 'ui/abertura.dart';
 import 'ui/capi_arte.dart';
 import 'ui/palette.dart';
+import 'ui/pedido_rastreamento.dart';
 import 'ui/typography.dart';
 
 /// From the app's start to the game on the screen (statistics).
@@ -197,10 +198,20 @@ Timer _depoisDeAbrir(AppServices services) {
   unawaited(Avisos.iniciar(services.store));
   unawaited(ConfigRemota.iniciar());
   return Timer(esperaDosServicos, () {
-    unawaited(services.ads.start());
+    unawaited(_comecarAnuncios(services));
     unawaited(services.loja.iniciar());
     unawaited(Placares.iniciar(services.store));
   });
+}
+
+/// The iPhone's tracking question comes before the ads start: they read the
+/// answer, and Google's own explanation of it stays out of the way.
+Future<void> _comecarAnuncios(AppServices services) async {
+  try {
+    await pedirRastreamento(() => App.navegador.currentState?.overlay?.context);
+  } finally {
+    await services.ads.start();
+  }
 }
 
 /// How much the phone's font size setting can enlarge the game's texts.

@@ -34,6 +34,12 @@ const Map<String, String> enGeral = {
   'Idioma': 'Language',
   'Automático': 'Automatic',
   'Automático (idioma do celular)': "Automatic (phone's language)",
+  // Before Apple's tracking question (lib/ui/pedido_rastreamento.dart).
+  'Uma ajudinha para a equipe?': 'A little help for the team?',
+  'O CapiBlocks é grátis, e os anúncios ajudam a nossa equipe a continuar melhorando o jogo.':
+      'CapiBlocks is free, and ads help our team keep improving the game.',
+  'A Apple vai perguntar sobre rastreamento. Com a sua permissão, nossos parceiros usam dados deste aparelho para mostrar anúncios mais relevantes, que rendem mais para o jogo.': 'Apple will ask about tracking. With your permission, our partners use data from this device to show more relevant ads, which earn more for the game.',
+  'Você não verá mais anúncios por isso, e a escolha é sempre sua.': 'You will not see more ads because of it, and the choice is always yours.',
 };
 
 const Map<String, String> esGeral = {
@@ -69,4 +75,10 @@ const Map<String, String> esGeral = {
   'Idioma': 'Idioma',
   'Automático': 'Automático',
   'Automático (idioma do celular)': 'Automático (idioma del teléfono)',
+  // Before Apple's tracking question (lib/ui/pedido_rastreamento.dart).
+  'Uma ajudinha para a equipe?': '¿Una ayudita para el equipo?',
+  'O CapiBlocks é grátis, e os anúncios ajudam a nossa equipe a continuar melhorando o jogo.': 'CapiBlocks es gratis, y los anuncios ayudan a nuestro equipo a seguir mejorando el juego.',
+  'A Apple vai perguntar sobre rastreamento. Com a sua permissão, nossos parceiros usam dados deste aparelho para mostrar anúncios mais relevantes, que rendem mais para o jogo.': 'Apple te preguntará sobre el rastreo. Con tu permiso, nuestros socios usan datos de este dispositivo para mostrarte anuncios más relevantes, que generan más ingresos para el juego.',
+  'Você não verá mais anúncios por isso, e a escolha é sempre sua.':
+      'No verás más anuncios por eso, y la decisión siempre es tuya.',
 };
