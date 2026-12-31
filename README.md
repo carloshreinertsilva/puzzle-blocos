@@ -276,6 +276,12 @@ no Android, quem tem a conta da Play no Brasil (onde o jogo é 14 anos) recebe
 até T, e `anuncio_t_brasil` desliga isso (`docs/ajustes-remotos.md`). Passo a
 passo para ativar os anúncios reais: `docs/admob.md`.
 
+No iPhone, antes disso, o Capi explica o rastreamento numa tela do jogo
+(`lib/ui/pedido_rastreamento.dart`) e só então aparece a pergunta da Apple, que
+não aceita visual próprio: só a frase muda (`ios/Runner/*.lproj/InfoPlist.strings`).
+Pelas regras da Apple, essa tela tem um botão só ("Continuar"), sem fechar e sem
+prêmio por permitir.
+
 ## Próximas etapas
 
 1. Ativar os IDs reais do AdMob (`docs/admob.md`); no iOS, falta a

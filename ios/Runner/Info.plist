@@ -27,7 +27,7 @@
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2477171262502738~1751659738</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Isso deixa os anúncios mais relevantes para você e ajuda a manter o CapiBlocks gratuito.</string>
+	<string>Os dados deste aparelho serão usados para mostrar anúncios mais relevantes para você. Eles rendem mais e ajudam a nossa equipe a continuar melhorando o CapiBlocks, que é grátis.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
